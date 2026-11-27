@@ -397,40 +397,149 @@ func test_upright_the_controls_and_hud_fit_other_phones() -> String:
 	return err
 
 
+## His feet above the primary controls under his framing box, and the target's framing box's top below the HUD's
+## row (CSS px) — as the recordings' log measures them on the screen.
+static func _margins(rig: CameraRig, he: Node3D, it: Node3D) -> Vector2:
+	var b := rig.cam.global_transform.basis
+	var x0 := INF
+	var x1 := -INF
+	var bottom := -INF
+	for p: Vector3 in CameraRig.framing_points(he, b):
+		var s := _on_screen(rig, p)
+		x0 = minf(x0, s.x)
+		x1 = maxf(x1, s.x)
+		bottom = maxf(bottom, s.y * PHONE.y)
+	var feet := INF
+	for r: Rect2 in rig.feet_keepout:
+		if r.position.x < x1 and r.end.x > x0:
+			feet = minf(feet, (r.position.y - bottom) * CSS)
+	var top := INF
+	for p: Vector3 in CameraRig.framing_points(it, b):
+		top = minf(top, _on_screen(rig, p).y * PHONE.y)
+	return Vector2(feet, (top - rig.hud_bottom) * CSS)
+
+
 func test_upright_walking_jogging_running_away_the_margins_hold_every_frame() -> String:
-	# (GPT's M4.3-P: the margins are hard constraints — never broken by easing or speed, the 10.5 m release included)
-	for speed: float in [1.9, 5.2, 7.8]:
+	# (GPT's M4.3-P: the margins are hard constraints — never broken by easing or speed; he walks, jogs and sprints
+	# away from the target standing still; the framing let go at 10.5 m apart, as the arena does, and a second more —
+	# his feet held there too, GPT's F; the aim along the line of sight with him at once, GPT's C)
+	for row: Array in [[1.9, 0.06], [5.2, 0.13], [7.8, 0.19]]:
+		var speed := float(row[0])
 		var d := _rig_far(8.0)
 		var rig: CameraRig = d["rig"]
+		var he: Node3D = d["player"]
 		var foe: Node3D = d["foe"]
-		var top := INF
-		for r: Rect2 in rig.feet_keepout:
-			if r.position.x < PHONE.x * 0.5 + 40.0 and r.end.x > PHONE.x * 0.5 - 40.0:
-				top = minf(top, r.position.y)
-		var worst_feet := INF
-		var worst_crown := INF
-		var at := ""
-		var step := 0.0
-		var last := rig.distance()
+		var unsolved := rig.unsolved
 		var dt := 1.0 / 30.0
-		while -foe.global_position.z < 10.5:
-			foe.global_position.z = maxf(foe.global_position.z - speed * dt, -10.5)
+		var last := rig.distance()
+		var after := -1.0
+		var err := ""
+		while after < 1.0:
+			he.global_position.z += speed * dt
+			var s := he.global_position.z - foe.global_position.z
+			if rig.focus != null and s > 10.5:
+				rig.focus = null
+				rig.mode = CameraRig.Mode.EXPLORATION
+				after = 0.0
+			elif after >= 0.0:
+				after += dt
 			rig._update(dt, false)
-			var s := -foe.global_position.z
-			step = maxf(step, absf(rig.distance() - last))
+			var m := _margins(rig, he, foe)
+			var at := "%.2f m apart, %s (the camera %.2f m back, the aim lowered %.3f m)" % [s,
+				"framed" if rig.focus else "let go", rig.distance(), rig.drop]
+			if m.x < 20.0 - 0.25:
+				err = "away at %.1f m/s, his feet came to %.1f CSS px over the controls at %s (want ≥ 20)" % [speed, m.x, at]
+			elif rig.focus and s >= 9.0 and m.y < 24.0 - 0.25:
+				err = "away at %.1f m/s, the target's crown came to %.1f CSS px under the HUD at %s (want ≥ 24)" % [speed,
+					m.y, at]
+			elif rig.focus and (rig.distance() > CameraRig.P_DIST_MAX + 0.001 or rig.drop > CameraRig.P_DROP_MAX + 0.001):
+				err = "away at %.1f m/s, past the approved bounds at %s (≤ 10.4 m, ≤ 0.15 m)" % [speed, at]
+			elif rig.focus and absf(rig.distance() - last) > float(row[1]):
+				err = "away at %.1f m/s, the camera's distance moved %.3f m in one frame at %s (want ≤ %.2f)" % [speed,
+					absf(rig.distance() - last), at, row[1]]
+			elif rig.unsolved != unsolved:
+				err = "away at %.1f m/s, a frame the hold could not solve at %s" % [speed, at]
+			if err != "":
+				break
 			last = rig.distance()
-			if s >= 9.0:
-				var feet := (top - _on_screen(rig, Vector3(0, 0, 0)).y * PHONE.y) * CSS
-				var crown := _on_screen(rig, foe.global_position + Vector3(0, 1.9, 0)).y * PHONE.y * CSS - 50.0
-				if feet < worst_feet:
-					worst_feet = feet
-					at = "%.2f m apart (the camera %.2f m back, the aim lowered %.2f m)" % [s, rig.distance(), rig.drop]
-				worst_crown = minf(worst_crown, crown)
 		_done(d)
-		if worst_feet < 20.0 - 0.25:
-			return "away at %.1f m/s, his feet came to %.1f CSS px over the controls at %s (want ≥ 20)" % [speed, worst_feet, at]
-		if worst_crown < 24.0 - 0.25:
-			return "away at %.1f m/s, the target's crown came to %.1f CSS px under the HUD (want ≥ 24)" % [speed, worst_crown]
-		if step > 0.6:
-			return "away at %.1f m/s, the camera's distance moved %.2f m in one frame" % [speed, step]
+		if err != "":
+			return err
 	return ""
+
+
+func test_upright_walking_jogging_running_in_the_bar_waits_for_the_crown_and_nothing_snaps() -> String:
+	# (GPT's M4.3-P D) from 12 m away, exploring, in to 6 m: the framing taken at 9 m eases as approved — the hold adds
+	# nothing there — and the target's bar may show once its crown is 24 px clear (0.10–0.17 s, never more than 0.5);
+	# from then on its crown held, his feet held throughout (F)
+	for speed: float in [1.9, 5.2, 7.8]:
+		var d := _rig_far(12.0)
+		var rig: CameraRig = d["rig"]
+		var he: Node3D = d["player"]
+		var foe: Node3D = d["foe"]
+		rig.focus = null
+		rig.mode = CameraRig.Mode.EXPLORATION
+		rig.settle()
+		var dt := 1.0 / 30.0
+		var framed := -1.0
+		var live := -1.0
+		var err := ""
+		while he.global_position.z - foe.global_position.z > 6.0:
+			he.global_position.z -= speed * dt
+			var s := he.global_position.z - foe.global_position.z
+			if rig.focus == null and s <= 9.0:
+				rig.focus = foe
+				rig.mode = CameraRig.Mode.COMBAT
+				framed = 0.0
+			elif framed >= 0.0:
+				framed += dt
+			rig._update(dt, false)
+			if live < 0.0 and rig.crown_clear_for(foe):
+				live = framed
+			var m := _margins(rig, he, foe)
+			if m.x < 20.0 - 0.25:
+				err = "in at %.1f m/s, his feet came to %.1f CSS px over the controls %.2f m apart" % [speed, m.x, s]
+			elif live >= 0.0 and m.y < 24.0 - 0.25:
+				err = "in at %.1f m/s, with its bar free to show the crown came to %.1f CSS px under the HUD %.2f m apart" % [
+					speed, m.y, s]
+			elif rig.held > 0.02:
+				err = "in at %.1f m/s, the camera snapped %.2f m back %.2f m apart" % [speed, rig.held, s]
+			if err != "":
+				break
+		_done(d)
+		if err != "":
+			return err
+		if live < 0.0 or live > 0.25:
+			return "in at %.1f m/s, the bar waited %.2f s for the crown (want 0.10–0.17 s, never more than 0.5)" % [speed, live]
+	return ""
+
+
+func test_upright_in_combat_the_aim_follows_him_along_the_line_of_sight_at_once() -> String:
+	# (GPT's M4.3-P C) jogging away, the aim is where it goes along the camera's line of sight; across it eases as
+	# before; sideways (A2) nothing changed
+	var err := ""
+	for up: bool in [true, false]:
+		var d := _rig_far(5.0)
+		var rig: CameraRig = d["rig"]
+		var he: Node3D = d["player"]
+		rig.portrait = up
+		rig.settle()
+		for i in 20:
+			he.global_position.z += 5.2 / 30.0
+			rig._update(1.0 / 30.0, false)
+		var goal := he.global_position.lerp(rig._lean_at, rig._lean) + Vector3(0, rig._height - rig.drop, 0)
+		var along := absf(goal.z - rig._pos.z)
+		for i in 20:
+			he.global_position.x += 5.2 / 30.0
+			rig._update(1.0 / 30.0, false)
+		goal = he.global_position.lerp(rig._lean_at, rig._lean) + Vector3(0, rig._height - rig.drop, 0)
+		var across := absf(goal.x - rig._pos.x)
+		_done(d)
+		if up and (along > 0.005 or across < 0.2):
+			err = "upright, the aim %.3f m behind along the line of sight (want 0) and %.3f m across (want its easing's)" % [
+				along, across]
+		elif not up and along < 0.2:
+			err = "sideways, the aim's easing along the line of sight changed (%.3f m behind)" % along
+		if err != "":
+			break
+	return err

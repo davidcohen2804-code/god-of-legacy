@@ -97,12 +97,19 @@ const P_HEAD_CLEAR := 24.0 ## CSS px
 ## the combat framing is held only while he walks away): the aim lowered as well — at most this — the picture moved up,
 ## the pitch unchanged; eased like the pull back.
 const P_DROP_MAX := 0.15 ## m
-## (GPT's M4.3-P decision) Upright, in grounded combat the two margins are hard constraints: every frame the camera
-## stands at least as far back, with its aim at least as low, as they need at that moment (the least such pull back in
-## P_HOLD_STEP steps, with the lowering nearest the eased one) — enforced at once; anything more eases as always, and
-## when nothing is needed it eases back. Because what they need changes continuously as the two move, the camera still
-## moves smoothly (walking away about 4 cm a frame, jogging 12) — no snap where the hold starts or ends.
+## (GPT's M4.3-P decisions) Upright, the margins are hard constraints: every frame the camera stands at least as far
+## back, with its aim at least as low, as they need at that moment (the least such pull back in P_HOLD_STEP steps, with
+## the lowering nearest the eased one) — enforced at once; anything more eases as always, and when nothing is needed it
+## eases back. His feet's margin in every grounded framing, exploration included (GPT's F); the target's crown only
+## while it is framed, from the moment its crown is clear (`crown_live`, GPT's D). Because what they need changes
+## continuously as the two move, the camera still moves smoothly — no snap where the hold starts or ends.
 const P_HOLD_STEP := 0.01 ## m
+## (GPT's M4.3-P C) Upright, in the combat framing, the aim follows him at once along the camera's line of sight — no lag
+## toward or away from the camera (the lag that, walking away, would put his feet on the controls); across and in height
+## it keeps its easing; eased in and out with the framing's other values.
+## (GPT's M4.3-P D) Upright, the target's name and bar wait until the framing has brought its crown P_HEAD_CLEAR px clear
+## — usually 0.10–0.17 s after the framing starts — and never longer than P_LIVE_MAX; the slot stays empty until then.
+const P_LIVE_MAX := 0.5 ## s
 
 const PITCH_MIN := -45.0
 const PITCH_MAX := -30.0
@@ -168,6 +175,11 @@ var drop := 0.0
 var held := 0.0 ## (QA, upright) m the hard constraint holds the camera back beyond its eased distance now
 var held_drop := 0.0 ## (QA) m it lowers the aim beyond the eased lowering now (negative: raises it back)
 var holds := 0 ## (QA) frames it has acted in
+var unsolved := 0 ## (QA) frames in which no pull back and lowering within their bounds kept the margins (never, in the tests)
+## (M4.3-P, GPT's D) Upright: the framed target's crown has come P_HEAD_CLEAR px clear since its framing began (or
+## P_LIVE_MAX has passed) — its name and bar may show (the arena), and its crown is held from then on.
+var crown_live := false
+var rigid := 0.0 ## (QA, upright — GPT's C) how much of the aim's lag along the line of sight is taken away now (0..1)
 ## The target's name and bar on the screen (canvas px), told by the arena: the target is kept off it.
 var bar_rect := Rect2()
 ## (M4.3-P) Upright now — and, told by the arena with it: the primary controls' boxes his feet are kept clear of, the
@@ -200,6 +212,8 @@ var _back := Vector3.ZERO ## (phase 2) its offset from its place, easing away
 var _cam_at := Vector3.INF ## where it stood last frame
 var _lean := 0.0 ## how far its aim leans toward the target now (0..0.25) — eased in and out (GPT's v2.5)
 var _lean_at := Vector3.ZERO ## where it leans to: the target, or where it last stood
+var _live_for: Node3D = null ## (GPT's D) the target `crown_live` is about
+var _live_wait := 0.0 ## s its framing has waited for its crown
 
 
 func _ready() -> void:
@@ -373,6 +387,11 @@ func _off_stone(p: Vector3, r: float) -> Vector3:
 	return out
 
 
+## (M4.3-P, GPT's D) Whether the framing has brought target `n`'s crown clear since it began framing it (upright).
+func crown_clear_for(n: Node3D) -> bool:
+	return crown_live and _live_for == n
+
+
 ## (QA) whether the assist is turning the camera now (or about to: started, its turn not used up).
 func is_assisting() -> bool:
 	return (_assisting and assist_turned < ASSIST_MAX) or _assist_v > 0.5
@@ -465,6 +484,12 @@ func _update(delta: float, snap: bool) -> void:
 	_push = lerpf(_push, fov_push, 1.0 if snap else 1.0 - exp(-delta * 14.0))
 	cam.fov = _fov - _push
 	_pos = _pos.lerp(aim + Vector3(0, _height - drop, 0), 1.0 if snap else 1.0 - exp(-delta * 9.0))
+	# (GPT's M4.3-P C) upright, in the combat framing: along the camera's line of sight the aim is where it goes, at once
+	var rigid_goal := 1.0 if portrait and fixes else 0.0
+	rigid = rigid_goal if snap else lerpf(rigid, rigid_goal, k)
+	if rigid > 0.0001:
+		var los := Vector3(sin(yaw), 0.0, cos(yaw))
+		_pos += los * (aim + Vector3(0, _height - drop, 0) - _pos).dot(los) * rigid
 	var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(_pitch))
 	var want := clampf(float(p["dist"]) + extra, DIST_MIN, DIST_MAX)
 	fallback = false
@@ -512,12 +537,24 @@ func _update(delta: float, snap: bool) -> void:
 	_pos.y -= drop - was_drop
 	# B's shoulder, eased (applied to the camera's place below)
 	_side = lerpf(_side, -shoulder if fixes else 0.0, k)
-	# (GPT's M4.3-P) upright, in grounded combat, the two margins held at this very frame: never short of the pull back
-	# and lowering they need now — the eased values are kept where they already do
+	# (GPT's M4.3-P D) upright, a framed target's crown is held once it has come clear (or P_LIVE_MAX has passed)
+	if not (portrait and fixes) or focus != _live_for:
+		crown_live = false
+		_live_wait = 0.0
+		_live_for = focus if portrait and fixes else null
+	if portrait and fixes and not crown_live:
+		_live_wait += delta
+		var aim0 := _pos + Vector3(0.0, drop, 0.0)
+		if snap or _live_wait >= P_LIVE_MAX or _crown_clear(framing_points(focus, b),
+				hud_bottom + P_HEAD_CLEAR / maxf(css, 0.01), aim0, drop, b, _dist, _fov - _push):
+			crown_live = true
+	# (GPT's M4.3-P) upright, in a grounded framing, the margins held at this very frame — his feet always (F), the
+	# crown while its target is framed and live (D): never short of the pull back and lowering they need now — the eased
+	# values are kept where they already do
 	held = 0.0
 	held_drop = 0.0
-	if portrait and fixes and lift <= 0.05:
-		var h := _hold_margins(b, _dist, drop)
+	if portrait and lift <= 0.05:
+		var h := _hold_margins(b, _dist, drop, fixes and crown_live)
 		held = h.x - _dist
 		held_drop = h.y - drop
 		if absf(held) > 0.00001 or absf(held_drop) > 0.00001:
@@ -659,14 +696,14 @@ func _upright_clear(mine: PackedVector3Array, its: PackedVector3Array, center: V
 
 ## (GPT's M4.3-P) The hard margins at this frame: the least distance from `d_e` (in P_HOLD_STEP steps, P_DIST_MAX at
 ## most unless already beyond) at which some lowering in 0..P_DROP_MAX keeps his feet P_FEET_CLEAR px clear of the
-## primary controls and the target's crown P_HEAD_CLEAR px below the HUD's row — with the lowering nearest `a_e` — as
-## the camera itself would draw them (its shoulder included). (`d_e`, `a_e`) themselves when they already keep both.
-## Lowering the aim raises both his feet and the crown on the screen; drawing back brings both toward its middle — so
-## at each distance the lowerings that keep both are one range: [the least that lifts his feet clear, the most that
-## keeps the crown down].
-func _hold_margins(b: Basis, d_e: float, a_e: float) -> Vector2:
+## primary controls and (`crown`) the target's crown P_HEAD_CLEAR px below the HUD's row — with the lowering nearest
+## `a_e` — as the camera itself would draw them (its shoulder included). (`d_e`, `a_e`) themselves when they already
+## keep them. Lowering the aim raises both his feet and the crown on the screen; drawing back brings both toward its
+## middle — so at each distance the lowerings that keep both are one range: [the least that lifts his feet clear, the
+## most that keeps the crown down].
+func _hold_margins(b: Basis, d_e: float, a_e: float, crown: bool = true) -> Vector2:
 	var mine := framing_points(target, b)
-	var its := framing_points(focus, b)
+	var its := framing_points(focus, b) if crown else PackedVector3Array()
 	var keep: Array[Rect2] = []
 	for r in feet_keepout:
 		keep.append(r.grow(P_FEET_CLEAR / maxf(css, 0.01)))
@@ -707,6 +744,7 @@ func _hold_margins(b: Basis, d_e: float, a_e: float) -> Vector2:
 		if lo >= 0.0 and hi >= 0.0 and lo <= hi:
 			return Vector2(d, clampf(a_e, lo, hi))
 		d += P_HOLD_STEP
+	unsolved += 1
 	return Vector2(d_e, a_e) # (none within its bounds: the eased framing — never seen within 10.5 m apart)
 
 
@@ -737,6 +775,8 @@ func _feet_clear(mine: PackedVector3Array, keep: Array[Rect2], aim0: Vector3, a:
 
 func _crown_clear(its: PackedVector3Array, head_line: float, aim0: Vector3, a: float, b: Basis, d: float,
 		fov: float) -> bool:
+	if its.size() < 4: # (no target framed: nothing to keep down)
+		return true
 	for i in range(2, 4):
 		var s := _drawn(its[i], aim0, a, b, d, fov)
 		if s.z > 0.05 and s.y < head_line:

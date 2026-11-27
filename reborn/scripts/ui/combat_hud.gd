@@ -49,6 +49,7 @@ var _chip := 0.0
 var _chip_wait := 0.0
 var _near := false
 var _linger := 0.0
+var _held_back := false
 var _prompt_t := 0.0
 
 
@@ -185,6 +186,12 @@ func set_near(near: bool) -> void:
 	_near = near
 
 
+## (M4.3-P, GPT's D) Upright, while the framing has not yet brought a newly framed target's crown clear: its slot stays
+## empty (a bar still lingering is taken off at once); afterwards it fades in as always.
+func hold_back(on: bool) -> void:
+	_held_back = on
+
+
 ## Where the target's name and bar sit (canvas px, whether shown or not) — the camera keeps the target off it (GPT's
 ## v2.5).
 func target_rect() -> Rect2:
@@ -226,7 +233,10 @@ func _process(delta: float) -> void:
 		_refresh_target()
 	_linger = maxf(0.0, _linger - delta)
 	var show := _near or _linger > 0.0
-	_target_box.modulate.a = move_toward(_target_box.modulate.a, 1.0 if show else 0.0, delta * 4.0)
+	if _held_back:
+		_target_box.modulate.a = 0.0
+	else:
+		_target_box.modulate.a = move_toward(_target_box.modulate.a, 1.0 if show else 0.0, delta * 4.0)
 	_prompt_t -= delta
 	_prompt.modulate.a = move_toward(_prompt.modulate.a, 1.0 if _prompt_t > 0.0 else 0.0, delta * 5.0)
 	if _fps.visible:

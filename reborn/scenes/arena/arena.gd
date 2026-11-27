@@ -169,7 +169,11 @@ func _process(delta: float) -> void:
 	_framed = frame
 	rig.focus = frame
 	rig.mode = CameraRig.Mode.COMBAT if frame else CameraRig.Mode.EXPLORATION
-	hud.set_near(focus != null)
+	# (GPT's M4.3-P D) upright, a newly framed target's name and bar wait for the framing to bring its crown clear —
+	# the slot empty until then (a bar still lingering from before included)
+	var wait := rig.portrait and frame != null and not rig.crown_clear_for(frame)
+	hud.hold_back(wait)
+	hud.set_near(focus != null and not wait)
 	if focus and focus != _shown:
 		_show_target(focus)
 	# (the bar clears once its target is defeated — after its last loss has drained)

@@ -69,8 +69,9 @@ for n in range_android range_iphone columns_android columns_iphone; do
 done
 # (M4.3-P) upright: the same takes — the walk in, Rising Slash and the pursuit, the walk out and back; the column pass
 upright range_up --demo --demo-range --iphone-up
+upright away_up --demo --demo-away --iphone-up
 upright columns_up --demo --demo-columns-on --iphone-up
-for n in range_up columns_up; do
+for n in range_up away_up columns_up; do
 	grep -E "\[(CAMERA|COLUMNS|FRAMING)\]" "$T/$n.log" | tee "$OUT/m43p_${n}_camera.txt" || true
 	grep -E "\[TRACE\]" "$T/$n.log" > "$OUT/m43p_${n}_trace.txt" || true
 	encode "$T/$n.avi" "$OUT/m43p_${n}.mp4"

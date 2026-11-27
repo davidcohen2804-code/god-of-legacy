@@ -282,6 +282,19 @@ const SCRIPT_RANGE := [
 	[26.5, "end"],
 ]
 
+## M4.3-P (GPT's closing tests), recorded upright (`-- --demo --demo-away`): out past the release and back in, at a jog
+## (5.2 m/s) and at a sprint (7.8 m/s) — the walk is SCRIPT_RANGE's; the same log as SCRIPT_RANGE.
+const SCRIPT_AWAY := [
+	[0.2, "spar", false],
+	[0.2, "place", Vector2(-1.0, 2.5), -153.4, Vector2(-3.5, -2.5)], # 5.6 m from it, facing it
+	[0.3, "caption", "Out past 10.5 m and back in at a jog (5.2 m/s), then at a sprint (7.8 m/s)", 4.0],
+	[0.8, "go", Vector2(3.0, 10.5), 0.6], # away at a jog, to about 14 m
+	[5.0, "approach", 5.0, 0.6], # back in at a jog
+	[9.0, "go", Vector2(3.0, 10.5), 1.0], # away at a sprint
+	[13.0, "approach", 5.0, 1.0], # back in at a sprint
+	[17.0, "end"],
+]
+
 var touch: TouchControls
 var combat: CombatController
 var player: Fighter
@@ -353,6 +366,8 @@ func _ready() -> void:
 		_script = SCRIPT_ACCEPT
 	elif _named == "range" or (_named == "" and "--demo-range" in args):
 		_script = SCRIPT_RANGE
+	elif _named == "away" or (_named == "" and "--demo-away" in args):
+		_script = SCRIPT_AWAY
 
 
 ## (SCRIPT_RANGE's log, upright) where the automaton's model is highest on the screen now (canvas px): the top of the
@@ -391,7 +406,9 @@ func _track_range() -> void:
 	if _range_log.is_empty():
 		_range_log = {"near": d, "far": d, "feet": INF, "bar": INF, "off": 0, "on_bar": 0, "move": 0.0, "dd": 0.0,
 			"guard": 0.0, "air": 0.0, "ctl": INF, "hud": INF, "feet_lo": INF, "feet_hi": -INF, "ctl_at": "", "hud_at": "",
-			"crown": INF, "crown_at": "", "in_hud": 0, "drop": 0.0, "held": 0.0, "holds0": rig.holds}
+			"crown": INF, "crown_at": "", "in_hud": 0, "drop": 0.0, "held": 0.0, "holds0": rig.holds,
+			"ctl_air": INF, "hud_air": INF, "crown_air": INF, "crown_air_at": "", "in_hud_air": 0, "waits": [],
+			"wait_from": -1.0, "was_live": false, "bar_on_crown": 0, "unsolved0": rig.unsolved}
 	_range_log["guard"] = maxf(float(_range_log["guard"]), rig.guard)
 	_range_log["air"] = maxf(float(_range_log["air"]), rig.air_pull)
 	_range_log["near"] = minf(float(_range_log["near"]), d)
@@ -411,27 +428,49 @@ func _track_range() -> void:
 				if k.position.x < float(b[0]) + float(b[2]) and k.end.x > float(b[0]):
 					var gap := (k.position.y - feet_y) * css
 					gap_now = minf(gap_now, gap)
-					if gap < float(_range_log["ctl"]):
-						_range_log["ctl"] = gap
-						_range_log["ctl_at"] = _moment()
+			if rig.lift <= 0.05: # (a grounded framing: GPT's F — his feet held in every one)
+				if gap_now < float(_range_log["ctl"]):
+					_range_log["ctl"] = gap_now
+					_range_log["ctl_at"] = _moment()
+			else:
+				_range_log["ctl_air"] = minf(float(_range_log["ctl_air"]), gap_now)
 			_trace(gap_now, b, css)
 			_range_log["feet_lo"] = minf(float(_range_log["feet_lo"]), feet_y / rig.screen.y)
 			_range_log["feet_hi"] = maxf(float(_range_log["feet_hi"]), feet_y / rig.screen.y)
 	var it: Dictionary = rig.screen_box(automaton, 1.0)
-	if rig.portrait and not it.is_empty() and int(rig.mode) == CameraRig.Mode.COMBAT: # (the target framed: GPT's rule)
+	# (GPT's D) how long each framing's start waited for the target's crown before its bar could show
+	var framed := rig.portrait and int(rig.mode) == CameraRig.Mode.COMBAT and rig.focus == automaton
+	var live := framed and rig.crown_clear_for(automaton)
+	if framed and float(_range_log["wait_from"]) < 0.0 and not bool(_range_log["was_live"]):
+		_range_log["wait_from"] = _t
+	if live and not bool(_range_log["was_live"]) and float(_range_log["wait_from"]) >= 0.0:
+		(_range_log["waits"] as Array).append(snappedf(_t - float(_range_log["wait_from"]), 0.01))
+	if not framed:
+		_range_log["wait_from"] = -1.0
+	_range_log["was_live"] = live
+	if rig.portrait and not it.is_empty() and live: # (the target framed and its bar free to show: GPT's rule)
 		var below := (float((it["box"] as Array)[1]) - rig.hud_bottom) * css
-		if below < float(_range_log["hud"]):
-			_range_log["hud"] = below
-			_range_log["hud_at"] = _moment()
 		# (GPT: the model's own crown too — the top of the pieces on its head, as the camera draws them)
 		var crown := _model_crown()
-		if crown < INF:
-			var cb := (crown - rig.hud_bottom) * css
+		var cb := (crown - rig.hud_bottom) * css if crown < INF else INF
+		if rig.lift <= 0.05:
+			if below < float(_range_log["hud"]):
+				_range_log["hud"] = below
+				_range_log["hud_at"] = _moment()
 			if cb < float(_range_log["crown"]):
 				_range_log["crown"] = cb
 				_range_log["crown_at"] = _moment()
-			if cb < 0.0:
-				_range_log["in_hud"] = int(_range_log["in_hud"]) + 1
+		else: # (in the air: GPT accepted the box touching; the model's crown is kept clear)
+			_range_log["hud_air"] = minf(float(_range_log["hud_air"]), below)
+			if cb < float(_range_log["crown_air"]):
+				_range_log["crown_air"] = cb
+				_range_log["crown_air_at"] = _moment()
+		if cb < 0.0:
+			_range_log["in_hud"] = int(_range_log["in_hud"]) + 1
+	if rig.portrait and not it.is_empty() and hud and hud.target_shown() and rig.lift <= 0.05 and framed:
+		# (GPT's D) the bar never up over a framed target's crown within the margin
+		if (float((it["box"] as Array)[1]) - rig.hud_bottom) * css < CameraRig.P_HEAD_CLEAR - 0.5:
+			_range_log["bar_on_crown"] = int(_range_log["bar_on_crown"]) + 1
 	if rig.portrait:
 		_range_log["drop"] = maxf(float(_range_log["drop"]), rig.drop)
 		_range_log["held"] = maxf(float(_range_log["held"]), rig.held)
@@ -459,10 +498,10 @@ func _trace(gap: float, box: Array, css: float) -> void:
 	if _trace_p != Vector3.INF and dt > 0.0:
 		sp = Vector2(player.global_position.x - _trace_p.x, player.global_position.z - _trace_p.z).length() / dt
 	_trace_p = player.global_position
-	var line := "[TRACE] %s | gap %.1f px, box x %.0f–%.0f y %.0f–%.0f | d %.3f drop %.3f held %.3f/%.3f h %.3f pitch %.2f fov %.2f lean %.3f side %.3f cleared %.3f | at %.2f m/s" % [
+	var line := "[TRACE] %s | gap %.1f px, box x %.0f–%.0f y %.0f–%.0f | d %.3f drop %.3f held %.3f/%.3f h %.3f pitch %.2f fov %.2f lean %.3f side %.3f cleared %.3f rigid %.2f live %s lift %.2f | at %.2f m/s" % [
 		_moment(), gap, float(box[0]) * css, (float(box[0]) + float(box[2])) * css, float(box[1]) * css,
 		(float(box[1]) + float(box[3])) * css, rig.distance(), rig.drop, rig.held, rig.held_drop, rig._height,
-		rig._pitch, rig._fov, rig._lean, rig._side, rig.cleared, sp]
+		rig._pitch, rig._fov, rig._lean, rig._side, rig.cleared, rig.rigid, rig.crown_live, rig.lift, sp]
 	var changed := int(rig.mode) != _trace_mode
 	if changed and _trace_mode >= 0:
 		print("[TRACE] the framing changes")
@@ -500,12 +539,13 @@ func _report_camera() -> void:
 func _process(_delta: float) -> void:
 	if rig == null or rig.cam == null or player == null:
 		return
-	if (_script == SCRIPT_ACCEPT or _script == SCRIPT_RANGE) and automaton and int(rig.mode) != _mode_seen:
+	if (_script == SCRIPT_ACCEPT or _script == SCRIPT_RANGE or _script == SCRIPT_AWAY) and automaton \
+			and int(rig.mode) != _mode_seen:
 		_mode_seen = int(rig.mode)
 		var d := automaton.global_position - player.global_position
 		print("[CAMERA] %.2f s: the %s framing, %.2f m from the automaton" % [_t, CameraRig.Mode.keys()[rig.mode].to_lower(),
 			Vector2(d.x, d.z).length()])
-	if _script == SCRIPT_RANGE and automaton and _t >= 0.9 and _t - _placed_t >= 0.5:
+	if (_script == SCRIPT_RANGE or _script == SCRIPT_AWAY) and automaton and _t >= 0.9 and _t - _placed_t >= 0.5:
 		_track_range()
 	if _script == SCRIPT_COLUMNS_ON and _t >= 0.9 and _t - _placed_t >= 0.5:
 		var p := rig.cam.global_position
@@ -702,10 +742,12 @@ func _run(step: Array) -> void:
 					_range_log["near"], _range_log["far"], _range_log["feet"], _range_log["off"], _range_log["bar"],
 					_range_log["on_bar"], _range_log["move"], _range_log["dd"], _range_log["guard"], _range_log["air"]])
 				if rig.portrait:
-					print("[FRAMING] upright: his feet at least %.1f CSS px above the controls under them (%s), from %.1f to %.1f %% of the height; in the combat framing the automaton's framing box at least %.1f CSS px below the HUD's row (%s), its model's crown at least %.1f px below it (%s; in it in %d frames); the aim lowered %.2f m at most; the hard hold acted in %d frames, at most %.3f m beyond the eased distance" % [
-						_range_log["ctl"], _range_log["ctl_at"], float(_range_log["feet_lo"]) * 100.0, float(_range_log["feet_hi"]) * 100.0,
-						_range_log["hud"], _range_log["hud_at"], _range_log["crown"], _range_log["crown_at"], _range_log["in_hud"],
-						_range_log["drop"], rig.holds - int(_range_log["holds0"]), _range_log["held"]])
+					print("[FRAMING] upright: in the grounded framings his feet at least %.1f CSS px above the controls under them (%s), in the air at least %.1f; from %.1f to %.1f %% of the height; with the automaton framed and its bar free to show, on the ground its framing box at least %.1f CSS px below the HUD's row (%s) and its model's crown at least %.1f (%s), in the air its framing box at least %.1f and its model's crown at least %.1f (%s; the crown in the HUD in %d frames); its bar up over a crown within 24 px in %d frames; its bar waited %s s at the framing's starts; the aim lowered %.2f m at most; the hard hold acted in %d frames, at most %.3f m beyond the eased distance; frames it could not solve: %d" % [
+						_range_log["ctl"], _range_log["ctl_at"], _range_log["ctl_air"], float(_range_log["feet_lo"]) * 100.0, float(_range_log["feet_hi"]) * 100.0,
+						_range_log["hud"], _range_log["hud_at"], _range_log["crown"], _range_log["crown_at"], _range_log["hud_air"],
+						_range_log["crown_air"], _range_log["crown_air_at"], _range_log["in_hud"], _range_log["bar_on_crown"],
+						", ".join((_range_log["waits"] as Array).map(func(w: float) -> String: return "%.2f" % w)),
+						_range_log["drop"], rig.holds - int(_range_log["holds0"]), _range_log["held"], rig.unsolved - int(_range_log["unsolved0"])])
 			if not _fades.is_empty():
 				_report_fades()
 			Engine.time_scale = 1.0
