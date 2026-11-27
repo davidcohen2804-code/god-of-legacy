@@ -72,5 +72,6 @@ upright range_up --demo --demo-range --iphone-up
 upright columns_up --demo --demo-columns-on --iphone-up
 for n in range_up columns_up; do
 	grep -E "\[(CAMERA|COLUMNS|FRAMING)\]" "$T/$n.log" | tee "$OUT/m43p_${n}_camera.txt" || true
+	grep -E "\[TRACE\]" "$T/$n.log" > "$OUT/m43p_${n}_trace.txt" || true
 	encode "$T/$n.avi" "$OUT/m43p_${n}.mp4"
 done
