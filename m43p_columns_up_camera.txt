@@ -1,0 +1,8 @@
+[CAMERA] 9.6 s: the camera 7.60–7.77 m from him; its largest move in one frame 0.146 m; off its place 0.00 m at most
+[CAMERA] the assist started 0 times
+[CAMERA] 16.4 s: the camera 7.60–7.77 m from him; its largest move in one frame 0.076 m; off its place 0.00 m at most
+[COLUMNS] group 1: faded 2 times, back 1 times, shortest hold 1.93 s
+[COLUMNS] groups that changed: 1 of 9
+[COLUMNS] 0.25 s: group 1 fades
+[COLUMNS] 6.72 s: group 1 comes back
+[COLUMNS] 8.65 s: group 1 fades
