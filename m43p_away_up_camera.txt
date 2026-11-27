@@ -1,0 +1,9 @@
+[CAMERA] 0.03 s: the exploration framing, 10.12 m from the automaton
+[CAMERA] 0.23 s: the combat framing, 5.59 m from the automaton
+[CAMERA] 1.83 s: the exploration framing, 10.61 m from the automaton
+[CAMERA] 6.13 s: the combat framing, 8.89 m from the automaton
+[CAMERA] 9.93 s: the exploration framing, 10.70 m from the automaton
+[CAMERA] 13.90 s: the combat framing, 8.76 m from the automaton
+[CAMERA] the assist started 0 times
+[FRAMING] the camera 8.20–10.35 m back; the least room under his feet 234.7 CSS px (off the screen in 0 frames); while its bar shows, the automaton at least 32.5 CSS px below it (on it in 0 frames); the largest move in one frame 0.547 m, of its distance 0.194 m; the guard 0.40 m at most, the airborne pull back 0.00 m
+[FRAMING] upright: in the grounded framings his feet at least 20.7 CSS px above the controls under them (1.80 s, combat, 10.44 m apart, the camera 10.33 m back), in the air at least inf; from 48.2 to 64.6 % of the height; with the automaton framed and its bar free to show, on the ground its framing box at least 24.1 CSS px below the HUD's row (1.70 s, combat, 9.92 m apart, the camera 9.99 m back) and its model's crown at least 36.9 (9.90 s, combat, 10.44 m apart, the camera 10.35 m back), in the air its framing box at least inf and its model's crown at least inf (; the crown in the HUD in 0 frames); its bar up over a crown within 24 px in 0 frames; its bar waited 0.00, 0.13, 0.10 s at the framing's starts; the aim lowered 0.13 m at most; the hard hold acted in 38 frames, at most 0.150 m beyond the eased distance; frames it could not solve: 0
