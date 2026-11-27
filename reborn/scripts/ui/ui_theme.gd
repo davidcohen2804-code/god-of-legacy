@@ -22,7 +22,14 @@ static var _fonts := {}
 
 static func font(file: String) -> Font:
 	if not _fonts.has(file):
-		_fonts[file] = load("res://assets/fonts/%s.woff2" % file)
+		var f: Font = load("res://assets/fonts/%s.woff2" % file)
+		# (Inter's Latin set has no ✓, ✗ or ≥ — the device test's checks use them: a small DejaVu Sans Bold subset of
+		# those signs behind it)
+		if f and file.begins_with("inter"):
+			var signs: Font = load("res://assets/fonts/dejavu-symbols-bold.ttf")
+			if signs:
+				f.fallbacks = [signs]
+		_fonts[file] = f
 	return _fonts[file]
 
 

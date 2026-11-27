@@ -385,7 +385,7 @@ func _track_range() -> void:
 	if _range_log.is_empty():
 		_range_log = {"near": d, "far": d, "feet": INF, "bar": INF, "off": 0, "on_bar": 0, "move": 0.0, "dd": 0.0,
 			"guard": 0.0, "air": 0.0, "ctl": INF, "hud": INF, "feet_lo": INF, "feet_hi": -INF, "ctl_at": "", "hud_at": "",
-			"crown": INF, "crown_at": "", "in_hud": 0, "drop": 0.0}
+			"crown": INF, "crown_at": "", "in_hud": 0, "drop": 0.0, "held": 0.0, "holds0": rig.holds}
 	_range_log["guard"] = maxf(float(_range_log["guard"]), rig.guard)
 	_range_log["air"] = maxf(float(_range_log["air"]), rig.air_pull)
 	_range_log["near"] = minf(float(_range_log["near"]), d)
@@ -425,6 +425,7 @@ func _track_range() -> void:
 				_range_log["in_hud"] = int(_range_log["in_hud"]) + 1
 	if rig.portrait:
 		_range_log["drop"] = maxf(float(_range_log["drop"]), rig.drop)
+		_range_log["held"] = maxf(float(_range_log["held"]), rig.held)
 	if not it.is_empty() and rig.bar_rect.size != Vector2.ZERO and hud and hud.target_shown():
 		var a: Array = it["box"]
 		var box := Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
@@ -657,10 +658,10 @@ func _run(step: Array) -> void:
 					_range_log["near"], _range_log["far"], _range_log["feet"], _range_log["off"], _range_log["bar"],
 					_range_log["on_bar"], _range_log["move"], _range_log["dd"], _range_log["guard"], _range_log["air"]])
 				if rig.portrait:
-					print("[FRAMING] upright: his feet at least %.1f CSS px above the controls under them (%s), from %.1f to %.1f %% of the height; in the combat framing the automaton's framing box at least %.1f CSS px below the HUD's row (%s), its model's crown at least %.1f px below it (%s; in it in %d frames); the aim lowered %.2f m at most" % [
+					print("[FRAMING] upright: his feet at least %.1f CSS px above the controls under them (%s), from %.1f to %.1f %% of the height; in the combat framing the automaton's framing box at least %.1f CSS px below the HUD's row (%s), its model's crown at least %.1f px below it (%s; in it in %d frames); the aim lowered %.2f m at most; the hard hold acted in %d frames, at most %.3f m beyond the eased distance" % [
 						_range_log["ctl"], _range_log["ctl_at"], float(_range_log["feet_lo"]) * 100.0, float(_range_log["feet_hi"]) * 100.0,
 						_range_log["hud"], _range_log["hud_at"], _range_log["crown"], _range_log["crown_at"], _range_log["in_hud"],
-						_range_log["drop"]])
+						_range_log["drop"], rig.holds - int(_range_log["holds0"]), _range_log["held"]])
 			if not _fades.is_empty():
 				_report_fades()
 			Engine.time_scale = 1.0

@@ -97,10 +97,12 @@ const P_HEAD_CLEAR := 24.0 ## CSS px
 ## the combat framing is held only while he walks away): the aim lowered as well — at most this — the picture moved up,
 ## the pitch unchanged; eased like the pull back.
 const P_DROP_MAX := 0.15 ## m
-## Upright, while the two part (he walks away), B's distance and the guard look this far ahead along their parting —
-## the framing's own easing time (its rate 4/s): the eased camera then arrives where the margins need it as he does,
-## instead of trailing his walk (walking away it trailed 0.3–0.5 m: his feet came to 6 px over the controls).
-const P_LEAD := 0.25 ## s
+## (GPT's M4.3-P decision) Upright, in grounded combat the two margins are hard constraints: every frame the camera
+## stands at least as far back, with its aim at least as low, as they need at that moment (the least such pull back in
+## P_HOLD_STEP steps, with the lowering nearest the eased one) — enforced at once; anything more eases as always, and
+## when nothing is needed it eases back. Because what they need changes continuously as the two move, the camera still
+## moves smoothly (walking away about 4 cm a frame, jogging 12) — no snap where the hold starts or ends.
+const P_HOLD_STEP := 0.01 ## m
 
 const PITCH_MIN := -45.0
 const PITCH_MAX := -30.0
@@ -163,9 +165,9 @@ var cleared := 0.0
 var far_pull := 0.0
 var guard := 0.0
 var drop := 0.0
-var lead := 0.0 ## (QA, upright) m ahead along their parting the framing looks now
-var _sep := -1.0 ## their distance apart last frame (upright, the lead's)
-var _sep_v := 0.0 ## how fast they part (m/s, eased)
+var held := 0.0 ## (QA, upright) m the hard constraint holds the camera back beyond its eased distance now
+var held_drop := 0.0 ## (QA) m it lowers the aim beyond the eased lowering now (negative: raises it back)
+var holds := 0 ## (QA) frames it has acted in
 ## The target's name and bar on the screen (canvas px), told by the arena: the target is kept off it.
 var bar_rect := Rect2()
 ## (M4.3-P) Upright now — and, told by the arena with it: the primary controls' boxes his feet are kept clear of, the
@@ -476,24 +478,14 @@ func _update(delta: float, snap: bool) -> void:
 			# (GPT's v2.5) farther back as they part; then, only if still needed, a few cm more (upright: M4.3-P's)
 			var s := Vector2(target.global_position.x - focus.global_position.x,
 				target.global_position.z - focus.global_position.z).length()
-			var ahead := Vector3.ZERO
 			if portrait:
-				# (P_LEAD: looking ahead along their parting, so the eased camera does not trail it)
-				if snap or _sep < 0.0 or delta <= 0.0:
-					_sep_v = 0.0
-				else:
-					_sep_v = lerpf(_sep_v, (s - _sep) / delta, 1.0 - exp(-delta * 8.0))
-				_sep = s
-				lead = clampf(_sep_v, 0.0, 8.0) * P_LEAD
-				var to := focus.global_position - target.global_position
-				ahead = Vector3(to.x, 0.0, to.z).normalized() * lead if s > 0.01 else Vector3.ZERO
-				far_pull = clampf((s + lead - FAR_FROM) * P_FAR_PULL, 0.0, P_FAR_MAX - P_NEAR)
+				far_pull = clampf((s - FAR_FROM) * P_FAR_PULL, 0.0, P_FAR_MAX - P_NEAR)
 			else:
 				far_pull = clampf((s - FAR_FROM) * FAR_PULL, 0.0, FAR_MAX - C_NEAR)
 			want += far_pull
 			if lift <= 0.05: # (grounded: a target in the air has the airborne framing's own pull back)
 				if portrait:
-					var g := _guard_portrait(b, aim + Vector3(0.0, _height, 0.0), _fov, want, ahead)
+					var g := _guard_portrait(b, aim + Vector3(0.0, _height, 0.0), _fov, want)
 					guard = g.x
 					drop_goal = g.y
 				else:
@@ -512,16 +504,27 @@ func _update(delta: float, snap: bool) -> void:
 		if fallback and not _was_fallback:
 			fallbacks += 1
 	_was_fallback = fallback
-	if not (portrait and fixes): # (a new engagement starts its parting's measure afresh)
-		_sep = -1.0
-		_sep_v = 0.0
-		lead = 0.0
 	_dist = lerpf(_dist, want, k)
 	# (upright, option A) the aim's lowering eased like the distance; the aim moves with it at once (its own easing is
 	# the lowering's)
 	var was_drop := drop
 	drop = drop_goal if snap else lerpf(drop, drop_goal, k)
 	_pos.y -= drop - was_drop
+	# B's shoulder, eased (applied to the camera's place below)
+	_side = lerpf(_side, -shoulder if fixes else 0.0, k)
+	# (GPT's M4.3-P) upright, in grounded combat, the two margins held at this very frame: never short of the pull back
+	# and lowering they need now — the eased values are kept where they already do
+	held = 0.0
+	held_drop = 0.0
+	if portrait and fixes and lift <= 0.05:
+		var h := _hold_margins(b, _dist, drop)
+		held = h.x - _dist
+		held_drop = h.y - drop
+		if absf(held) > 0.00001 or absf(held_drop) > 0.00001:
+			holds += 1
+			_pos.y -= h.y - drop
+			drop = h.y
+			_dist = h.x
 
 	var want_pos := _pos + b.z * _dist
 	var sight := column_rule == "sight" or not OcclusionFader.enabled
@@ -536,7 +539,6 @@ func _update(delta: float, snap: bool) -> void:
 			want_pos = _pos + b.z * d
 	# B's shoulder: the camera a little to his left, still looking at its aim — the composition stays centred, the two
 	# no longer one over the other on the screen; the ground directions (yaw) are untouched.
-	_side = lerpf(_side, -shoulder if fixes else 0.0, k)
 	if absf(_side) > 0.001:
 		want_pos += Basis(Vector3.UP, yaw).x * _side
 		b = Basis.looking_at(_pos - want_pos, Vector3.UP)
@@ -610,13 +612,12 @@ func _guard(b: Basis, center: Vector3, fov: float, base: float) -> float:
 ## P_DROP_MAX (the picture moved up, the pitch unchanged), at which, on the screen as the camera would project them:
 ## his framing points are all on it (EDGE px in) and his feet P_FEET_CLEAR px clear of the primary controls; none of
 ## the target's points falls on its name and bar; its crown (its framing box's top) P_HEAD_CLEAR px below the HUD's row.
-## `aim_c` is the aim with its height and no lowering; `ahead` moves the target where it will be (P_LEAD). Returns (pull back, lowering); 0 almost always: B's distance for
+## `aim_c` is the aim with its height and no lowering. This sets where the framing eases to; _hold_margins makes the
+## margins hard at every frame. Returns (pull back, lowering); 0 almost always: B's distance for
 ## the two's distance apart sees to it up to 9 m apart.
-func _guard_portrait(b: Basis, aim_c: Vector3, fov: float, base: float, ahead: Vector3 = Vector3.ZERO) -> Vector2:
+func _guard_portrait(b: Basis, aim_c: Vector3, fov: float, base: float) -> Vector2:
 	var mine := framing_points(target, b)
 	var its := framing_points(focus, b)
-	for i in its.size():
-		its[i] += ahead # (where the target will be P_LEAD s on, while they part)
 	var inner := Rect2(Vector2(EDGE, EDGE), screen - Vector2(EDGE, EDGE) * 2.0)
 	var bar := bar_rect.grow(BAR_CLEAR) if bar_rect.size != Vector2.ZERO else Rect2()
 	var keep: Array[Rect2] = []
@@ -652,6 +653,93 @@ func _upright_clear(mine: PackedVector3Array, its: PackedVector3Array, center: V
 		if bar.size != Vector2.ZERO and bar.has_point(Vector2(s.x, s.y)):
 			return false
 		if i >= 2 and s.y < head_line: # (its crown)
+			return false
+	return true
+
+
+## (GPT's M4.3-P) The hard margins at this frame: the least distance from `d_e` (in P_HOLD_STEP steps, P_DIST_MAX at
+## most unless already beyond) at which some lowering in 0..P_DROP_MAX keeps his feet P_FEET_CLEAR px clear of the
+## primary controls and the target's crown P_HEAD_CLEAR px below the HUD's row — with the lowering nearest `a_e` — as
+## the camera itself would draw them (its shoulder included). (`d_e`, `a_e`) themselves when they already keep both.
+## Lowering the aim raises both his feet and the crown on the screen; drawing back brings both toward its middle — so
+## at each distance the lowerings that keep both are one range: [the least that lifts his feet clear, the most that
+## keeps the crown down].
+func _hold_margins(b: Basis, d_e: float, a_e: float) -> Vector2:
+	var mine := framing_points(target, b)
+	var its := framing_points(focus, b)
+	var keep: Array[Rect2] = []
+	for r in feet_keepout:
+		keep.append(r.grow(P_FEET_CLEAR / maxf(css, 0.01)))
+	var head_line := hud_bottom + P_HEAD_CLEAR / maxf(css, 0.01)
+	var aim0 := _pos + Vector3(0.0, drop, 0.0) # (the aim as eased, its lowering taken off)
+	var fov := _fov - _push
+	if _feet_clear(mine, keep, aim0, a_e, b, d_e, fov) and _crown_clear(its, head_line, aim0, a_e, b, d_e, fov):
+		return Vector2(d_e, a_e)
+	var d := d_e
+	var cap := maxf(d_e, P_DIST_MAX)
+	while d <= cap + 0.00001:
+		var lo := -1.0 # the least lowering that lifts his feet clear
+		if _feet_clear(mine, keep, aim0, 0.0, b, d, fov):
+			lo = 0.0
+		elif _feet_clear(mine, keep, aim0, P_DROP_MAX, b, d, fov):
+			var x0 := 0.0
+			var x1 := P_DROP_MAX
+			for i in 10:
+				var m := (x0 + x1) * 0.5
+				if _feet_clear(mine, keep, aim0, m, b, d, fov):
+					x1 = m
+				else:
+					x0 = m
+			lo = x1
+		var hi := -1.0 # the most lowering that keeps the crown down
+		if _crown_clear(its, head_line, aim0, P_DROP_MAX, b, d, fov):
+			hi = P_DROP_MAX
+		elif _crown_clear(its, head_line, aim0, 0.0, b, d, fov):
+			var y0 := 0.0
+			var y1 := P_DROP_MAX
+			for i in 10:
+				var m := (y0 + y1) * 0.5
+				if _crown_clear(its, head_line, aim0, m, b, d, fov):
+					y0 = m
+				else:
+					y1 = m
+			hi = y0
+		if lo >= 0.0 and hi >= 0.0 and lo <= hi:
+			return Vector2(d, clampf(a_e, lo, hi))
+		d += P_HOLD_STEP
+	return Vector2(d_e, a_e) # (none within its bounds: the eased framing — never seen within 10.5 m apart)
+
+
+## Where world point `p` falls on the screen (x, y canvas px; depth) for the camera at distance `d` behind the aim
+## `aim0` lowered by `a`, as it is drawn: its shoulder included, looking at its aim.
+func _drawn(p: Vector3, aim0: Vector3, a: float, b: Basis, d: float, fov: float) -> Vector3:
+	var aim := aim0 - Vector3(0.0, a, 0.0)
+	var at := aim + b.z * d + Basis(Vector3.UP, yaw).x * _side
+	var basis := Basis.looking_at(aim - at, Vector3.UP) if absf(_side) > 0.001 else b
+	var l := basis.transposed() * (p - at)
+	var depth := -l.z
+	if depth <= 0.05:
+		return Vector3(0.0, 0.0, depth)
+	var tv := tan(deg_to_rad(fov) * 0.5)
+	var th := tv * screen.x / screen.y
+	return Vector3((l.x / (depth * th) + 1.0) * 0.5 * screen.x, (1.0 - l.y / (depth * tv)) * 0.5 * screen.y, depth)
+
+
+func _feet_clear(mine: PackedVector3Array, keep: Array[Rect2], aim0: Vector3, a: float, b: Basis, d: float,
+		fov: float) -> bool:
+	for i in 2:
+		var s := _drawn(mine[i], aim0, a, b, d, fov)
+		for r in keep:
+			if r.has_point(Vector2(s.x, s.y)):
+				return false
+	return true
+
+
+func _crown_clear(its: PackedVector3Array, head_line: float, aim0: Vector3, a: float, b: Basis, d: float,
+		fov: float) -> bool:
+	for i in range(2, 4):
+		var s := _drawn(its[i], aim0, a, b, d, fov)
+		if s.z > 0.05 and s.y < head_line:
 			return false
 	return true
 

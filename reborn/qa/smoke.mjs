@@ -201,6 +201,7 @@ async function runProfile(p, ctl = {}) {
         await turn(true);
         await tap('device_test');
         await waitFor((s) => dv(s) && dv(s).open, 'the panel upright', 30000);
+        await page.waitForTimeout(1000);
         const sz = await state();
         // (two fingers on the dimmed margin left of the panel: on no button)
         const at = [12, sz.vp[1] * 0.3], bt = [12, sz.vp[1] * 0.6];
@@ -232,6 +233,7 @@ async function runProfile(p, ctl = {}) {
         // software rendering; 60 s on a phone)
         await tap('device_test');
         await waitFor((s) => dv(s) && dv(s).open, 'the panel', 30000);
+        await page.waitForTimeout(1500); // (the panel laid out — its checks at its top — before its buttons are read)
         await tap('device_bench');
         await waitFor((s) => dv(s) && Object.keys(dv(s).bench || {}).length > 0, 'the benchmark to start', 60000);
         let most = 0;
@@ -802,7 +804,8 @@ async function runProfile(p, ctl = {}) {
       await touch('end', 2);
       await waitFor((s) => pl(s) && pl(s).speed < 0.05, 'him stopping', 30000);
       const c = rows[0];
-      step(`upright (${UPRIGHT.width}×${UPRIGHT.height} CSS px): the approved scene at ${c.distance} m, ${c.fov}°, pitch ${c.pitch}° — his feet ${c.feet_pct} % from the top, the automaton's top ${c.foe_top_pct} %${c.in_hud ? ', a fighter in a HUD area' : ''}${c.off ? ', a fighter off the screen' : ''}; the controls held (COUNTER · +1 · EXECUTE), exploring at ${rows[2].distance} m (his feet ${rows[2].feet_pct} %); ATTACK struck and the stick moved him`);
+      const ex = rows.find((r) => r.shot === 'u3_explore') || {};
+      step(`upright (${UPRIGHT.width}×${UPRIGHT.height} CSS px): the approved scene at ${c.distance} m, ${c.fov}°, pitch ${c.pitch}° — his feet ${c.feet_pct} % from the top, the automaton's top ${c.foe_top_pct} %${c.in_hud ? ', a fighter in a HUD area' : ''}${c.off ? ', a fighter off the screen' : ''}; the controls held (COUNTER · +1 · EXECUTE), exploring at ${ex.distance} m (his feet ${ex.feet_pct} %); ATTACK struck and the stick moved him`);
       if (p.name === 'android-chromium') {
         // (GPT: other upright sizes too) a narrower phone, 360 × 740 CSS px: every control, MENU and the HUD's row on it
         await page.setViewportSize({ width: 360, height: 740 });

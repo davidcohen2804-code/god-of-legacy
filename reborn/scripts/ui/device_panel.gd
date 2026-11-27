@@ -43,6 +43,8 @@ var _full: Button
 var _result: Label
 var _checks: Label
 var _guides: Control
+var _graphics: Label
+var _narrow := {} ## (upright) the preset buttons' styleboxes with narrower padding
 var _refresh := 0.0
 var _open := false
 var _touches := {} ## A, B: touch index → {at: where (canvas px), t: when down (ms)}
@@ -163,6 +165,18 @@ func _place() -> void:
 	_test.offset_bottom = top + 72.0 + pad
 	_lines.offset_top = top - 2.0
 	_lines.offset_bottom = top + 74.0
+	var tw := maxf(128.0, _test.get_combined_minimum_size().x)
+	_lines.offset_right = -EDGE - tw - 12.0
+	_lines.offset_left = _lines.offset_right - 300.0
+	# (upright the GRAPHICS label takes its own line and the presets share the next, their padding narrower)
+	if _graphics:
+		_graphics.custom_minimum_size.x = 150.0 if not up else maxf(150.0, size.x - 2.0 * (MARGIN + 28.0) - 48.0)
+		for b in _presets:
+			if up:
+				UiTheme.pad_hit(b, Vector2.ZERO, _narrow)
+			else:
+				for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+					b.remove_theme_stylebox_override(st)
 	if _open:
 		_show_report()
 
@@ -368,6 +382,7 @@ func _build_overlay() -> void:
 	_test.offset_right = -EDGE
 	_test.offset_top = EDGE
 	_test.offset_bottom = EDGE + 72.0
+	_test.grow_horizontal = Control.GROW_DIRECTION_BEGIN # (wider than 128 for its word: it grows inward, EDGE kept)
 	_test.pressed.connect(_toggle)
 	add_child(_test)
 	QA.register("device_test", _test)
@@ -420,6 +435,12 @@ func _build_panel() -> void:
 	col.add_child(row1)
 	var title := UiTheme.label("GRAPHICS", 22, UiTheme.GOLD, true)
 	title.custom_minimum_size = Vector2(150, 0)
+	_graphics = title
+	for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := (theme.get_stylebox(st, "Button") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		sb.content_margin_left = 18.0
+		sb.content_margin_right = 18.0
+		_narrow[st] = sb
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row1.add_child(title)
 	for i in Game.QUALITY_NAMES.size():

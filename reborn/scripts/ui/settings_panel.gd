@@ -167,8 +167,8 @@ func _on_sensitivity(v: float) -> void:
 	_sens_value.text = "%.1f×" % v
 
 
-func _row(text: String, control: Control) -> HBoxContainer:
-	var row := HBoxContainer.new()
+func _row(text: String, control: Control) -> BoxContainer:
+	var row := BoxContainer.new() # (a plain box: it lies sideways and turns upright — M4.3-P)
 	_rows.append(row)
 	row.add_theme_constant_override("separation", 24)
 	var l := UiTheme.label(text, 26, UiTheme.TEXT_DIM)
