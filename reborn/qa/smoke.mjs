@@ -581,7 +581,9 @@ async function runProfile(p, ctl = {}) {
       await cmd('auto', 'place', -3.5, -2.5, 180);
       await cmd('auto', 'heal');
       await place(-3.5, -4.2, 0); // 1.7 m in front of it, facing it
-      await waitFor((s) => au(s) && au(s).state === 'stand' && cb(s) && cb(s).phase === 'FREE' && !cb(s).conds.some((c) => c), tag + ': ready (the automaton standing, nothing open)', 120000);
+      // (its health read only once the heal has reached it: the command lands a frame later — at ~1 frame a second the
+      // ready state could still show the last test's health)
+      await waitFor((s) => au(s) && au(s).state === 'stand' && au(s).hp === 150 && cb(s) && cb(s).phase === 'FREE' && !cb(s).conds.some((c) => c), tag + ': ready (the automaton standing and whole, nothing open)', 120000);
       const s0 = await state();
       const hp0 = au(s0).hp, from = cb(s0).strikes;
       await mash(3, tag + ' the three strikes on the automaton');
