@@ -617,16 +617,16 @@ func _on_laid_out() -> void:
 	var up := touch.is_portrait()
 	hud.layout(up, touch.css_per_px, touch.safe_inset())
 	var m := hud.menu_rect()
-	for st: String in _menu_style:
-		if up:
-			_menu.add_theme_stylebox_override(st, _menu_style[st])
-		else:
-			_menu.remove_theme_stylebox_override(st)
-	_menu.custom_minimum_size = m.size
-	_menu.position = m.position
-	_menu.size = m.size
+	# (GPT: its hit area at least 44 × 44 CSS px, drawn as approved — upright 64 × 40, sideways 80 × 32)
+	var need := TouchControls.MIN_CSS / maxf(touch.css_per_px, 0.01)
+	var pad := Vector2(maxf(0.0, (need - m.size.x) * 0.5), maxf(0.0, (need - m.size.y) * 0.5)).ceil()
+	UiTheme.pad_hit(_menu, pad, _menu_style if up else {})
+	var hit := m.grow_individual(pad.x, pad.y, pad.x, pad.y)
+	_menu.custom_minimum_size = hit.size
+	_menu.position = hit.position
+	_menu.size = hit.size
 	if up:
-		touch.reserved = [m.grow(6.0)]
+		touch.reserved = [hit.grow(4.0)]
 	else:
 		touch.reserved = [Rect2(Vector2.ZERO, Vector2(220, 110))]
 	if rig:

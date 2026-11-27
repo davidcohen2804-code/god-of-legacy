@@ -803,6 +803,26 @@ async function runProfile(p, ctl = {}) {
       await waitFor((s) => pl(s) && pl(s).speed < 0.05, 'him stopping', 30000);
       const c = rows[0];
       step(`upright (${UPRIGHT.width}×${UPRIGHT.height} CSS px): the approved scene at ${c.distance} m, ${c.fov}°, pitch ${c.pitch}° — his feet ${c.feet_pct} % from the top, the automaton's top ${c.foe_top_pct} %${c.in_hud ? ', a fighter in a HUD area' : ''}${c.off ? ', a fighter off the screen' : ''}; the controls held (COUNTER · +1 · EXECUTE), exploring at ${rows[2].distance} m (his feet ${rows[2].feet_pct} %); ATTACK struck and the stick moved him`);
+      if (p.name === 'android-chromium') {
+        // (GPT: other upright sizes too) a narrower phone, 360 × 740 CSS px: every control, MENU and the HUD's row on it
+        await page.setViewportSize({ width: 360, height: 740 });
+        geo = null;
+        const nw = await waitFor((s) => ctl(s) && ctl(s).portrait && Math.abs(s.vp[0] / s.vp[1] - 360 / 740) < 0.01 && fr(s) && fr(s).hud,
+          'the narrow phone laid out', 60000);
+        await page.waitForTimeout(1200);
+        const nn = await state();
+        const fits = (q) => q && q[0] >= -0.5 && q[1] >= -0.5 && q[0] + q[2] <= nn.vp[0] + 0.5 && q[1] + q[3] <= nn.vp[1] + 0.5;
+        const keys = Object.keys(nn.rects).filter((k) => k.startsWith('btn_') || k === 'arena_menu');
+        const off = keys.filter((k) => !fits(nn.rects[k]));
+        const hud = fr(nn).hud || {};
+        const hudOff = Object.keys(hud).filter((k) => !fits(hud[k]));
+        await shot('u4_narrow');
+        if (off.length || hudOff.length) throw new Error('360 × 740 upright: off the screen: ' + JSON.stringify({ off, hudOff, vp: nn.vp }));
+        step(`upright at 360 × 740 CSS px too: ${keys.length} controls and MENU, and the HUD's row (the target's bar ${Math.round(hud.target[2] * ctl(nn).css_per_px)} px wide), all on the screen`);
+        await page.setViewportSize(UPRIGHT);
+        geo = null;
+        await waitFor((s) => ctl(s) && ctl(s).portrait && Math.abs(s.vp[0] / s.vp[1] - UPRIGHT.width / UPRIGHT.height) < 0.01, 'the phone upright again', 60000);
+      }
       // and back sideways: still nothing reset
       const b0 = await state();
       await turn(false);

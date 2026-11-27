@@ -102,6 +102,25 @@ static func build() -> Theme:
 	return t
 
 
+## (M4.3-P, GPT: every interactive control's hit area at least 44 × 44 CSS px) A button's hit area larger than it is
+## drawn: its rectangle `pad` px bigger each side, its look kept — each of its styleboxes (`base`'s, else the theme's)
+## drawn `pad` px in. A zero pad leaves the button as the theme draws it.
+static func pad_hit(b: Button, pad: Vector2, base: Dictionary = {}) -> void:
+	for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb: StyleBox = base.get(st, null)
+		if sb == null:
+			b.remove_theme_stylebox_override(st)
+			sb = b.get_theme_stylebox(st)
+		var d := sb.duplicate() as StyleBoxFlat
+		if d == null:
+			continue
+		d.expand_margin_left = -pad.x
+		d.expand_margin_right = -pad.x
+		d.expand_margin_top = -pad.y
+		d.expand_margin_bottom = -pad.y
+		b.add_theme_stylebox_override(st, d)
+
+
 static func label(text: String, size: int = 26, color: Color = TEXT, bold: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text

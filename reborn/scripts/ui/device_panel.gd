@@ -14,9 +14,9 @@ extends Control
 ##   B two fingers: two touches down at once, both for at least TWO_MS: "2 TOUCHES ✓";
 ##   C safe area: its four insets drawn on the screen while the panel is open, their values in CSS px (0 is valid); the
 ##     HUD and the controls inside it;
-##   D layout: the play controls (the stick, the buttons, a capsule while shown) all on the screen, no hit area on
-##     another's, each at least 44 CSS px across, none in the bottom inset (the home indicator's); MENU and TEST on the
-##     screen, inside the safe area, on no control;
+##   D layout: the play controls (the stick, the buttons, a capsule while shown), MENU and TEST all on the screen, no
+##     hit area on another's, each at least 44 CSS px across (MENU's and TEST's hit areas larger than they are drawn),
+##     none of the play controls in the bottom inset (the home indicator's); MENU and TEST inside the safe area;
 ##   "PASS — 4/4 CHECKS" only once all four have passed; until then how many have and which wait or fail.
 
 const REFRESH := 0.25 ## s between two updates of the small lines
@@ -155,8 +155,12 @@ func _place() -> void:
 	var top := EDGE
 	if up and touch:
 		top = touch.top_band() + 12.0
-	_test.offset_top = top
-	_test.offset_bottom = top + 72.0
+	# (GPT: TEST's hit area at least 44 × 44 CSS px, drawn as approved — 128 × 72 px)
+	var need := MIN_CSS / maxf(touch.css_per_px if touch else 0.5, 0.01)
+	var pad := ceilf(maxf(0.0, (need - 72.0) * 0.5))
+	UiTheme.pad_hit(_test, Vector2(0.0, pad))
+	_test.offset_top = top - pad
+	_test.offset_bottom = top + 72.0 + pad
 	_lines.offset_top = top - 2.0
 	_lines.offset_bottom = top + 74.0
 	if _open:
@@ -207,6 +211,8 @@ func _evaluate() -> void:
 		var name_ := "MENU" if ctl == menu else "TEST"
 		if not view.grow(0.5).encloses(cr):
 			bad.append("%s off the screen" % name_)
+		if minf(cr.size.x, cr.size.y) * css < MIN_CSS - 0.1:
+			bad.append("%s %.0f px" % [name_, minf(cr.size.x, cr.size.y) * css])
 		if not safe.grow(0.5).encloses(cr):
 			outside.append(name_)
 		for h: Dictionary in areas:
@@ -242,7 +248,7 @@ func _evaluate() -> void:
 	rows.append("C · SAFE AREA %s — TOP %d · RIGHT %d · BOTTOM %d · LEFT %d CSS px%s" % ["✓" if c else "✗", int(ins.x),
 		int(ins.y), int(ins.z), int(ins.w), "" if c else " · outside: " + ", ".join(outside)])
 	rows.append("D · LAYOUT %s — %d controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset%s" % [
-		"✓" if d else "✗", areas.size(), "" if d else " · " + "; ".join(bad.slice(0, 4))])
+		"✓" if d else "✗", areas.size() + 2, "" if d else " · " + "; ".join(bad.slice(0, 4))])
 	_result.text = line
 	_result.add_theme_color_override("font_color", UiTheme.GOLD if passed == 4 else UiTheme.TEXT)
 	_checks.text = "\n".join(rows)

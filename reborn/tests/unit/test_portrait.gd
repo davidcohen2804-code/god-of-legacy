@@ -308,3 +308,90 @@ func test_upright_the_assist_never_turns() -> String:
 		err = "upright, the assist turned the camera %.2f°" % rad_to_deg(rig.yaw - yaw0)
 	_done(d)
 	return err
+
+
+## (GPT's option A) A rig upright with the controls' boxes and the HUD's row as on the iPhone 14.
+func _rig_far(apart: float) -> Dictionary:
+	var d := _rig(apart)
+	var rig: CameraRig = d["rig"]
+	var tc := _controls(PHONE, CSS)
+	rig.feet_keepout = tc.primary_boxes()
+	_free(tc)
+	rig.settle()
+	return d
+
+
+func test_upright_the_far_band_keeps_both_margins() -> String:
+	var err := ""
+	# (separation, GPT's calibration: the pull back, the aim's lowering)
+	for row: Array in [[9.0, 0.0, 0.0], [9.5, 0.10, 0.04], [10.0, 0.25, 0.08], [10.5, 0.40, 0.13]]:
+		var d := _rig_far(float(row[0]))
+		var rig: CameraRig = d["rig"]
+		var feet := _on_screen(rig, Vector3(0, 0, 0)).y * PHONE.y
+		var crown := _on_screen(rig, Vector3(0, 1.9, -float(row[0]))).y * PHONE.y # (its framing box's top)
+		var top := INF
+		for r: Rect2 in rig.feet_keepout:
+			if r.position.x < PHONE.x * 0.5 + 40.0 and r.end.x > PHONE.x * 0.5 - 40.0:
+				top = minf(top, r.position.y)
+		var feet_gap := (top - feet) * CSS
+		var crown_gap := crown * CSS - 50.0
+		if feet_gap < 20.0 - 0.3:
+			err = "%.1f m apart: his feet %.1f CSS px above the controls (want ≥ 20)" % [row[0], feet_gap]
+		elif crown_gap < 24.0 - 0.3:
+			err = "%.1f m apart: the target's crown %.1f CSS px below the HUD (want ≥ 24)" % [row[0], crown_gap]
+		elif absf(rig.guard - float(row[1])) > 0.051 or absf(rig.drop - float(row[2])) > 0.021:
+			err = "%.1f m apart: pulled back %.2f m and the aim lowered %.2f m (GPT's calibration: %.2f, %.2f)" % [row[0],
+				rig.guard, rig.drop, row[1], row[2]]
+		_done(d)
+		if err != "":
+			break
+	if err == "":
+		var near := _rig_far(2.5)
+		var rig: CameraRig = near["rig"]
+		if rig.guard > 0.001 or rig.drop > 0.001:
+			err = "the approved scene moved: pulled back %.2f m, the aim lowered %.2f m" % [rig.guard, rig.drop]
+		_done(near)
+	return err
+
+
+func test_upright_the_controls_and_hud_fit_other_phones() -> String:
+	var was := TouchControls.style
+	TouchControls.style = "icons"
+	var err := ""
+	# (CSS px upright: a small Android, an iPhone SE in Safari, the iPhone 14, a Pixel 7, an iPhone Pro Max)
+	for phone: Vector2 in [Vector2(360, 640), Vector2(375, 548), Vector2(390, 664), Vector2(412, 839), Vector2(430, 739)]:
+		var scale := minf(phone.x / 720.0, phone.y / 1280.0)
+		var canvas := (phone / scale).round()
+		var tc := _controls(canvas, scale)
+		tc.set_conditional("cond1", "COUNTER", true, 1.0)
+		tc.set_conditional("cond2", "EXECUTE", true, 1.0)
+		tc.set_waiting(1)
+		var areas: Array = tc.hit_areas()
+		for i in areas.size():
+			var a: Dictionary = areas[i]
+			if not Rect2(Vector2.ZERO, canvas).encloses(a["box"]):
+				err = "%s: %s leaves the screen" % [phone, a["key"]]
+			if float(a["across"]) * scale < 43.9:
+				err = "%s: %s's hit area %.1f CSS px" % [phone, a["key"], float(a["across"]) * scale]
+			for j in range(i + 1, areas.size()):
+				var o: Dictionary = areas[j]
+				if TouchControls._gap(a, o) < float(a["r"]) + float(o["r"]) - 0.01:
+					err = "%s: %s's and %s's hit areas overlap" % [phone, a["key"], o["key"]]
+		var chip: Dictionary = tc._btn["more"]
+		if (chip["c"] as Vector2).y - float(chip["r_art"]) < tc.top_band():
+			err = "%s: the conditional row reaches the HUD's row" % phone
+		_free(tc)
+		var hud := CombatHud.new()
+		_tree().root.add_child(hud)
+		hud.size = canvas
+		hud.layout(true, scale, Vector4.ZERO)
+		var r: Dictionary = hud.rects()
+		for k: String in r:
+			var q: Rect2 = r[k]
+			if q.position.x < 0.0 or q.end.x * scale > phone.x - 10.0 + 0.6:
+				err = "%s: the HUD's %s leaves the row (to %.1f of %d CSS px)" % [phone, k, q.end.x * scale, int(phone.x)]
+		hud.free()
+		if err != "":
+			break
+	TouchControls.style = was
+	return err

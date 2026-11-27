@@ -93,6 +93,10 @@ const P_GUARD_MAX := 0.4
 const P_DIST_MAX := 10.4
 const P_FEET_CLEAR := 20.0 ## CSS px
 const P_HEAD_CLEAR := 24.0 ## CSS px
+## (GPT's option A) Upright, where the guard's pull back alone cannot keep both margins (9.5–10.5 m apart, the band where
+## the combat framing is held only while he walks away): the aim lowered as well — at most this — the picture moved up,
+## the pitch unchanged; eased like the pull back.
+const P_DROP_MAX := 0.15 ## m
 
 const PITCH_MIN := -45.0
 const PITCH_MAX := -30.0
@@ -150,9 +154,11 @@ var assist_turned := 0.0
 var assists := 0 ## how many times it has started turning
 ## (QA) m the camera stands moved out of the stone now (GPT's v2.4: its own volume — see column_rule).
 var cleared := 0.0
-## (QA) B's pull back for the distance between the two now, and the guard's few cm more (GPT's v2.5).
+## (QA) B's pull back for the distance between the two now, and the guard's few cm more (GPT's v2.5); upright, the
+## aim's lowering now (eased) — GPT's option A.
 var far_pull := 0.0
 var guard := 0.0
+var drop := 0.0
 ## The target's name and bar on the screen (canvas px), told by the arena: the target is kept off it.
 var bar_rect := Rect2()
 ## (M4.3-P) Upright now — and, told by the arena with it: the primary controls' boxes his feet are kept clear of, the
@@ -449,13 +455,14 @@ func _update(delta: float, snap: bool) -> void:
 	_fov = lerpf(_fov, float(p["fov"]), k)
 	_push = lerpf(_push, fov_push, 1.0 if snap else 1.0 - exp(-delta * 14.0))
 	cam.fov = _fov - _push
-	_pos = _pos.lerp(aim + Vector3(0, _height, 0), 1.0 if snap else 1.0 - exp(-delta * 9.0))
+	_pos = _pos.lerp(aim + Vector3(0, _height - drop, 0), 1.0 if snap else 1.0 - exp(-delta * 9.0))
 	var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(_pitch))
 	var want := clampf(float(p["dist"]) + extra, DIST_MIN, DIST_MAX)
 	fallback = false
 	air_pull = 0.0
 	far_pull = 0.0
 	guard = 0.0
+	var drop_goal := 0.0
 	if b_rules:
 		want = P_NEAR if portrait else C_NEAR
 		if fixes:
@@ -468,7 +475,12 @@ func _update(delta: float, snap: bool) -> void:
 				far_pull = clampf((s - FAR_FROM) * FAR_PULL, 0.0, FAR_MAX - C_NEAR)
 			want += far_pull
 			if lift <= 0.05: # (grounded: a target in the air has the airborne framing's own pull back)
-				guard = _guard(b, _pos, _fov, want)
+				if portrait:
+					var g := _guard_portrait(b, aim + Vector3(0.0, _height, 0.0), _fov, want)
+					guard = g.x
+					drop_goal = g.y
+				else:
+					guard = _guard(b, _pos, _fov, want)
 				want += guard
 		if fixes and air_framing and lift > 0.05:
 			air_pull = _air_pull(b, _pos, _fov, want)
@@ -484,6 +496,11 @@ func _update(delta: float, snap: bool) -> void:
 			fallbacks += 1
 	_was_fallback = fallback
 	_dist = lerpf(_dist, want, k)
+	# (upright, option A) the aim's lowering eased like the distance; the aim moves with it at once (its own easing is
+	# the lowering's)
+	var was_drop := drop
+	drop = drop_goal if snap else lerpf(drop, drop_goal, k)
+	_pos.y -= drop - was_drop
 
 	var want_pos := _pos + b.z * _dist
 	var sight := column_rule == "sight" or not OcclusionFader.enabled
@@ -546,41 +563,74 @@ func _guard(b: Basis, center: Vector3, fov: float, base: float) -> float:
 	var its := framing_points(focus, b)
 	var inner := Rect2(Vector2(EDGE, EDGE), screen - Vector2(EDGE, EDGE) * 2.0)
 	var bar := bar_rect.grow(BAR_CLEAR) if bar_rect.size != Vector2.ZERO else Rect2()
-	var most := minf(P_GUARD_MAX, P_DIST_MAX - base) if portrait else minf(GUARD_MAX, DIST_MAX - base)
-	# (M4.3-P, upright) his feet P_FEET_CLEAR px clear of the primary controls; the target's head P_HEAD_CLEAR px below
-	# the HUD's row
-	var keep: Array[Rect2] = []
-	if portrait:
-		for r in feet_keepout:
-			keep.append(r.grow(P_FEET_CLEAR / maxf(css, 0.01)))
-	var head_line := hud_bottom + P_HEAD_CLEAR / maxf(css, 0.01) if portrait else -INF
+	var most := minf(GUARD_MAX, DIST_MAX - base)
 	var e := 0.0
 	while e < most:
 		var ok := true
-		for i in mine.size():
-			var s := project(mine[i], center, b, base + e, fov, screen)
+		for p in mine:
+			var s := project(p, center, b, base + e, fov, screen)
 			if s.z <= 0.05 or not inner.has_point(Vector2(s.x, s.y)):
 				ok = false
 				break
-			if i < 2: # (his feet)
-				for r in keep:
-					if r.has_point(Vector2(s.x, s.y)):
-						ok = false
-				if not ok:
-					break
-		if ok and (bar.size != Vector2.ZERO or portrait):
-			for i in its.size():
-				var s := project(its[i], center, b, base + e, fov, screen)
-				if s.z > 0.05 and bar.size != Vector2.ZERO and bar.has_point(Vector2(s.x, s.y)):
-					ok = false
-					break
-				if s.z > 0.05 and i >= 2 and s.y < head_line: # (its head, upright)
+		if ok and bar.size != Vector2.ZERO:
+			for p in its:
+				var s := project(p, center, b, base + e, fov, screen)
+				if s.z > 0.05 and bar.has_point(Vector2(s.x, s.y)):
 					ok = false
 					break
 		if ok:
 			return e
 		e += 0.05
 	return maxf(most, 0.0)
+
+
+## (M4.3-P, GPT's option A) The upright guard: the least pull back, in steps of 5 cm up to P_GUARD_MAX (never past
+## P_DIST_MAX), with — only where that alone is not enough — the least lowering of the aim, in steps of 1 cm up to
+## P_DROP_MAX (the picture moved up, the pitch unchanged), at which, on the screen as the camera would project them:
+## his framing points are all on it (EDGE px in) and his feet P_FEET_CLEAR px clear of the primary controls; none of
+## the target's points falls on its name and bar; its crown (its framing box's top) P_HEAD_CLEAR px below the HUD's row.
+## `aim_c` is the aim with its height and no lowering. Returns (pull back, lowering); 0 almost always: B's distance for
+## the two's distance apart sees to it up to 9 m apart.
+func _guard_portrait(b: Basis, aim_c: Vector3, fov: float, base: float) -> Vector2:
+	var mine := framing_points(target, b)
+	var its := framing_points(focus, b)
+	var inner := Rect2(Vector2(EDGE, EDGE), screen - Vector2(EDGE, EDGE) * 2.0)
+	var bar := bar_rect.grow(BAR_CLEAR) if bar_rect.size != Vector2.ZERO else Rect2()
+	var keep: Array[Rect2] = []
+	for r in feet_keepout:
+		keep.append(r.grow(P_FEET_CLEAR / maxf(css, 0.01)))
+	var head_line := hud_bottom + P_HEAD_CLEAR / maxf(css, 0.01)
+	var most := minf(P_GUARD_MAX, P_DIST_MAX - base)
+	var e := 0.0
+	while e <= most + 0.0001:
+		var a := 0.0
+		while a <= P_DROP_MAX + 0.0001:
+			if _upright_clear(mine, its, aim_c - Vector3(0.0, a, 0.0), b, base + e, fov, inner, keep, bar, head_line):
+				return Vector2(e, a)
+			a += 0.01
+		e += 0.05
+	return Vector2(maxf(most, 0.0), P_DROP_MAX)
+
+
+func _upright_clear(mine: PackedVector3Array, its: PackedVector3Array, center: Vector3, b: Basis, d: float, fov: float,
+		inner: Rect2, keep: Array[Rect2], bar: Rect2, head_line: float) -> bool:
+	for i in mine.size():
+		var s := project(mine[i], center, b, d, fov, screen)
+		if s.z <= 0.05 or not inner.has_point(Vector2(s.x, s.y)):
+			return false
+		if i < 2: # (his feet)
+			for r in keep:
+				if r.has_point(Vector2(s.x, s.y)):
+					return false
+	for i in its.size():
+		var s := project(its[i], center, b, d, fov, screen)
+		if s.z <= 0.05:
+			continue
+		if bar.size != Vector2.ZERO and bar.has_point(Vector2(s.x, s.y)):
+			return false
+		if i >= 2 and s.y < head_line: # (its crown)
+			return false
+	return true
 
 
 ## B's assist: once the target's body (feet to head, a body's width either side) has stayed on the right-hand controls —

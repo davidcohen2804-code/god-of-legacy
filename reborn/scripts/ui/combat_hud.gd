@@ -109,7 +109,9 @@ func layout(portrait: bool, css: float, inset: Vector4) -> void:
 		var left := inset.x + P_MARGIN * k
 		_menu_rect = Rect2(left, top, P_MENU.x * k, P_MENU.y * k)
 		_player_w = P_PLAYER_W * k
-		_bar_w = P_TARGET_W * k
+		# (a phone narrower than 390 CSS px: the target's bar takes what the row leaves — 156 px at 360)
+		var room := (size.x - inset.x - inset.z) * css - P_MARGIN - P_MENU.x - P_GAP - P_PLAYER_W - P_GAP - P_MARGIN
+		_bar_w = clampf(room, 120.0, P_TARGET_W) * k if size.x > 0.0 else P_TARGET_W * k
 		var bar_y := top + P_MENU.y * 0.5 * k - BAR_H * 0.5
 		_player_box.position = Vector2(left + (P_MENU.x + P_GAP) * k, bar_y)
 		_target_at = Vector2(left + (P_MENU.x + P_GAP + P_PLAYER_W + P_GAP) * k, bar_y - 24.0)
