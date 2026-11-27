@@ -349,6 +349,13 @@ func _ready() -> void:
 		_script = SCRIPT_RANGE
 
 
+## (SCRIPT_RANGE's log, upright) the moment: the time, the framing, the two's distance apart, the camera's distance.
+func _moment() -> String:
+	var d := automaton.global_position - player.global_position
+	return "%.2f s, %s, %.2f m apart, the camera %.2f m back" % [_t, CameraRig.Mode.keys()[rig.mode].to_lower(),
+		Vector2(d.x, d.z).length(), rig.distance()]
+
+
 ## (SCRIPT_RANGE's log) one frame of the framing's numbers.
 func _track_range() -> void:
 	var css := touch.css_per_px
@@ -356,7 +363,7 @@ func _track_range() -> void:
 	var d := rig.distance()
 	if _range_log.is_empty():
 		_range_log = {"near": d, "far": d, "feet": INF, "bar": INF, "off": 0, "on_bar": 0, "move": 0.0, "dd": 0.0,
-			"guard": 0.0, "air": 0.0, "ctl": INF, "hud": INF, "feet_lo": INF, "feet_hi": -INF}
+			"guard": 0.0, "air": 0.0, "ctl": INF, "hud": INF, "feet_lo": INF, "feet_hi": -INF, "ctl_at": "", "hud_at": ""}
 	_range_log["guard"] = maxf(float(_range_log["guard"]), rig.guard)
 	_range_log["air"] = maxf(float(_range_log["air"]), rig.air_pull)
 	_range_log["near"] = minf(float(_range_log["near"]), d)
@@ -373,12 +380,18 @@ func _track_range() -> void:
 			var feet_y := float(b[1]) + float(b[3])
 			for k: Rect2 in rig.feet_keepout:
 				if k.position.x < float(b[0]) + float(b[2]) and k.end.x > float(b[0]):
-					_range_log["ctl"] = minf(float(_range_log["ctl"]), (k.position.y - feet_y) * css)
+					var gap := (k.position.y - feet_y) * css
+					if gap < float(_range_log["ctl"]):
+						_range_log["ctl"] = gap
+						_range_log["ctl_at"] = _moment()
 			_range_log["feet_lo"] = minf(float(_range_log["feet_lo"]), feet_y / rig.screen.y)
 			_range_log["feet_hi"] = maxf(float(_range_log["feet_hi"]), feet_y / rig.screen.y)
 	var it: Dictionary = rig.screen_box(automaton, 1.0)
-	if rig.portrait and not it.is_empty():
-		_range_log["hud"] = minf(float(_range_log["hud"]), (float((it["box"] as Array)[1]) - rig.hud_bottom) * css)
+	if rig.portrait and not it.is_empty() and int(rig.mode) == CameraRig.Mode.COMBAT: # (the target framed: GPT's rule)
+		var below := (float((it["box"] as Array)[1]) - rig.hud_bottom) * css
+		if below < float(_range_log["hud"]):
+			_range_log["hud"] = below
+			_range_log["hud_at"] = _moment()
 	if not it.is_empty() and rig.bar_rect.size != Vector2.ZERO and hud and hud.target_shown():
 		var a: Array = it["box"]
 		var box := Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
@@ -611,8 +624,9 @@ func _run(step: Array) -> void:
 					_range_log["near"], _range_log["far"], _range_log["feet"], _range_log["off"], _range_log["bar"],
 					_range_log["on_bar"], _range_log["move"], _range_log["dd"], _range_log["guard"], _range_log["air"]])
 				if rig.portrait:
-					print("[FRAMING] upright: his feet at least %.1f CSS px above the controls under them, from %.1f to %.1f %% of the height; the automaton's head at least %.1f CSS px below the HUD's row" % [
-						_range_log["ctl"], float(_range_log["feet_lo"]) * 100.0, float(_range_log["feet_hi"]) * 100.0, _range_log["hud"]])
+					print("[FRAMING] upright: his feet at least %.1f CSS px above the controls under them (%s), from %.1f to %.1f %% of the height; in the combat framing the automaton's head at least %.1f CSS px below the HUD's row (%s)" % [
+						_range_log["ctl"], _range_log["ctl_at"], float(_range_log["feet_lo"]) * 100.0, float(_range_log["feet_hi"]) * 100.0,
+						_range_log["hud"], _range_log["hud_at"]])
 			if not _fades.is_empty():
 				_report_fades()
 			Engine.time_scale = 1.0
