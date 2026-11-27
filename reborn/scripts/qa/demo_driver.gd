@@ -299,6 +299,12 @@ var _range_log := {} ## (SCRIPT_RANGE) the camera's distance, least and most; th
 ## the target and its bar (CSS px); the frames his feet were off the screen or the target on its bar; the largest move
 ## of the camera and of its distance in one frame
 var _dist_last := -1.0
+var _trace_ring: Array[String] = [] ## (SCRIPT_RANGE, upright: the frames around a framing change or a tight margin)
+var _trace_after := 0
+var _trace_mode := -1
+var _trace_tight := 0
+var _trace_held := 0
+var _trace_p := Vector3.INF
 var _fades := {} ## column group → [fading now, times faded, times back, s since its last change, shortest hold]
 var _fade_log: Array[String] = []
 var _t := 0.0
@@ -400,12 +406,15 @@ func _track_range() -> void:
 		if rig.portrait:
 			# (M4.3-P, upright) his feet above the primary controls under them, and where on the screen they stand
 			var feet_y := float(b[1]) + float(b[3])
+			var gap_now := INF
 			for k: Rect2 in rig.feet_keepout:
 				if k.position.x < float(b[0]) + float(b[2]) and k.end.x > float(b[0]):
 					var gap := (k.position.y - feet_y) * css
+					gap_now = minf(gap_now, gap)
 					if gap < float(_range_log["ctl"]):
 						_range_log["ctl"] = gap
 						_range_log["ctl_at"] = _moment()
+			_trace(gap_now, b, css)
 			_range_log["feet_lo"] = minf(float(_range_log["feet_lo"]), feet_y / rig.screen.y)
 			_range_log["feet_hi"] = maxf(float(_range_log["feet_hi"]), feet_y / rig.screen.y)
 	var it: Dictionary = rig.screen_box(automaton, 1.0)
@@ -440,6 +449,41 @@ func _track_range() -> void:
 		_range_log["dd"] = maxf(float(_range_log["dd"]), absf(d - _dist_last))
 	_cam_last = p
 	_dist_last = d
+
+
+## (SCRIPT_RANGE's log, upright) one frame's numbers — printed for the frames round a change of framing, a margin
+## under 20.5 px or a hold beyond 8 cm / 3 cm (QA: where a margin goes, and why).
+func _trace(gap: float, box: Array, css: float) -> void:
+	var sp := 0.0
+	var dt := get_process_delta_time()
+	if _trace_p != Vector3.INF and dt > 0.0:
+		sp = Vector2(player.global_position.x - _trace_p.x, player.global_position.z - _trace_p.z).length() / dt
+	_trace_p = player.global_position
+	var line := "[TRACE] %s | gap %.1f px, box x %.0f–%.0f y %.0f–%.0f | d %.3f drop %.3f held %.3f/%.3f h %.3f pitch %.2f fov %.2f lean %.3f side %.3f cleared %.3f | at %.2f m/s" % [
+		_moment(), gap, float(box[0]) * css, (float(box[0]) + float(box[2])) * css, float(box[1]) * css,
+		(float(box[1]) + float(box[3])) * css, rig.distance(), rig.drop, rig.held, rig.held_drop, rig._height,
+		rig._pitch, rig._fov, rig._lean, rig._side, rig.cleared, sp]
+	var changed := int(rig.mode) != _trace_mode
+	if changed and _trace_mode >= 0:
+		print("[TRACE] the framing changes")
+		for l in _trace_ring:
+			print(l)
+		_trace_after = 12
+	_trace_mode = int(rig.mode)
+	var show := _trace_after > 0
+	if _trace_after > 0:
+		_trace_after -= 1
+	if gap < 20.5 and _trace_tight < 60:
+		_trace_tight += 1
+		show = true
+	if (rig.held > 0.08 or absf(rig.held_drop) > 0.03) and _trace_held < 40:
+		_trace_held += 1
+		show = true
+	if show:
+		print(line)
+	_trace_ring.append(line)
+	if _trace_ring.size() > 6:
+		_trace_ring.pop_front()
 
 
 ## (The column pass's log) the camera through the part since the last placing — then a fresh count.
