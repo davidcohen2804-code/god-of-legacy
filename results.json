@@ -1,21 +1,21 @@
 {
-  "when": "2026-11-27T16:57:42.478Z",
+  "when": "2026-11-27T17:47:01.654Z",
   "results": [
     {
       "profile": "android-chromium",
       "required": true,
       "ok": false,
       "steps": [
-        "main menu loaded in 1009 ms",
+        "main menu loaded in 957 ms",
         "settings open and close",
         "character select reached by tapping Play",
         "locked Warrior refused (selection stays Samurai, toast: Warrior is locked — coming later)",
-        "arena entered with the Samurai, 3 fps (software rendering)",
+        "arena entered with the Samurai, 4 fps (software rendering)",
         "Samurai on the floor (y 0, lowest foot bone 0.032 m), playing Idle_Loop, katana 0.122 m from the hand bone",
         "Training Automaton on its mark (-3.5, 0, -2.5), stand, Sword_Idle, 150 HP",
         "controls: 8 on screen, smallest hit target 48.0 CSS px (≥ 44), none overlapping or off screen; scale 1.292",
         "joystick: Jog_Fwd_Loop at 5.2 m/s, held at its rim → sprinting (Sprint_Loop); let go → stopped (Idle_Loop) after 21.7 m",
-        "two fingers: camera turned 50° while the Samurai kept walking (1.9 m/s, 2 touches; 4.3 m)",
+        "two fingers: camera turned 50° while the Samurai kept walking (1.9 m/s, 2 touches; 5.0 m)",
         "a camera drag that crosses the joystick stays a camera drag (the stick does not take it)",
         "JUMP: in the air (y 1.28 m), landed",
         "DODGE: rolled",
@@ -23,204 +23,74 @@
         "touch: B1 → B2 → B3 = 10 + 12 + 18 (each strike hit once; 1 extra press after), dummy 150 → 100 HP, pushed 0.5 m by the third and back on its mark; the confirmed sequence opened SEAL, left to expire",
         "touch: HEAVY — one hit for 30 (dummy 100 → 70), pushed 0.5 m",
         "touch: CHAIN from 6 m → the automaton held (8), PULL on its button → dragged 4.4 m in 0.317 s to 1.6 m in front of him (6): 150 → 136 HP [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
-        "touch: RISE launched it (16) → PURSUE leapt (0.44:1.27 m: forward, height) and struck it in the air (14) → 136 → 106 HP; both landed [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
-        "touch: the sweep (550 ms telegraph) → STEP pressed 0.46 s into it → the blade crossed his shadow: evaded once, COUNTER on its button → the counter dashed 4 m and its cut landed (14): 106 → 92 HP; he took no damage [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
-        "touch: B1 → B2 → B3 on the automaton (10 + 12 + 18) → SEAL on its button → the mark planted → detonated 650 ms later (24) → EXECUTE → dashed 0.78 m and the cleave landed (45): 150 → 31 HP [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
-        "touch: a deliberate miss dealt nothing (dummy stays 70 HP) and the next strike was the first again",
-        "ATTACK while running on the stick: the strike played (Jog_Fwd_Loop), the stick stayed held, and he ran on afterwards (5.2 m/s, Jog_Fwd_Loop)",
-        "camera A2 (B with and without its corrections, fading at 25 %, the icons' controls): 17 shots — open_plain 108.8/96.5 · open_fixed 108.7/96.4 · open_fixed50 108.6/96.3 · column_plain 108.8/96.5 · column_fixed 108.7/96.4 · launch_plain 95.9/107.8 foe in HUD · launch_fixed 91.6/101.7 lift 0.68 · far_plain 114.8/83 foe in HUD · far_fixed 114.7/82.9 foe in HUD · side_plain 107.8/99.1 foe in HUD · side_fixed 108.1/98.1 foe in HUD · wall_plain 108.8/96.5 · wall_fixed 108.7/96.4 · hud_bright 108.7/96.4 · hud_dark 108.7/96.4 · explore_A 59.6/undefined · explore_B 73.2/undefined",
-        "turned upright mid-walk: the stick let go (he stopped though the thumb was still down), the same target (TrainingAutomaton), its 150 HP and the fight's 24 strikes kept, he 1.05 m on from where he was",
-        "upright (412×839 CSS px): the approved scene at 8.2 m, 52°, pitch 32° — his feet 52.7 % from the top, the automaton's top 17.9 %; the controls held (COUNTER · +1 · EXECUTE), exploring at undefined m (his feet undefined %); ATTACK struck and the stick moved him",
-        "turned back sideways: the fight as it was (the same HP and strikes), the controls laid out sideways again",
-        "back to the main menu",
-        "menus upright: the main menu, settings in one column, character select with its cards two to a row, ENTER ARENA then BACK under them — then sideways again",
-        "device test (?device=1): straight into the arena, no menu; the overlay reads \"HIGH · 100 % 3D (2265×945) | 2 FPS · 1550.0 ms | warming up — not measured\"; the page's language he-IL — MENU top left, TEST top right (not mirrored)",
-        "device test: the panel opens and pauses the game, all of it on the screen (1456×455 of 1725×720); its report has 13 lines, scrolling inside the panel; fullscreen offered",
-        "device test presets LOW: 3D 1133×473 of 2265×945 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 36.1 MB · MEDIUM: 3D 1699×709 of 2265×945 (scale 0.75), 1 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 41.2 MB · HIGH: 3D 2265×945 of 2265×945 (scale 1), 0 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 32.1 MB · LOW: 3D 1133×473 of 2265×945 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 36.1 MB · HIGH: 3D 2265×945 of 2265×945 (scale 1), 0 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 32.1 MB — the same memory at a preset again (no growth)",
-        "device test RESTART: the arena rebuilt — the automaton whole (150), the Samurai back on his mark [0,0,7], the preset kept (2)"
+        "touch: RISE launched it (16) → PURSUE leapt (0.44:1.47 m: forward, height) and struck it in the air (14) → 136 → 106 HP; both landed [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
+        "touch: the sweep (550 ms telegraph) → STEP pressed 0.46 s into it → the blade crossed his shadow: evaded once, COUNTER on its button → the counter dashed 4 m and its cut landed (14): 106 → 92 HP; he took no damage [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]"
       ],
-      "errors": [
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)"
-      ],
+      "errors": [],
       "log": [
-        "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
-        "[log] [QA] command speed [0.25]",
-        "[log] [QA] command auto [\"launch\"]",
-        "[log] [QA] command auto [\"freeze\", 120]",
-        "[log] [QA] command speed [1]",
-        "[log] [QA] command camfx [0, 0, 0]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_launch_plain, page blits so far 928",
-        "[log] [shot] after a2_launch_plain",
-        "[log] [QA] command camfx [0.35, 1, 1]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_launch_fixed, page blits so far 954",
-        "[log] [shot] after a2_launch_fixed",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command place [0, 4.5, 180]",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command auto [\"heal\"]",
-        "[log] [QA] command auto [\"place\", 0, -1, 0]",
-        "[log] [QA] command auto [\"freeze\", 120]",
-        "[log] [QA] command camfx [0, 0, 0]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_far_plain, page blits so far 998",
-        "[log] [shot] after a2_far_plain",
-        "[log] [QA] command camfx [0.35, 1, 1]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_far_fixed, page blits so far 1026",
-        "[log] [shot] after a2_far_fixed",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command place [0, 4, 180]",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command auto [\"heal\"]",
-        "[log] [QA] command auto [\"place\", 2.6, 2, -52.43]",
-        "[log] [QA] command auto [\"freeze\", 120]",
-        "[log] [QA] command camfx [0, 0, 0]",
-        "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_side_plain, page blits so far 1065",
-        "[log] [shot] after a2_side_plain",
-        "[log] [QA] command camfx [0.35, 1, 1]",
-        "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_side_fixed, page blits so far 1106",
-        "[log] [shot] after a2_side_fixed",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command place [0, 12, 180]",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command auto [\"heal\"]",
-        "[log] [QA] command auto [\"place\", 0, 9.5, 0]",
-        "[log] [QA] command auto [\"freeze\", 120]",
-        "[log] [QA] command camfx [0, 0, 0]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_wall_plain, page blits so far 1145",
-        "[log] [shot] after a2_wall_plain",
-        "[log] [QA] command camfx [0.35, 1, 1]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_wall_fixed, page blits so far 1172",
-        "[log] [shot] after a2_wall_fixed",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command camfx [0.35, 1, 1]",
-        "[log] [QA] command place [0, 4, 180]",
-        "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
-        "[log] [QA] command hudpreview [\"COUNTER\", \"EXECUTE\", 1]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_hud_bright, page blits so far 1202",
-        "[log] [shot] after a2_hud_bright",
-        "[log] [QA] command place [0, 12, 180]",
-        "[log] [QA] command auto [\"place\", 0, 9.5, 0]",
-        "[log] [QA] command hudpreview [\"COUNTER\", \"EXECUTE\", 1]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_hud_dark, page blits so far 1231",
-        "[log] [shot] after a2_hud_dark",
-        "[log] [QA] command hudpreview [\"off\"]",
-        "[log] [QA] command expvar [\"A\"]",
-        "[log] [QA] command place [0, 9, 180]",
-        "[log] [QA] command auto [\"place\", 0, -4, 0]",
-        "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_explore_A, page blits so far 1255",
-        "[log] [shot] after a2_explore_A",
-        "[log] [QA] command expvar [\"B\"]",
-        "[log] [QA] command place [0, 9, 180]",
-        "[log] [QA] command auto [\"place\", 0, -4, 0]",
-        "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_explore_B, page blits so far 1278",
-        "[log] [shot] after a2_explore_B",
-        "[log] [QA] command expvar [\"B\"]",
-        "[log] [QA] command auto [\"heal\"]",
-        "[log] [QA] command auto [\"place\", -3.5, -2.5, 20.2]",
-        "[log] [QA] command dummy [\"on\"]",
-        "[log] [QA] command devtext [\"on\"]",
-        "[log] [QA] command frame [\"facing\"]",
-        "[log] [QA] command hudpreview [\"off\"]",
-        "[log] [QA] command dummy [\"off\"]",
-        "[log] [QA] command devtext [\"off\"]",
-        "[log] [QA] command auto [\"spar\", 0]",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command auto [\"heal\"]",
-        "[log] [QA] command place [0, 9, 180]",
-        "[log] [QA] command auto [\"place\", 0, 0.5, 0]",
-        "[log] [shot] before u0_turned, page blits so far 1334",
-        "[log] [shot] after u0_turned",
-        "[log] [QA] command place [0, 4, 180]",
-        "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
-        "[log] [QA] command auto [\"freeze\", 120]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before u1_combat, page blits so far 1363",
-        "[log] [shot] after u1_combat",
-        "[log] [QA] command hudpreview [\"COUNTER\", \"EXECUTE\", 1]",
-        "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before u2_hud, page blits so far 1388",
-        "[log] [shot] after u2_hud",
-        "[log] [QA] command hudpreview [\"off\"]",
-        "[log] [QA] command auto [\"thaw\"]",
-        "[log] [QA] command place [0, 9, 180]",
-        "[log] [QA] command auto [\"place\", 0, -4, 0]",
-        "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before u3_explore, page blits so far 1415",
-        "[log] [shot] after u3_explore",
-        "[log] [QA] command place [0, 4, 180]",
-        "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
-        "[log] [QA] command dummy [\"on\"]",
-        "[log] [QA] command devtext [\"on\"]",
-        "[log] [QA] scene=main_menu",
-        "[log] [shot] before u5_menu, page blits so far 1492",
-        "[log] [shot] after u5_menu",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[log] [shot] before u6_settings, page blits so far 1518",
-        "[log] [shot] after u6_settings",
-        "[log] [QA] scene=character_select",
-        "[log] [shot] before u7_select, page blits so far 1565",
-        "[log] [shot] after u7_select",
-        "[log] [QA] scene=main_menu",
         "[log] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
         "[log] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
         "[log] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
         "[log] [QA] scene=main_menu",
-        "[log] [QA] scene=arena",
         "[log] [blit] #1 (0,0,2265,945,0,0,2265,945,16384,9728) read=fbo draw=default",
         "[log] [blit] #2 (0,0,2265,945,0,0,2265,945,16384,9728) read=fbo draw=default",
         "[log] [blit] #3 (0,0,2265,945,0,0,2265,945,16384,9728) read=fbo draw=default",
         "[log] [blit] #4 (0,0,2265,945,0,0,2265,945,16384,9728) read=fbo draw=default",
         "[log] [blit] #5 (0,0,2265,945,0,0,2265,945,16384,9728) read=fbo draw=default",
         "[log] [blit] #6 (0,0,2265,945,0,0,2265,945,16384,9728) read=fbo draw=default",
-        "[log] [shot] before d1_overlay, page blits so far 11",
-        "[log] [shot] after d1_overlay",
-        "[log] [shot] before d2_panel, page blits so far 37",
-        "[log] [shot] after d2_panel",
-        "[log] [shot] before d3_low, page blits so far 65",
-        "[log] [shot] after d3_low",
-        "[log] [shot] before d4_high, page blits so far 138",
-        "[log] [shot] after d4_high",
-        "[log] [QA] command place [3, 3, 90]",
-        "[log] [QA] command auto [\"hit\", 30]",
+        "[log] [shot] before 1_menu, page blits so far 20",
+        "[log] [shot] after 1_menu",
+        "[log] [QA] command quality [2]",
+        "[log] [shot] before 2_settings, page blits so far 57",
+        "[log] [shot] after 2_settings",
+        "[log] [QA] scene=character_select",
+        "[log] [shot] before 3_select, page blits so far 104",
+        "[log] [shot] after 3_select",
+        "[log] [shot] before 4_locked, page blits so far 131",
+        "[log] [shot] after 4_locked",
         "[log] [QA] scene=arena",
-        "[log] [shot] before u8_device, page blits so far 288",
-        "[log] [shot] after u8_device"
+        "[log] [shot] before 5_arena, page blits so far 177",
+        "[log] [shot] after 5_arena",
+        "[log] [QA] command cam [\"game\"]",
+        "[log] [QA] command auto [\"spar\", 0]",
+        "[log] [shot] before 8_controls, page blits so far 205",
+        "[log] [shot] after 8_controls",
+        "[log] [QA] command place [-8, 8, 90]",
+        "[log] [shot] before 8_stick_sprint, page blits so far 247",
+        "[log] [shot] after 8_stick_sprint",
+        "[log] [QA] command place [-8, 8, 90]",
+        "[log] [shot] before 8_two_fingers, page blits so far 296",
+        "[log] [shot] after 8_two_fingers",
+        "[log] [QA] command place [-6, 8, 90]",
+        "[log] [shot] before 8_jump, page blits so far 360",
+        "[log] [shot] after 8_jump",
+        "[log] [QA] command place [0, 1.6, 180]",
+        "[log] [shot] before 9_touch_chain, page blits so far 418",
+        "[log] [shot] after 9_touch_chain",
+        "[log] [QA] command place [0, 1.6, 180]",
+        "[log] [shot] before 9_touch_heavy, page blits so far 452",
+        "[log] [shot] after 9_touch_heavy",
+        "[log] [QA] command speed [0.5]",
+        "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
+        "[log] [QA] command place [-3.5, -8.5, 0]",
+        "[log] [shot] before 9_touch_pulled, page blits so far 501",
+        "[log] [shot] after 9_touch_pulled",
+        "[log] [shot] before 9_touch_pursuit, page blits so far 536",
+        "[log] [shot] after 9_touch_pursuit",
+        "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
+        "[log] [QA] command place [-3.5, -4.2, 0]",
+        "[log] [QA] command arm [\"skill2\", 0.46]",
+        "[log] [QA] command auto [\"attack\"]",
+        "[log] [shot] before 9_touch_countered, page blits so far 585",
+        "[log] [shot] after 9_touch_countered",
+        "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
+        "[log] [QA] command auto [\"heal\"]",
+        "[log] [QA] command place [-3.5, -4.2, 0]",
+        "[log] [shot] before 9_touch_executed, page blits so far 656",
+        "[log] [shot] after 9_touch_executed"
       ],
-      "loadMs": 1009,
-      "fps": 3,
+      "loadMs": 957,
+      "fps": 4,
       "player": {
         "action_lock": false,
         "anim": "Idle_Loop",
@@ -313,1671 +183,26 @@
           360
         ]
       },
-      "camera": [
-        {
-          "shot": "a2_open_plain",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.84,
-          "samurai_css": 108.8,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.5,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            807.1,
-            331,
-            110.9,
-            217.6
-          ],
-          "foe_box": [
-            826.5,
-            169.6,
-            72,
-            192.9
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 227,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 0,
-          "shoulder": 0,
-          "air": false,
-          "assist": false,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_open_fixed",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.85,
-          "samurai_css": 108.7,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.4,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            813.5,
-            330.9,
-            110.7,
-            217.4
-          ],
-          "foe_box": [
-            812.5,
-            170.2,
-            71.9,
-            192.8
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 229,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 0,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_open_fixed50",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.86,
-          "samurai_css": 108.6,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.3,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            816.3,
-            330.7,
-            110.5,
-            217.3
-          ],
-          "foe_box": [
-            806.6,
-            170.7,
-            71.8,
-            192.7
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 225,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 0,
-          "shoulder": 0.5,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_column_plain",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.84,
-          "samurai_css": 108.8,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.5,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            807.1,
-            331.1,
-            110.9,
-            217.6
-          ],
-          "foe_box": [
-            826.5,
-            169.6,
-            72,
-            192.9
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 1,
-          "draws": 247,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 0,
-          "shoulder": 0,
-          "air": false,
-          "assist": false,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_column_fixed",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.85,
-          "samurai_css": 108.7,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.4,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            813.5,
-            330.9,
-            110.7,
-            217.4
-          ],
-          "foe_box": [
-            812.5,
-            170.1,
-            71.9,
-            192.8
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 1,
-          "draws": 247,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 0,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_launch_plain",
-          "variant": "B",
-          "distance": 7,
-          "camera_to_player": 7.53,
-          "samurai_css": 95.9,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 107.8,
-          "foe_in_hud": true,
-          "foe_off": false,
-          "player_box": [
-            812.5,
-            386.6,
-            100,
-            191.9
-          ],
-          "foe_box": [
-            825.2,
-            29.2,
-            74.6,
-            215.6
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 236,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0,
-          "air": false,
-          "assist": false,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_launch_fixed",
-          "variant": "B",
-          "distance": 6.8,
-          "camera_to_player": 7.78,
-          "samurai_css": 91.6,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 101.7,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            819,
-            467.1,
-            97.8,
-            183.2
-          ],
-          "foe_box": [
-            812.9,
-            111.7,
-            72.4,
-            203.5
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 235,
-          "lift": 0.68,
-          "air_pull": 0.2,
-          "pitch": 30.3,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_far_plain",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.32,
-          "samurai_css": 114.8,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 83,
-          "foe_in_hud": true,
-          "foe_off": false,
-          "player_box": [
-            800.2,
-            400.3,
-            124.7,
-            229.5
-          ],
-          "foe_box": [
-            833.6,
-            92,
-            57.8,
-            165.9
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 227,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0,
-          "air": false,
-          "assist": false,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_far_fixed",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.33,
-          "samurai_css": 114.7,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 82.9,
-          "foe_in_hud": true,
-          "foe_off": false,
-          "player_box": [
-            816,
-            399.7,
-            124.4,
-            229.4
-          ],
-          "foe_box": [
-            808.8,
-            92.8,
-            57.8,
-            165.8
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 229,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_side_plain",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.96,
-          "samurai_css": 107.8,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 99.1,
-          "foe_in_hud": true,
-          "foe_off": false,
-          "player_box": [
-            704,
-            321,
-            115.8,
-            215.6
-          ],
-          "foe_box": [
-            1044.4,
-            186.4,
-            99.4,
-            198.2
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 229,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0,
-          "air": false,
-          "assist": false,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_side_fixed",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.94,
-          "samurai_css": 108.1,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 98.1,
-          "foe_in_hud": true,
-          "foe_off": false,
-          "player_box": [
-            708.6,
-            324.1,
-            115.6,
-            216.1
-          ],
-          "foe_box": [
-            1031.5,
-            181.3,
-            96.2,
-            196.3
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 225,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_wall_plain",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.84,
-          "samurai_css": 108.8,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.5,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            807.1,
-            331,
-            110.9,
-            217.6
-          ],
-          "foe_box": [
-            826.5,
-            169.6,
-            72,
-            192.9
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 1,
-          "draws": 249,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0,
-          "air": false,
-          "assist": false,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_wall_fixed",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.85,
-          "samurai_css": 108.7,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.4,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            813.5,
-            330.9,
-            110.7,
-            217.4
-          ],
-          "foe_box": [
-            812.5,
-            170.2,
-            71.9,
-            192.8
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 256,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_hud_bright",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.85,
-          "samurai_css": 108.7,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.4,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            813.5,
-            330.9,
-            110.7,
-            217.4
-          ],
-          "foe_box": [
-            812.5,
-            170.2,
-            71.9,
-            192.8
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 259,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume",
-          "labels": {
-            "attack": [
-              1428.6,
-              575.7,
-              50,
-              33
-            ],
-            "dodge": [
-              1204.8,
-              648.6,
-              84,
-              33
-            ],
-            "heavy": [
-              1574.1,
-              624.3,
-              82,
-              33
-            ],
-            "jump": [
-              1096,
-              546.8,
-              69,
-              33
-            ],
-            "skill1": [
-              1260,
-              418.3,
-              77,
-              33
-            ],
-            "skill2": [
-              1422.6,
-              340.8,
-              62,
-              33
-            ],
-            "skill3": [
-              1569.3,
-              418.3,
-              53,
-              33
-            ]
-          },
-          "rects": {
-            "arena_menu": [
-              28,
-              24,
-              165,
-              67
-            ],
-            "btn_attack": [
-              1381.22875976562,
-              434.385620117188,
-              144.745758056641,
-              144.745758056641
-            ],
-            "btn_cond1": [
-              1140.09753417969,
-              103.35595703125,
-              211.711761474609,
-              96
-            ],
-            "btn_cond2": [
-              1503.69934082031,
-              103.35595703125,
-              205.711761474609,
-              96
-            ],
-            "btn_dodge": [
-              1198.82202148438,
-              555.686462402344,
-              96,
-              96
-            ],
-            "btn_heavy": [
-              1567.14831542969,
-              536.300842285156,
-              96,
-              96
-            ],
-            "btn_jump": [
-              1082.50854492188,
-              458.758483886719,
-              96,
-              96
-            ],
-            "btn_more": [
-              1357.80932617188,
-              103.35595703125,
-              139.889999389648,
-              96
-            ],
-            "btn_skill1": [
-              1249.40673828125,
-              321.949157714844,
-              98.2203369140625,
-              98.2203369140625
-            ],
-            "btn_skill2": [
-              1404.49145507812,
-              244.406799316406,
-              98.2203369140625,
-              98.2203369140625
-            ],
-            "btn_skill3": [
-              1546.65258789062,
-              321.949157714844,
-              98.2203369140625,
-              98.2203369140625
-            ],
-            "btn_stick": [
-              85.2966003417969,
-              424.046600341797,
-              191.271179199219,
-              191.271179199219
-            ],
-            "camera_zone": [
-              517.5,
-              144,
-              379.5,
-              158.399993896484
-            ],
-            "stick_zone": [
-              37.4788055419922,
-              376.228820800781,
-              286.906768798828,
-              286.906768798828
-            ]
-          },
-          "label_css": 11
-        },
-        {
-          "shot": "a2_hud_dark",
-          "variant": "B",
-          "distance": 6.6,
-          "camera_to_player": 6.85,
-          "samurai_css": 108.7,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "foe_css": 96.4,
-          "foe_in_hud": false,
-          "foe_off": false,
-          "player_box": [
-            813.5,
-            330.9,
-            110.7,
-            217.4
-          ],
-          "foe_box": [
-            812.5,
-            170.2,
-            71.9,
-            192.8
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 0,
-          "draws": 286,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 32,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "COMBAT",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume",
-          "labels": {
-            "attack": [
-              1428.6,
-              575.7,
-              50,
-              33
-            ],
-            "dodge": [
-              1204.8,
-              648.6,
-              84,
-              33
-            ],
-            "heavy": [
-              1574.1,
-              624.3,
-              82,
-              33
-            ],
-            "jump": [
-              1096,
-              546.8,
-              69,
-              33
-            ],
-            "skill1": [
-              1260,
-              418.3,
-              77,
-              33
-            ],
-            "skill2": [
-              1422.6,
-              340.8,
-              62,
-              33
-            ],
-            "skill3": [
-              1569.3,
-              418.3,
-              53,
-              33
-            ]
-          },
-          "rects": {
-            "arena_menu": [
-              28,
-              24,
-              165,
-              67
-            ],
-            "btn_attack": [
-              1381.22875976562,
-              434.385620117188,
-              144.745758056641,
-              144.745758056641
-            ],
-            "btn_cond1": [
-              1140.09753417969,
-              103.35595703125,
-              211.711761474609,
-              96
-            ],
-            "btn_cond2": [
-              1503.69934082031,
-              103.35595703125,
-              205.711761474609,
-              96
-            ],
-            "btn_dodge": [
-              1198.82202148438,
-              555.686462402344,
-              96,
-              96
-            ],
-            "btn_heavy": [
-              1567.14831542969,
-              536.300842285156,
-              96,
-              96
-            ],
-            "btn_jump": [
-              1082.50854492188,
-              458.758483886719,
-              96,
-              96
-            ],
-            "btn_more": [
-              1357.80932617188,
-              103.35595703125,
-              139.889999389648,
-              96
-            ],
-            "btn_skill1": [
-              1249.40673828125,
-              321.949157714844,
-              98.2203369140625,
-              98.2203369140625
-            ],
-            "btn_skill2": [
-              1404.49145507812,
-              244.406799316406,
-              98.2203369140625,
-              98.2203369140625
-            ],
-            "btn_skill3": [
-              1546.65258789062,
-              321.949157714844,
-              98.2203369140625,
-              98.2203369140625
-            ],
-            "btn_stick": [
-              85.2966003417969,
-              424.046600341797,
-              191.271179199219,
-              191.271179199219
-            ],
-            "camera_zone": [
-              517.5,
-              144,
-              379.5,
-              158.399993896484
-            ],
-            "stick_zone": [
-              37.4788055419922,
-              376.228820800781,
-              286.906768798828,
-              286.906768798828
-            ]
-          },
-          "label_css": 11
-        },
-        {
-          "shot": "a2_explore_A",
-          "variant": "B",
-          "distance": 8,
-          "camera_to_player": 8.83,
-          "samurai_css": 59.6,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "player_box": [
-            832,
-            323.7,
-            61,
-            119.3
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 2,
-          "draws": 279,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 36,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "EXPLORATION",
-          "explore": "A",
-          "cleared": 0,
-          "column_rule": "volume"
-        },
-        {
-          "shot": "a2_explore_B",
-          "variant": "B",
-          "distance": 7.35,
-          "camera_to_player": 8.17,
-          "samurai_css": 73.2,
-          "samurai_in_hud": false,
-          "samurai_off": false,
-          "player_box": [
-            825.3,
-            315.2,
-            74.3,
-            146.3
-          ],
-          "areas": [
-            [
-              0,
-              0,
-              1725,
-              110
-            ],
-            [
-              79.8,
-              418.5,
-              202.3,
-              202.3
-            ],
-            [
-              1080,
-              235.7,
-              588.2,
-              457.8
-            ]
-          ],
-          "css_per_px": 0.5,
-          "faded": 2,
-          "draws": 267,
-          "lift": 0,
-          "air_pull": 0,
-          "pitch": 35,
-          "assist_turned": 0,
-          "assists": 1,
-          "shoulder": 0.35,
-          "air": true,
-          "assist": true,
-          "mode": "EXPLORATION",
-          "explore": "B",
-          "cleared": 0,
-          "column_rule": "volume"
-        }
-      ],
-      "upright": [
-        {
-          "shot": "u1_combat",
-          "distance": 8.2,
-          "fov": 52,
-          "pitch": 32,
-          "feet_pct": 52.7,
-          "foe_top_pct": 17.9,
-          "in_hud": false,
-          "off": false,
-          "guard": 0,
-          "css": 0.572,
-          "hud": {
-            "menu": [
-              17.5,
-              17.5,
-              111.9,
-              69.9
-            ],
-            "player": [
-              146.9,
-              41.5,
-              174.8,
-              22
-            ],
-            "target": [
-              339.2,
-              17.5,
-              321.7,
-              46
-            ]
-          }
-        },
-        {
-          "shot": "u2_hud",
-          "distance": 8.2,
-          "fov": 52,
-          "pitch": 32,
-          "feet_pct": 52.7,
-          "foe_top_pct": 17.9,
-          "in_hud": false,
-          "off": false,
-          "guard": 0,
-          "css": 0.572,
-          "hud": {
-            "menu": [
-              17.5,
-              17.5,
-              111.9,
-              69.9
-            ],
-            "player": [
-              146.9,
-              41.5,
-              174.8,
-              22
-            ],
-            "target": [
-              339.2,
-              17.5,
-              321.7,
-              46
-            ]
-          }
-        },
-        {
-          "shot": "u2_hud_rects",
-          "rects": {
-            "arena_menu": [
-              17.4838104248047,
-              17.4838104248047,
-              111.896392822266,
-              69.9352416992188
-            ],
-            "btn_attack": [
-              450.749328613281,
-              1189.75573730469,
-              132.876968383789,
-              132.876968383789
-            ],
-            "btn_cond1": [
-              347.594818115234,
-              997.433837890625,
-              125.883438110352,
-              76.9287719726562
-            ],
-            "btn_cond2": [
-              560.897338867188,
-              997.433837890625,
-              125.883438110352,
-              76.9287719726562
-            ],
-            "btn_dodge": [
-              361.581848144531,
-              1324.38122558594,
-              87.419059753418,
-              87.419059753418
-            ],
-            "btn_heavy": [
-              606.355224609375,
-              1324.38122558594,
-              87.419059753418,
-              87.419059753418
-            ],
-            "btn_jump": [
-              316.123962402344,
-              1212.48474121094,
-              87.419059753418,
-              87.419059753418
-            ],
-            "btn_more": [
-              487.46533203125,
-              1014.99816894531,
-              59.4449577331543,
-              41.7999992370605
-            ],
-            "btn_skill1": [
-              338.852905273438,
-              1091.84643554688,
-              90.9158172607422,
-              90.9158172607422
-            ],
-            "btn_skill2": [
-              471.729888916016,
-              1091.84643554688,
-              90.9158172607422,
-              90.9158172607422
-            ],
-            "btn_skill3": [
-              604.606872558594,
-              1091.84643554688,
-              90.9158172607422,
-              90.9158172607422
-            ],
-            "btn_stick": [
-              35.1874237060547,
-              1245.70397949219,
-              188.825164794922,
-              188.825164794922
-            ],
-            "camera_zone": [
-              216,
-              293.200012207031,
-              158.399993896484,
-              322.519989013672
-            ],
-            "stick_zone": [
-              -12.0188598632812,
-              1198.49768066406,
-              283.237731933594,
-              283.237731933594
-            ]
-          },
-          "labels": {
-            "attack": [
-              498.7,
-              1275.4,
-              37,
-              24
-            ],
-            "dodge": [
-              379.8,
-              1378.1,
-              51,
-              21
-            ],
-            "heavy": [
-              625.1,
-              1378.1,
-              50,
-              21
-            ],
-            "jump": [
-              338.8,
-              1266.2,
-              42,
-              21
-            ],
-            "skill1": [
-              360.8,
-              1148.2,
-              47,
-              21
-            ],
-            "skill2": [
-              498.2,
-              1148.2,
-              38,
-              21
-            ],
-            "skill3": [
-              633.6,
-              1148.2,
-              33,
-              21
-            ]
-          },
-          "min_hit_css": 44
-        },
-        {
-          "shot": "u3_explore",
-          "distance": 8.8,
-          "fov": 55,
-          "pitch": 35,
-          "feet_pct": 52.6,
-          "foe_top_pct": null,
-          "guard": 0,
-          "css": 0.572,
-          "hud": {
-            "menu": [
-              17.5,
-              17.5,
-              111.9,
-              69.9
-            ],
-            "player": [
-              146.9,
-              41.5,
-              174.8,
-              22
-            ],
-            "target": [
-              339.2,
-              17.5,
-              321.7,
-              46
-            ]
-          }
-        }
-      ],
-      "uprightSelect": {
-        "back": [
-          24,
-          1354,
-          676,
-          86
-        ],
-        "enter": [
-          24,
-          1246,
-          676,
-          92
-        ],
-        "slot_archer": [
-          24,
-          321,
-          330,
-          196
-        ],
-        "slot_gambler": [
-          197,
-          533,
-          330,
-          196
-        ],
-        "slot_mage": [
-          370,
-          321,
-          330,
-          196
-        ],
-        "slot_samurai": [
-          24,
-          109,
-          330,
-          196
-        ],
-        "slot_warrior": [
-          370,
-          109,
-          330,
-          196
-        ]
-      },
-      "device": {
-        "report": "DEVICE TEST — REBORN build 08bccfd (2026-11-27T15:56:28Z) · Godot 4.7.2-stable (official)\nBrowser: Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.7390.37 Mobile Safari/537.36\nScreen 863×360 CSS px · pixel ratio 2.62 · canvas 2265×945 · 3D 2265×945 (100 %) · GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) / Google Inc. (Google)\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 23, 30.3 s in all.\nPLAY\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH · 30.7 s, 26 frames, avg 0.8 FPS · p50 1229.2 · p95 2090.4 · p99 2315.3 · worst 2315.3 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 23 (30.3 s) · 7 warm-up frames left out\nBENCHMARK — the same scripted encounter, 60 s per preset (at most 180 s each)\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH — not measured",
-        "fullscreen": true
-      },
-      "presets": [
-        {
-          "key": "device_low",
-          "q": 0,
-          "scale": 0.5,
-          "w3d": 1133,
-          "h3d": 473,
-          "window": [
-            2265,
-            945
-          ],
-          "texMB": 36.1,
-          "color": 1,
-          "shadow": 0
-        },
-        {
-          "key": "device_medium",
-          "q": 1,
-          "scale": 0.75,
-          "w3d": 1699,
-          "h3d": 709,
-          "window": [
-            2265,
-            945
-          ],
-          "texMB": 41.2,
-          "color": 1,
-          "shadow": 1
-        },
-        {
-          "key": "device_high",
-          "q": 2,
-          "scale": 1,
-          "w3d": 2265,
-          "h3d": 945,
-          "window": [
-            2265,
-            945
-          ],
-          "texMB": 32.1,
-          "color": 0,
-          "shadow": 1
-        },
-        {
-          "key": "device_low",
-          "q": 0,
-          "scale": 0.5,
-          "w3d": 1133,
-          "h3d": 473,
-          "window": [
-            2265,
-            945
-          ],
-          "texMB": 36.1,
-          "color": 1,
-          "shadow": 0
-        },
-        {
-          "key": "device_high",
-          "q": 2,
-          "scale": 1,
-          "w3d": 2265,
-          "h3d": 945,
-          "window": [
-            2265,
-            945
-          ],
-          "texMB": 32.1,
-          "color": 0,
-          "shadow": 0
-        }
-      ],
-      "uprightDevice": {
-        "checks": {
-          "a": true,
-          "b": true,
-          "bad": [
-            "TEST off the screen"
-          ],
-          "c": false,
-          "d": false,
-          "insets_css": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "line": "2/4 CHECKS — failed: C safe area, D layout",
-          "outside": [
-            "TEST"
-          ],
-          "passed": 2,
-          "rows": [
-            "PORTRAIT · 412 × 838 CSS px · touch screen: yes",
-            "A · TOUCH ✓ — last at (7, 503) CSS px · 0 down now · 3 so far",
-            "B · 2 TOUCHES ✓",
-            "C · SAFE AREA ✗ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px · outside: TEST",
-            "D · LAYOUT ✗ — 8 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset · TEST off the screen"
-          ],
-          "touches": 3
-        },
-        "box": [
-          48,
-          143,
-          624,
-          1179
-        ],
-        "test": [
-          568,
-          99.419059753418,
-          153,
-          71.9999923706055
-        ],
-        "vp": [
-          720,
-          1466
-        ]
-      },
-      "error": "the device test upright: {\"a\":true,\"b\":true,\"bad\":[\"TEST off the screen\"],\"c\":false,\"d\":false,\"insets_css\":[0,0,0,0],\"line\":\"2/4 CHECKS — failed: C safe area, D layout\",\"outside\":[\"TEST\"],\"passed\":2,\"rows\":[\"PORTRAIT · 412 × 838 CSS px · touch screen: yes\",\"A · TOUCH ✓ — last at (7, 503) CSS px · 0 down now · 3 so far\",\"B · 2 TOUCHES ✓\",\"C · SAFE AREA ✗ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px · outside: TEST\",\"D · LAYOUT ✗ — 8 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset · TEST off the screen\"],\"touches\":3}",
-      "blits": 310
+      "error": "touch: the automaton lost 61 HP but the strikes dealt 119",
+      "blits": 684
     },
     {
       "profile": "iphone-webkit",
       "required": false,
-      "ok": false,
+      "ok": true,
       "steps": [
-        "main menu loaded in 2798 ms",
+        "main menu loaded in 2524 ms",
         "settings open and close",
         "character select reached by tapping Play",
         "locked Warrior refused (selection stays Samurai, toast: Warrior is locked — coming later)",
-        "arena entered with the Samurai, 5 fps (software rendering)",
+        "arena entered with the Samurai, 6 fps (software rendering)",
         "Samurai on the floor (y 0, lowest foot bone 0.033 m), playing Idle_Loop, katana 0.122 m from the hand bone",
         "inspection views captured: front, side, right hand + katana, feet, the courtyard toward the arch",
         "Training Automaton on its mark (-3.5, 0, -2.5), stand, Sword_Idle, 150 HP",
         "automaton: launched to 2.2 m, 0.904 s in the air (held for the shots), down on its back, rose and stands again",
         "controls: 8 on screen, smallest hit target 48.0 CSS px (≥ 44), none overlapping or off screen; scale 1.292",
-        "joystick: Jog_Fwd_Loop at 4.53 m/s, held at its rim → sprinting (Sprint_Loop); let go → stopped (Idle_Loop) after 3.9 m",
-        "two fingers: camera turned 35° while the Samurai kept walking (1.9 m/s, 2 touches; 0.7 m)",
+        "joystick: Jog_Fwd_Loop at 4.53 m/s, held at its rim → sprinting (Sprint_Loop); let go → stopped (Idle_Loop) after 5.9 m",
+        "two fingers: camera turned 23° while the Samurai kept walking (1.9 m/s, 2 touches; 0.7 m)",
         "a camera drag that crosses the joystick stays a camera drag (the stick does not take it)",
         "JUMP: in the air (y 1.28 m), landed",
         "DODGE: rolled",
@@ -1985,21 +210,22 @@
         "touch: B1 → B2 → B3 = 10 + 12 + 18 (each strike hit once; 1 extra press after), dummy 150 → 100 HP, pushed 0.5 m by the third and back on its mark; the confirmed sequence opened SEAL, left to expire",
         "touch: HEAVY — one hit for 30 (dummy 100 → 70), pushed 0.5 m",
         "touch: CHAIN from 6 m → the automaton held (8), PULL on its button → dragged 4.4 m in 0.317 s to 1.6 m in front of him (6): 150 → 136 HP [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
-        "touch: RISE launched it (16) → PURSUE leapt (0.44:1.27 m: forward, height) and struck it in the air (14) → 136 → 106 HP; both landed [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
+        "touch: RISE launched it (16) → PURSUE leapt (0.44:1.47 m: forward, height) and struck it in the air (14) → 136 → 106 HP; both landed [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
         "touch: the sweep (550 ms telegraph) → STEP pressed 0.46 s into it → the blade crossed his shadow: evaded once, COUNTER on its button → the counter dashed 4 m and its cut landed (14): 106 → 92 HP; he took no damage [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
         "touch: B1 → B2 → B3 on the automaton (10 + 12 + 18) → SEAL on its button → the mark planted → detonated 650 ms later (24) → EXECUTE → dashed 0.78 m and the cleave landed (45): 150 → 31 HP [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]",
         "touch: a deliberate miss dealt nothing (dummy stays 70 HP) and the next strike was the first again",
         "ATTACK while running on the stick: the strike played (Sword_Regular_A), the stick stayed held, and he ran on afterwards (5.2 m/s, Jog_Fwd_Loop)",
         "camera A2 (B with and without its corrections, fading at 25 %, the icons' controls): 17 shots — open_plain 102.8/91.1 · open_fixed 102.7/91 · open_fixed50 102.6/91 · column_plain 102.8/91.1 · column_fixed 102.7/91 · launch_plain 91.2/100.1 foe in HUD · launch_fixed 89.9/97.9 lift 0.61 · far_plain 108.4/78.3 foe in HUD · far_fixed 108.3/78.3 foe in HUD · side_plain 101.8/93.6 foe in HUD · side_fixed 102.1/92.7 foe in HUD · wall_plain 102.8/91.1 · wall_fixed 102.7/91 · hud_bright 102.7/91 · hud_dark 102.7/91 · explore_A 56.3/undefined · explore_B 69.1/undefined",
-        "turned upright mid-walk: the stick let go (he stopped though the thumb was still down), the same target (TrainingAutomaton), its 150 HP and the fight's 23 strikes kept, he 1.05 m on from where he was",
-        "upright (390×664 CSS px): the approved scene at 8.2 m, 52°, pitch 32° — his feet 52.7 % from the top, the automaton's top 17.9 %; the controls held (COUNTER · +1 · EXECUTE), exploring at undefined m (his feet undefined %); ATTACK struck and the stick moved him",
+        "turned upright mid-walk: the stick let go (he stopped though the thumb was still down), the same target (TrainingAutomaton), its 150 HP and the fight's 23 strikes kept, he 0.91 m on from where he was",
+        "upright (390×664 CSS px): the approved scene at 8.2 m, 52°, pitch 32° — his feet 52.7 % from the top, the automaton's top 17.9 %; the controls held (COUNTER · +1 · EXECUTE), exploring at 8.8 m (his feet 52.6 %); ATTACK struck and the stick moved him",
         "turned back sideways: the fight as it was (the same HP and strikes), the controls laid out sideways again",
         "back to the main menu",
         "menus upright: the main menu, settings in one column, character select with its cards two to a row, ENTER ARENA then BACK under them — then sideways again",
-        "device test (?device=1): straight into the arena, no menu; the overlay reads \"HIGH · 100 % 3D (2250×1020) | 4 FPS · 185.0 ms | 10 s: p50 187.0 · p95 197.0 ms\"; the page's language en-US — MENU top left, TEST top right (not mirrored)",
+        "device test (?device=1): straight into the arena, no menu; the overlay reads \"HIGH · 100 % 3D (2250×1020) | 5 FPS · 184.0 ms | 10 s: p50 181.0 · p95 200.0 ms\"; the page's language en-US — MENU top left, TEST top right (not mirrored)",
         "device test: the panel opens and pauses the game, all of it on the screen (1456×672 of 1588×720); its report has 13 lines, scrolling inside the panel; fullscreen not offered (the browser cannot)",
-        "device test presets LOW: 3D 1125×510 of 2250×1020 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 38 MB · MEDIUM: 3D 1688×765 of 2250×1020 (scale 0.75), 1 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 43.5 MB · HIGH: 3D 2250×1020 of 2250×1020 (scale 1), 0 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 33.7 MB · LOW: 3D 1125×510 of 2250×1020 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 38 MB · HIGH: 3D 2250×1020 of 2250×1020 (scale 1), 0 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 33.7 MB — the same memory at a preset again (no growth)",
-        "device test RESTART: the arena rebuilt — the automaton whole (150), the Samurai back on his mark [0,0,7], the preset kept (2)"
+        "device test presets LOW: 3D 1125×510 of 2250×1020 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 38.2 MB · MEDIUM: 3D 1688×765 of 2250×1020 (scale 0.75), 1 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 43.6 MB · HIGH: 3D 2250×1020 of 2250×1020 (scale 1), 0 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 33.8 MB · LOW: 3D 1125×510 of 2250×1020 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 38.2 MB · HIGH: 3D 2250×1020 of 2250×1020 (scale 1), 0 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 33.8 MB — the same memory at a preset again (no growth)",
+        "device test RESTART: the arena rebuilt — the automaton whole (150), the Samurai back on his mark [0,0,7], the preset kept (2)",
+        "device test upright: the panel reflowed on the screen (655×997 of 751×1280); \"PASS — 4/4 CHECKS\" — A · TOUCH ✓ — last at (6, 398) CSS px · 2 down now · 3 so far | B · 2 TOUCHES ✓ | C · SAFE AREA ✓ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px | D · LAYOUT ✓ — 10 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset; turned back sideways: still 4/4"
       ],
       "errors": [
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
@@ -2014,26 +240,10 @@
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image. (No more validation messages will be reported)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
@@ -2052,16 +262,22 @@
         "WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image. (No more validation messages will be reported)"
       ],
       "log": [
+        "[log] [QA] command frame [\"foe\"]",
+        "[log] [shot] before a2_launch_fixed, page blits so far 693",
+        "[log] [shot] after a2_launch_fixed",
+        "[log] [QA] command auto [\"thaw\"]",
+        "[log] [QA] command place [0, 4.5, 180]",
+        "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command auto [\"heal\"]",
         "[log] [QA] command auto [\"place\", 0, -1, 0]",
         "[log] [QA] command auto [\"freeze\", 120]",
         "[log] [QA] command camfx [0, 0, 0]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_far_plain, page blits so far 713",
+        "[log] [shot] before a2_far_plain, page blits so far 722",
         "[log] [shot] after a2_far_plain",
         "[log] [QA] command camfx [0.35, 1, 1]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_far_fixed, page blits so far 721",
+        "[log] [shot] before a2_far_fixed, page blits so far 731",
         "[log] [shot] after a2_far_fixed",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command place [0, 4, 180]",
@@ -2071,11 +287,11 @@
         "[log] [QA] command auto [\"freeze\", 120]",
         "[log] [QA] command camfx [0, 0, 0]",
         "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_side_plain, page blits so far 738",
+        "[log] [shot] before a2_side_plain, page blits so far 749",
         "[log] [shot] after a2_side_plain",
         "[log] [QA] command camfx [0.35, 1, 1]",
         "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_side_fixed, page blits so far 866",
+        "[log] [shot] before a2_side_fixed, page blits so far 876",
         "[log] [shot] after a2_side_fixed",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command place [0, 12, 180]",
@@ -2085,11 +301,11 @@
         "[log] [QA] command auto [\"freeze\", 120]",
         "[log] [QA] command camfx [0, 0, 0]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_wall_plain, page blits so far 885",
+        "[log] [shot] before a2_wall_plain, page blits so far 894",
         "[log] [shot] after a2_wall_plain",
         "[log] [QA] command camfx [0.35, 1, 1]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_wall_fixed, page blits so far 895",
+        "[log] [shot] before a2_wall_fixed, page blits so far 904",
         "[log] [shot] after a2_wall_fixed",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command camfx [0.35, 1, 1]",
@@ -2097,26 +313,26 @@
         "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
         "[log] [QA] command hudpreview [\"COUNTER\", \"EXECUTE\", 1]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_hud_bright, page blits so far 905",
+        "[log] [shot] before a2_hud_bright, page blits so far 917",
         "[log] [shot] after a2_hud_bright",
         "[log] [QA] command place [0, 12, 180]",
         "[log] [QA] command auto [\"place\", 0, 9.5, 0]",
         "[log] [QA] command hudpreview [\"COUNTER\", \"EXECUTE\", 1]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before a2_hud_dark, page blits so far 917",
+        "[log] [shot] before a2_hud_dark, page blits so far 927",
         "[log] [shot] after a2_hud_dark",
         "[log] [QA] command hudpreview [\"off\"]",
         "[log] [QA] command expvar [\"A\"]",
         "[log] [QA] command place [0, 9, 180]",
         "[log] [QA] command auto [\"place\", 0, -4, 0]",
         "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_explore_A, page blits so far 928",
+        "[log] [shot] before a2_explore_A, page blits so far 939",
         "[log] [shot] after a2_explore_A",
         "[log] [QA] command expvar [\"B\"]",
         "[log] [QA] command place [0, 9, 180]",
         "[log] [QA] command auto [\"place\", 0, -4, 0]",
         "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before a2_explore_B, page blits so far 936",
+        "[log] [shot] before a2_explore_B, page blits so far 947",
         "[log] [shot] after a2_explore_B",
         "[log] [QA] command expvar [\"B\"]",
         "[log] [QA] command auto [\"heal\"]",
@@ -2132,44 +348,36 @@
         "[log] [QA] command auto [\"heal\"]",
         "[log] [QA] command place [0, 9, 180]",
         "[log] [QA] command auto [\"place\", 0, 0.5, 0]",
-        "[log] [shot] before u0_turned, page blits so far 958",
+        "[log] [shot] before u0_turned, page blits so far 967",
         "[log] [shot] after u0_turned",
         "[log] [QA] command place [0, 4, 180]",
         "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
         "[log] [QA] command auto [\"freeze\", 120]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before u1_combat, page blits so far 971",
+        "[log] [shot] before u1_combat, page blits so far 978",
         "[log] [shot] after u1_combat",
         "[log] [QA] command hudpreview [\"COUNTER\", \"EXECUTE\", 1]",
         "[log] [QA] command frame [\"foe\"]",
-        "[log] [shot] before u2_hud, page blits so far 979",
+        "[log] [shot] before u2_hud, page blits so far 986",
         "[log] [shot] after u2_hud",
         "[log] [QA] command hudpreview [\"off\"]",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command place [0, 9, 180]",
         "[log] [QA] command auto [\"place\", 0, -4, 0]",
         "[log] [QA] command frame [\"facing\"]",
-        "[log] [shot] before u3_explore, page blits so far 990",
+        "[log] [shot] before u3_explore, page blits so far 996",
         "[log] [shot] after u3_explore",
         "[log] [QA] command place [0, 4, 180]",
         "[log] [QA] command auto [\"place\", 0, 1.5, 0]",
         "[log] [QA] command dummy [\"on\"]",
         "[log] [QA] command devtext [\"on\"]",
         "[log] [QA] scene=main_menu",
-        "[log] [shot] before u5_menu, page blits so far 1043",
+        "[log] [shot] before u5_menu, page blits so far 1049",
         "[log] [shot] after u5_menu",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[log] [shot] before u6_settings, page blits so far 1057",
+        "[log] [shot] before u6_settings, page blits so far 1062",
         "[log] [shot] after u6_settings",
         "[log] [QA] scene=character_select",
-        "[log] [shot] before u7_select, page blits so far 1081",
+        "[log] [shot] before u7_select, page blits so far 1085",
         "[log] [shot] after u7_select",
         "[log] [QA] scene=main_menu",
         "[log] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
@@ -2195,26 +403,28 @@
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
+        "[log] [shot] before d1_overlay, page blits so far 14",
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
-        "[log] [shot] before d1_overlay, page blits so far 16",
+        "[log] [shot] after d1_overlay",
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image.",
         "[error] WebGL: INVALID_OPERATION: glBlitFramebuffer: Read and write color attachments cannot be the same image. (No more validation messages will be reported)",
-        "[log] [shot] after d1_overlay",
-        "[log] [shot] before d2_panel, page blits so far 30",
+        "[log] [shot] before d2_panel, page blits so far 27",
         "[log] [shot] after d2_panel",
-        "[log] [shot] before d3_low, page blits so far 100",
+        "[log] [shot] before d3_low, page blits so far 102",
         "[log] [shot] after d3_low",
-        "[log] [shot] before d4_high, page blits so far 175",
+        "[log] [shot] before d4_high, page blits so far 178",
         "[log] [shot] after d4_high",
         "[log] [QA] command place [3, 3, 90]",
         "[log] [QA] command auto [\"hit\", 30]",
         "[log] [QA] scene=arena",
-        "[log] [shot] before u8_device, page blits so far 468",
-        "[log] [shot] after u8_device"
+        "[log] [shot] before u8_device, page blits so far 317",
+        "[log] [shot] after u8_device",
+        "[log] [shot] before u9_device_side, page blits so far 327",
+        "[log] [shot] after u9_device_side"
       ],
-      "loadMs": 2798,
-      "fps": 5,
+      "loadMs": 2524,
+      "fps": 6,
       "player": {
         "action_lock": false,
         "anim": "Idle_Loop",
@@ -3060,8 +1270,8 @@
             ]
           ],
           "css_per_px": 0.472,
-          "faded": 0,
-          "draws": 251,
+          "faded": 1,
+          "draws": 248,
           "lift": 0,
           "air_pull": 0,
           "pitch": 32,
@@ -3180,9 +1390,9 @@
           "rects": {
             "arena_menu": [
               28,
-              24,
+              9,
               165,
-              67
+              94
             ],
             "btn_attack": [
               1244.22875976562,
@@ -3309,8 +1519,8 @@
             ]
           ],
           "css_per_px": 0.472,
-          "faded": 0,
-          "draws": 281,
+          "faded": 1,
+          "draws": 278,
           "lift": 0,
           "air_pull": 0,
           "pitch": 32,
@@ -3370,9 +1580,9 @@
           "rects": {
             "arena_menu": [
               28,
-              24,
+              9,
               165,
-              67
+              94
             ],
             "btn_attack": [
               1244.22875976562,
@@ -3626,9 +1836,9 @@
           "rects": {
             "arena_menu": [
               19.2771091461182,
-              19.2771091461182,
+              15.2771091461182,
               123.373497009277,
-              77.1084365844727
+              85.1084365844727
             ],
             "btn_attack": [
               454.132537841797,
@@ -3831,7 +2041,7 @@
         ]
       },
       "device": {
-        "report": "DEVICE TEST — REBORN build 08bccfd (2026-11-27T15:56:28Z) · Godot 4.7.2-stable (official)\nBrowser: Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1\nScreen 750×340 CSS px · pixel ratio 3.00 · canvas 2250×1020 · 3D 2250×1020 (100 %) · GPU: Apple GPU / Apple Inc.\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 0, 0.0 s in all.\nPLAY\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH · 4.2 s, 20 frames, avg 4.7 FPS · p50 187.0 · p95 226.0 · p99 726.0 · worst 726.0 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 2 warm-up frames left out\nBENCHMARK — the same scripted encounter, 60 s per preset (at most 180 s each)\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH — not measured",
+        "report": "DEVICE TEST — REBORN build 278d8cd (2026-11-27T17:09:34Z) · Godot 4.7.2-stable (official)\nBrowser: Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1\nScreen 750×340 CSS px · pixel ratio 3.00 · canvas 2250×1020 · 3D 2250×1020 (100 %) · GPU: Apple GPU / Apple Inc.\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 0, 0.0 s in all.\nPLAY\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH · 3.8 s, 18 frames, avg 4.7 FPS · p50 181.0 · p95 712.0 · p99 712.0 · worst 712.0 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 2 warm-up frames left out\nBENCHMARK — the same scripted encounter, 60 s per preset (at most 180 s each)\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH — not measured",
         "fullscreen": false
       },
       "presets": [
@@ -3845,7 +2055,7 @@
             2250,
             1020
           ],
-          "texMB": 38,
+          "texMB": 38.2,
           "color": 1,
           "shadow": 0
         },
@@ -3859,7 +2069,7 @@
             2250,
             1020
           ],
-          "texMB": 43.5,
+          "texMB": 43.6,
           "color": 1,
           "shadow": 1
         },
@@ -3873,7 +2083,7 @@
             2250,
             1020
           ],
-          "texMB": 33.7,
+          "texMB": 33.8,
           "color": 0,
           "shadow": 1
         },
@@ -3887,7 +2097,7 @@
             2250,
             1020
           ],
-          "texMB": 38,
+          "texMB": 38.2,
           "color": 1,
           "shadow": 0
         },
@@ -3901,7 +2111,7 @@
             2250,
             1020
           ],
-          "texMB": 33.7,
+          "texMB": 33.8,
           "color": 0,
           "shadow": 0
         }
@@ -3910,99 +2120,87 @@
         "checks": {
           "a": true,
           "b": true,
-          "bad": [
-            "TEST off the screen"
-          ],
-          "c": false,
-          "d": false,
+          "bad": [],
+          "c": true,
+          "d": true,
           "insets_css": [
             0,
             0,
             0,
             0
           ],
-          "line": "2/4 CHECKS — failed: C safe area, D layout",
-          "outside": [
-            "TEST"
-          ],
-          "passed": 2,
+          "line": "PASS — 4/4 CHECKS",
+          "outside": [],
+          "passed": 4,
           "rows": [
             "PORTRAIT · 390 × 664 CSS px · touch screen: yes",
-            "A · TOUCH ✓ — last at (6, 398) CSS px · 0 down now · 3 so far",
+            "A · TOUCH ✓ — last at (6, 398) CSS px · 2 down now · 3 so far",
             "B · 2 TOUCHES ✓",
-            "C · SAFE AREA ✗ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px · outside: TEST",
-            "D · LAYOUT ✗ — 8 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset · TEST off the screen"
+            "C · SAFE AREA ✓ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px",
+            "D · LAYOUT ✓ — 10 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset"
           ],
           "touches": 3
         },
         "box": [
           48,
-          105,
+          141,
           655,
-          1070
+          997
         ],
         "test": [
-          599,
-          108.385543823242,
+          574,
+          101.385543823242,
           153,
-          72
+          86
         ],
         "vp": [
           751,
           1280
         ]
       },
-      "error": "the device test upright: {\"a\":true,\"b\":true,\"bad\":[\"TEST off the screen\"],\"c\":false,\"d\":false,\"insets_css\":[0,0,0,0],\"line\":\"2/4 CHECKS — failed: C safe area, D layout\",\"outside\":[\"TEST\"],\"passed\":2,\"rows\":[\"PORTRAIT · 390 × 664 CSS px · touch screen: yes\",\"A · TOUCH ✓ — last at (6, 398) CSS px · 0 down now · 3 so far\",\"B · 2 TOUCHES ✓\",\"C · SAFE AREA ✗ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px · outside: TEST\",\"D · LAYOUT ✗ — 8 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset · TEST off the screen\"],\"touches\":3}",
-      "blits": 471
+      "blits": 331
     },
     {
       "profile": "chromium-16x9",
       "required": true,
-      "ok": false,
+      "ok": true,
       "steps": [
-        "main menu loaded in 1042 ms",
+        "main menu loaded in 967 ms",
         "settings open and close",
         "character select reached by tapping Play",
         "locked Warrior refused (selection stays Samurai, toast: Warrior is locked — coming later)",
-        "arena entered with the Samurai, 2 fps (software rendering)",
-        "Samurai on the floor (y 0, lowest foot bone 0.032 m), playing Idle_Loop, katana 0.122 m from the hand bone",
+        "arena entered with the Samurai, 3 fps (software rendering)",
+        "Samurai on the floor (y 0, lowest foot bone 0.031 m), playing Idle_Loop, katana 0.122 m from the hand bone",
         "inspection views captured: front, side, right hand + katana, feet, the courtyard toward the arch",
         "Training Automaton on its mark (-3.5, 0, -2.5), stand, Sword_Idle, 150 HP",
         "automaton: launched to 2.2 m, 0.904 s in the air (held for the shots), down on its back, rose and stands again",
-        "walk/run/sprint: Jog_Fwd_Loop at 4.53 m/s, Sprint_Loop at 7.8 m/s (sprinting), stopped → Idle_Loop; moved 15.1 m",
+        "walk/run/sprint: Jog_Fwd_Loop at 5.2 m/s, Sprint_Loop at 7.8 m/s (sprinting), stopped → Idle_Loop; moved 14.0 m",
         "jump: in the air (y 0.85 m, Jump_Start), landed (Idle_Loop)",
-        "dodge: rolled 3.6 m",
-        "camera turned 70°; elevation 32°, distance 7.88 m (COMBAT)",
+        "dodge: rolled 3.3 m",
+        "camera turned 71°; elevation 32°, distance 7.78 m (COMBAT)",
         "rapid reversal: running at facing 90° → turned round to -85.7° and ran back at 5.2 m/s",
         "jump → land → move: off again at 4.53 m/s (Jog_Fwd_Loop)",
-        "keyboard: B1 → B2 → B3 = 10 + 12 + 18 (each strike hit once; 0 extra presses after), dummy 150 → 110 HP, pushed 0.5 m by the third and back on its mark; the confirmed sequence opened SEAL, left to expire",
-        "keyboard: HEAVY — one hit for 30 (dummy 110 → 80), pushed 0.5 m",
+        "keyboard: B1 → B2 → B3 = 10 + 12 + 18 (each strike hit once; 1 extra press after), dummy 150 → 100 HP, pushed 0.5 m by the third and back on its mark; the confirmed sequence opened SEAL, left to expire",
+        "keyboard: HEAVY — one hit for 30 (dummy 100 → 70), pushed 0.5 m",
         "keyboard: CHAIN from 6 m → the automaton held (8), PULL on its button → dragged 4.4 m in 0.317 s to 1.6 m in front of him (6): 150 → 136 HP",
-        "keyboard: RISE launched it (16) → PURSUE leapt (0.44:1.45 m: forward, height) and struck it in the air (14) → 136 → 106 HP; both landed",
+        "keyboard: RISE launched it (16) → PURSUE leapt (0.44:1.36 m: forward, height) and struck it in the air (14) → 136 → 106 HP; both landed",
         "keyboard: the sweep (550 ms telegraph) → STEP pressed 0.46 s into it → the blade crossed his shadow: evaded once, COUNTER on its button → the counter dashed 4 m and its cut landed (14): 106 → 92 HP; he took no damage",
         "keyboard: B1 → B2 → B3 on the automaton (10 + 12 + 18) → SEAL on its button → the mark planted → detonated 650 ms later (24) → EXECUTE → dashed 1.04 m and the cleave landed (45): 150 → 41 HP",
         "keyboard: a plain DODGE 0.5 s into the sweep: avoided — no evasion, no COUNTER",
         "keyboard: CHAIN at the empty courtyard — flew its 9 m and missed: nothing held, no PULL, no damage",
-        "keyboard: a deliberate miss dealt nothing (dummy stays 80 HP) and the next strike was the first again",
+        "keyboard: a deliberate miss dealt nothing (dummy stays 70 HP) and the next strike was the first again",
         "attack → move (Jog_Fwd_Loop at 5.2 m/s once the strike ended), dodge, attack again: no stuck state",
-        "the fading's cost beside the column (A; software rendering — compare only): LOW off: p50 183.3 ms, mean 181.9 ms over 44 frames, 0 faded, 141 draws · LOW 25 %: p50 183.3 ms, mean 182.4 ms over 44 frames, 1 faded, 141 draws · HIGH off: p50 616.6 ms, mean 570.5 ms over 15 frames, 0 faded, 244 draws · HIGH 25 %: p50 600 ms, mean 573 ms over 15 frames, 1 faded, 239 draws",
+        "the fading's cost beside the column (A; software rendering — compare only): LOW off: p50 183.3 ms, mean 172.1 ms over 47 frames, 0 faded, 141 draws · LOW 25 %: p50 183.3 ms, mean 174.9 ms over 46 frames, 1 faded, 141 draws · HIGH off: p50 633.3 ms, mean 579.5 ms over 14 frames, 0 faded, 244 draws · HIGH 25 %: p50 633.3 ms, mean 581.1 ms over 14 frames, 1 faded, 239 draws",
         "back to the main menu",
-        "device test (?device=1): straight into the arena, no menu; the overlay reads \"HIGH · 100 % 3D (1280×720) | 2 FPS · 1076.9 ms | warming up — not measured\"; the page's language en-US@posix — MENU top left, TEST top right (not mirrored)",
+        "device test (?device=1): straight into the arena, no menu; the overlay reads \"HIGH · 100 % 3D (1280×720) | 5 FPS · 596.0 ms | warming up — not measured\"; the page's language en-US@posix — MENU top left, TEST top right (not mirrored)",
         "device test: the panel opens and pauses the game, all of it on the screen (1184×672 of 1280×720); its report has 13 lines, scrolling inside the panel; fullscreen offered",
-        "device test presets LOW: 3D 640×360 of 1280×720 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 23.8 MB · MEDIUM: 3D 960×540 of 1280×720 (scale 0.75), 1 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 26 MB · HIGH: 3D 1280×720 of 1280×720 (scale 1), 0 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 22 MB · LOW: 3D 640×360 of 1280×720 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 23.8 MB · HIGH: 3D 1280×720 of 1280×720 (scale 1), 0 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 22 MB — the same memory at a preset again (no growth)",
-        "device test RESTART: the arena rebuilt — the automaton whole (150), the Samurai back on his mark [0,0,7], the preset kept (2)"
+        "device test presets LOW: 3D 640×360 of 1280×720 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 23.9 MB · MEDIUM: 3D 960×540 of 1280×720 (scale 0.75), 1 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 26.1 MB · HIGH: 3D 1280×720 of 1280×720 (scale 1), 0 image buffer(s) at that size, 1 shadow map(s) of the preset's size, textures 22.2 MB · LOW: 3D 640×360 of 1280×720 (scale 0.5), 1 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 23.9 MB · HIGH: 3D 1280×720 of 1280×720 (scale 1), 0 image buffer(s) at that size, 0 shadow map(s) of the preset's size, textures 22.2 MB — the same memory at a preset again (no growth)",
+        "device test RESTART: the arena rebuilt — the automaton whole (150), the Samurai back on his mark [0,0,7], the preset kept (2)",
+        "device test BENCHMARK: the scripted encounter played itself at Low, Medium and High (up to 5 strikes a run), each measured; the report: LOW · 20.1 s, 106 frames, avg 5.3 FPS · p50 174.5 · p95 238.9 · p99 598.3 · worst 653.1 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 4 warm-up frames left out | MEDIUM · 20.3 s, 63 frames, avg 3.1 FPS · p50 320.3 · p95 384.7 · p99 568.7 · worst 568.7 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 8 warm-up frames left out | HIGH · 20.2 s, 34 frames, avg 1.7 FPS · p50 585.7 · p95 667.9 · p99 677.0 · worst 677.0 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 7 warm-up frames left out"
       ],
-      "errors": [
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)",
-        "ERROR: Can't change orientation of HBoxContainer.",
-        "   at: set_vertical (scene/gui/box_container.cpp:373)"
-      ],
+      "errors": [],
       "log": [
+        "[log] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
         "[log] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
         "[log] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
         "[log] [QA] scene=main_menu",
@@ -4012,105 +2210,97 @@
         "[log] [blit] #4 (0,0,1280,720,0,0,1280,720,16384,9728) read=fbo draw=default",
         "[log] [blit] #5 (0,0,1280,720,0,0,1280,720,16384,9728) read=fbo draw=default",
         "[log] [blit] #6 (0,0,1280,720,0,0,1280,720,16384,9728) read=fbo draw=default",
-        "[log] [shot] before 1_menu, page blits so far 25",
+        "[log] [shot] before 1_menu, page blits so far 26",
         "[log] [shot] after 1_menu",
         "[log] [QA] command quality [2]",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[error] ERROR: Can't change orientation of HBoxContainer.",
-        "[error]    at: set_vertical (scene/gui/box_container.cpp:373)",
-        "[log] [shot] before 2_settings, page blits so far 63",
+        "[log] [shot] before 2_settings, page blits so far 67",
         "[log] [shot] after 2_settings",
         "[log] [QA] scene=character_select",
-        "[log] [shot] before 3_select, page blits so far 109",
+        "[log] [shot] before 3_select, page blits so far 120",
         "[log] [shot] after 3_select",
-        "[log] [shot] before 4_locked, page blits so far 142",
+        "[log] [shot] before 4_locked, page blits so far 151",
         "[log] [shot] after 4_locked",
         "[log] [QA] scene=arena",
-        "[log] [shot] before 5_arena, page blits so far 194",
+        "[log] [shot] before 5_arena, page blits so far 204",
         "[log] [shot] after 5_arena",
         "[log] [QA] command cam [\"front\"]",
-        "[log] [shot] before 6_front, page blits so far 213",
+        "[log] [shot] before 6_front, page blits so far 222",
         "[log] [shot] after 6_front",
         "[log] [QA] command cam [\"side\"]",
-        "[log] [shot] before 6_side, page blits so far 232",
+        "[log] [shot] before 6_side, page blits so far 238",
         "[log] [shot] after 6_side",
         "[log] [QA] command cam [\"hand\"]",
-        "[log] [shot] before 6_hand, page blits so far 252",
+        "[log] [shot] before 6_hand, page blits so far 258",
         "[log] [shot] after 6_hand",
         "[log] [QA] command cam [\"feet\"]",
-        "[log] [shot] before 6_feet, page blits so far 270",
+        "[log] [shot] before 6_feet, page blits so far 275",
         "[log] [shot] after 6_feet",
         "[log] [QA] command cam [\"vista\"]",
-        "[log] [shot] before 6_vista, page blits so far 288",
+        "[log] [shot] before 6_vista, page blits so far 294",
         "[log] [shot] after 6_vista",
         "[log] [QA] command cam [\"game\"]",
         "[log] [QA] command auto [\"spar\", 0]",
         "[log] [QA] command cam [\"auto_front\"]",
-        "[log] [shot] before 6_auto_front, page blits so far 311",
+        "[log] [shot] before 6_auto_front, page blits so far 318",
         "[log] [shot] after 6_auto_front",
         "[log] [QA] command cam [\"auto_side\"]",
-        "[log] [shot] before 6_auto_side, page blits so far 330",
+        "[log] [shot] before 6_auto_side, page blits so far 337",
         "[log] [shot] after 6_auto_side",
         "[log] [QA] command cam [\"auto_back\"]",
-        "[log] [shot] before 6_auto_back, page blits so far 348",
+        "[log] [shot] before 6_auto_back, page blits so far 354",
         "[log] [shot] after 6_auto_back",
         "[log] [QA] command cam [\"auto_face\"]",
-        "[log] [shot] before 6_auto_face, page blits so far 365",
+        "[log] [shot] before 6_auto_face, page blits so far 371",
         "[log] [shot] after 6_auto_face",
         "[log] [QA] command cam [\"auto_side\"]",
         "[log] [QA] command speed [0.25]",
         "[log] [QA] command auto [\"launch\"]",
         "[log] [QA] command auto [\"freeze\", 60]",
-        "[log] [shot] before 6_auto_launched, page blits so far 401",
+        "[log] [shot] before 6_auto_launched, page blits so far 409",
         "[log] [shot] after 6_auto_launched",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command auto [\"freeze\", 60]",
-        "[log] [shot] before 6_auto_down, page blits so far 441",
+        "[log] [shot] before 6_auto_down, page blits so far 450",
         "[log] [shot] after 6_auto_down",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command auto [\"freeze\", 60]",
-        "[log] [shot] before 6_auto_rising, page blits so far 476",
+        "[log] [shot] before 6_auto_rising, page blits so far 484",
         "[log] [shot] after 6_auto_rising",
         "[log] [QA] command auto [\"thaw\"]",
         "[log] [QA] command speed [1]",
         "[log] [QA] command cam [\"game\"]",
         "[log] [QA] command place [-8, 8, 90]",
-        "[log] [shot] before 7_run, page blits so far 526",
+        "[log] [shot] before 7_run, page blits so far 534",
         "[log] [shot] after 7_run",
-        "[log] [shot] before 7_sprint, page blits so far 546",
+        "[log] [shot] before 7_sprint, page blits so far 552",
         "[log] [shot] after 7_sprint",
-        "[log] [shot] before 7_jump, page blits so far 565",
+        "[log] [shot] before 7_jump, page blits so far 571",
         "[log] [shot] after 7_jump",
-        "[log] [shot] before 7_camera, page blits so far 596",
+        "[log] [shot] before 7_camera, page blits so far 602",
         "[log] [shot] after 7_camera",
         "[log] [QA] command place [-8, 8, 90]",
         "[log] [QA] command place [0, 1.6, 180]",
-        "[log] [shot] before 9_keyboard_chain, page blits so far 656",
+        "[log] [shot] before 9_keyboard_chain, page blits so far 664",
         "[log] [shot] after 9_keyboard_chain",
         "[log] [QA] command place [0, 1.6, 180]",
-        "[log] [shot] before 9_keyboard_heavy, page blits so far 687",
+        "[log] [shot] before 9_keyboard_heavy, page blits so far 695",
         "[log] [shot] after 9_keyboard_heavy",
         "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
         "[log] [QA] command place [-3.5, -8.5, 0]",
-        "[log] [shot] before 9_keyboard_pulled, page blits so far 720",
+        "[log] [shot] before 9_keyboard_pulled, page blits so far 727",
         "[log] [shot] after 9_keyboard_pulled",
-        "[log] [shot] before 9_keyboard_pursuit, page blits so far 743",
+        "[log] [shot] before 9_keyboard_pursuit, page blits so far 751",
         "[log] [shot] after 9_keyboard_pursuit",
         "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
         "[log] [QA] command place [-3.5, -4.2, 0]",
         "[log] [QA] command arm [\"skill2\", 0.46]",
         "[log] [QA] command auto [\"attack\"]",
-        "[log] [shot] before 9_keyboard_countered, page blits so far 775",
+        "[log] [shot] before 9_keyboard_countered, page blits so far 784",
         "[log] [shot] after 9_keyboard_countered",
         "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
         "[log] [QA] command auto [\"heal\"]",
         "[log] [QA] command place [-3.5, -4.2, 0]",
-        "[log] [shot] before 9_keyboard_executed, page blits so far 822",
+        "[log] [shot] before 9_keyboard_executed, page blits so far 832",
         "[log] [shot] after 9_keyboard_executed",
         "[log] [QA] command auto [\"place\", -3.5, -2.5, 180]",
         "[log] [QA] command place [-3.5, -4.2, 0]",
@@ -4154,24 +2344,30 @@
         "[log] [blit] #6 (0,0,1280,720,0,0,1280,720,16384,9728) read=fbo draw=default",
         "[log] [shot] before d1_overlay, page blits so far 13",
         "[log] [shot] after d1_overlay",
-        "[log] [shot] before d2_panel, page blits so far 42",
+        "[log] [shot] before d2_panel, page blits so far 41",
         "[log] [shot] after d2_panel",
-        "[log] [shot] before d3_low, page blits so far 77",
+        "[log] [shot] before d3_low, page blits so far 82",
         "[log] [shot] after d3_low",
-        "[log] [shot] before d4_high, page blits so far 184",
+        "[log] [shot] before d4_high, page blits so far 175",
         "[log] [shot] after d4_high",
         "[log] [QA] command place [3, 3, 90]",
         "[log] [QA] command auto [\"hit\", 30]",
-        "[log] [QA] scene=arena"
+        "[log] [QA] scene=arena",
+        "[log] [QA] scene=arena",
+        "[log] [QA] scene=arena",
+        "[log] [QA] scene=arena",
+        "[log] [QA] scene=arena",
+        "[log] [shot] before d5_benchmark, page blits so far 702",
+        "[log] [shot] after d5_benchmark"
       ],
-      "loadMs": 1042,
-      "fps": 2,
+      "loadMs": 967,
+      "fps": 3,
       "player": {
         "action_lock": false,
         "anim": "Idle_Loop",
         "dodges": 0,
         "facing": 180,
-        "feet": 0.032,
+        "feet": 0.031,
         "invulnerable": false,
         "katana_to_hand": 0.122,
         "on_floor": true,
@@ -4189,43 +2385,44 @@
         {
           "preset": "LOW",
           "fade": "off",
-          "frames": 44,
+          "frames": 47,
           "p50_ms": 183.3,
-          "mean_ms": 181.9,
+          "mean_ms": 172.1,
           "faded": 0,
           "draws": 141
         },
         {
           "preset": "LOW",
           "fade": "25 %",
-          "frames": 44,
+          "frames": 46,
           "p50_ms": 183.3,
-          "mean_ms": 182.4,
+          "mean_ms": 174.9,
           "faded": 1,
           "draws": 141
         },
         {
           "preset": "HIGH",
           "fade": "off",
-          "frames": 15,
-          "p50_ms": 616.6,
-          "mean_ms": 570.5,
+          "frames": 14,
+          "p50_ms": 633.3,
+          "mean_ms": 579.5,
           "faded": 0,
           "draws": 244
         },
         {
           "preset": "HIGH",
           "fade": "25 %",
-          "frames": 15,
-          "p50_ms": 600,
-          "mean_ms": 573,
+          "frames": 14,
+          "p50_ms": 633.3,
+          "mean_ms": 581.1,
           "faded": 1,
           "draws": 239
         }
       ],
       "device": {
-        "report": "DEVICE TEST — REBORN build 08bccfd (2026-11-27T15:56:28Z) · Godot 4.7.2-stable (official)\nBrowser: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36\nScreen 1280×720 CSS px · pixel ratio 1.00 · canvas 1280×720 · 3D 1280×720 (100 %) · GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) / Google Inc. (Google)\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 1, 1.0 s in all.\nPLAY\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH · 15.4 s, 29 frames, avg 1.9 FPS · p50 547.2 · p95 568.4 · p99 1041.5 · worst 1041.5 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 1 (1.0 s) · 8 warm-up frames left out\nBENCHMARK — the same scripted encounter, 20 s per preset (at most 60 s each)\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH — not measured",
-        "fullscreen": true
+        "report": "DEVICE TEST — REBORN build 278d8cd (2026-11-27T17:09:34Z) · Godot 4.7.2-stable (official)\nBrowser: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36\nScreen 1280×720 CSS px · pixel ratio 1.00 · canvas 1280×720 · 3D 1280×720 (100 %) · GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) / Google Inc. (Google)\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 0, 0.0 s in all.\nPLAY\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH · 15.0 s, 28 frames, avg 1.9 FPS · p50 547.6 · p95 584.1 · p99 598.8 · worst 598.8 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 8 warm-up frames left out\nBENCHMARK — the same scripted encounter, 20 s per preset (at most 60 s each)\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH — not measured",
+        "fullscreen": true,
+        "benchmark": "DEVICE TEST — REBORN build 278d8cd (2026-11-27T17:09:34Z) · Godot 4.7.2-stable (official)\nBrowser: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36\nScreen 1280×720 CSS px · pixel ratio 1.00 · canvas 1280×720 · 3D 1280×720 (100 %) · GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) / Google Inc. (Google)\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 1, 1.1 s in all.\nPLAY\n  LOW — not measured\n  MEDIUM — not measured\n  HIGH · 24.5 s, 45 frames, avg 1.8 FPS · p50 549.5 · p95 598.8 · p99 1094.4 · worst 1094.4 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 1 (1.1 s) · 16 warm-up frames left out\nBENCHMARK — the same scripted encounter, 20 s per preset (at most 60 s each)\n  LOW · 20.1 s, 106 frames, avg 5.3 FPS · p50 174.5 · p95 238.9 · p99 598.3 · worst 653.1 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 4 warm-up frames left out\n  MEDIUM · 20.3 s, 63 frames, avg 3.1 FPS · p50 320.3 · p95 384.7 · p99 568.7 · worst 568.7 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 8 warm-up frames left out\n  HIGH · 20.2 s, 34 frames, avg 1.7 FPS · p50 585.7 · p95 667.9 · p99 677.0 · worst 677.0 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 0 (0.0 s) · 7 warm-up frames left out"
       },
       "presets": [
         {
@@ -4238,7 +2435,7 @@
             1280,
             720
           ],
-          "texMB": 23.8,
+          "texMB": 23.9,
           "color": 1,
           "shadow": 0
         },
@@ -4252,7 +2449,7 @@
             1280,
             720
           ],
-          "texMB": 26,
+          "texMB": 26.1,
           "color": 1,
           "shadow": 1
         },
@@ -4266,7 +2463,7 @@
             1280,
             720
           ],
-          "texMB": 22,
+          "texMB": 22.2,
           "color": 0,
           "shadow": 1
         },
@@ -4280,7 +2477,7 @@
             1280,
             720
           ],
-          "texMB": 23.8,
+          "texMB": 23.9,
           "color": 1,
           "shadow": 0
         },
@@ -4294,13 +2491,12 @@
             1280,
             720
           ],
-          "texMB": 22,
+          "texMB": 22.2,
           "color": 0,
           "shadow": 0
         }
       ],
-      "error": "timeout waiting for the benchmark to start (last: {\"scene\":\"arena\",\"flags\":{\"auto_cmd\":\"hit\",\"automaton_hit\":\"30:120\",\"automaton_state\":\"stand\",\"device_checks\":1,\"device_panel\":true,\"device_restart\":true,\"orientation\":\"landscape\",\"placed\":\"3,3,90\"},\"live\":{\"automaton\":{\"airtime\":0,\"alive\":true,\"anim\":\"Sword_Idle\",\"apex\":0,\"arc\":0,\"attack_t\":-1,\"attacks\":0,\"cadence\":0,\"captures\":0,\"facing\":20.2,\"frozen\":false,\"hold\":0,\"hp\":150,\"juggle_hits\":0,\"last_attack\":\"\",\"last_push\":0,\"launches\":0,\"locked\":false,\"off_mark\":0,\"pos\":[-3.5,0,-2.5],\"protected\":false,\"pull\":{},\"pushes\":0,\"spar\":true,\"spike_speed\":0,\"spikes\":0,\"state\":\"stand\",\"telegraph\":0},\"camera\":{\"distance\":7.35,\"elevation\":35,\"mode\":\"EXPLORATION\",\"yaw\":360},\"combat\":{\"action\":\"\",\"avoided\":0,\"blows\":0,\"body\":\"ground\",\"chains\":0,\"clock\":1.383,\"conds\":[\"\",\"\"],\"cooldowns\":{},\"damage\":0,\"dash\":0,\"evading\":false,\"evasions\":0,\"hits\":0,\"hitstop\":0,\"hp\":200,\"log\":[],\"marks\":[],\"misses\":0,\"next\":1,\"phase\":\"FREE\",\"pull\":{},\"queued\":\"\",\"seq\":0,\"shot\":{},\"step\":0,\"strikes\":0,\"waiting\":0,\"y\":0},\"controls\":{\"art_scale\":1,\"cooldowns\":{},\"css_per_px\":1,\"enabled\":[\"attack\",\"heavy\",\"skill1\",\"skill2\",\"skill3\",\"dodge\",\"jump\"],\"hit_scale\":1,\"icons\":7,\"label_css\":22,\"labels\":{\"attack\":[1045,612.5,50,33],\"dodge\":[868,667.5,84,33],\"heavy\":[1154,648.5,82,33],\"jump\":[785.5,588.5,69,33],\"skill1\":[911.5,489.5,77,33],\"skill2\":[1039,429.5,62,33],\"skill3\":[1153.5,489.5,53,33]},\"min_hit_css\":64,\"portrait\":false,\"stick\":false,\"style\":\"icons\",\"touches\":0},\"device\":{\"bench\":{},\"box\":[48,24,1184,672],\"checks\":{\"a\":true,\"b\":false,\"bad\":[\"TEST off the screen\"],\"c\":false,\"d\":false,\"insets_css\":[0,0,0,0],\"line\":\"1/4 CHECKS — waiting: B two fingers — failed: C safe area, D layout\",\"outside\":[\"TEST\"],\"passed\":1,\"rows\":[\"LANDSCAPE · 1280 × 720 CSS px · touch screen: yes\",\"A · TOUCH ✓ — last at (608, 413) CSS px · 0 down now · 2 so far\",\"B · place two fingers on the screen at once (0 / 150 ms)\",\"C · SAFE AREA ✗ — TOP 0 · RIGHT 0 · BOTTOM 0 · LEFT 0 CSS px · outside: TEST\",\"D · LAYOUT ✗ — 8 controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset · TEST off the screen\"],\"touches\":2},\"fullscreen_offered\":true,\"keys\":[\"play:High\",\"play:Low\",\"play:Medium\"],\"lines\":\"HIGH · 100 % 3D (1280×720)\\n2 FPS · 591.0 ms\\npaused — not measured\",\"open\":true,\"paused\":true,\"portrait\":false,\"render\":{\"h3d\":720,\"quality\":2,\"scale\":1,\"tex_mem\":27991754,\"video_mem\":67864602,\"w3d\":1280,\"window\":[1280,720]},\"report\":\"DEVICE TEST — REBORN build 08bccfd (2026-11-27T15:56:28Z) · Godot 4.7.2-stable (official)\\nBrowser: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36\\nScreen 1280×720 CSS px · pixel ratio 1.00 · canvas 1280×720 · 3D 1280×720 (100 %) · GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) / Google Inc. (Google)\\nErrors — JavaScript: 0 · engine: 0 (warnings 0) · WebGL context lost: no\\nFrame times: the actual intervals between rendered frames, in ms. Left out: 2 s of warm-up after each start, restart and preset change; paused, hidden-tab and loading time. Severe stalls (a frame over 1 s, the game running and shown) are measured with the rest and counted: 3, 3.3 s in all.\\nPLAY\\n  LOW — not measured\\n  MEDIUM — not measured\\n  HIGH · 24.4 s, 44 frames, avg 1.8 FPS · p50 548.8 · p95 1041.5 · p99 1146.4 · worst 1146.4 ms · over 33 ms 100.0 % · over 50 ms 100.0 % · severe stalls 3 (3.3 s) · 17 warm-up frames left out\\nBENCHMARK — the same scripted encounter, 20 s per preset (at most 60 s each)\\n  LOW — not measured\\n  MEDIUM — not measured\\n  HIGH — not measured\",\"report_lines\":13,\"scroll\":[189,333],\"test\":[1128,24,153,72]},\"framing\":{\"air\":true,\"air_pull\":0,\"areas\":[[0,0,1280,110],[54,479,172,172],[773.5,340,474.5,372.5]],\"assist\":true,\"assist_turned\":0,\"assisting\":false,\"assists\":0,\"camera_to_player\":8.17,\"cleared\":0,\"column_rule\":\"volume\",\"css_per_px\":1,\"distance\":7.35,\"draws\":274,\"explore\":\"B\",\"fade\":{\"alphas\":[1,1,1,1,1,1,1,1,1],\"enabled\":true,\"faded\":0,\"opacity\":0.25},\"fallback\":false,\"fallbacks\":0,\"far_pull\":0,\"foe\":{},\"fov\":50,\"guard\":0,\"hud\":{\"menu\":[28,24,160,64],\"player\":[212,30,240,22],\"target\":[460,10,360,46]},\"hud_bottom\":110,\"keepout\":{\"l\":[66,491,148,148],\"r\":[785.5,352,450.5,348.5]},\"lift\":0,\"mode\":\"EXPLORATION\",\"pitch\":35,\"player\":{\"box\":[602.8,315.2,74.3,146.3],\"h_css\":146.3,\"in_hud\":false,\"off_screen\":false},\"portrait\":false,\"screen\":[1280,720],\"shoulder\":0.35,\"target\":\"\",\"target_rank\":0,\"variant\":\"B\"},\"player\":{\"action_lock\":false,\"anim\":\"Idle_Loop\",\"dodges\":0,\"facing\":180,\"feet\":0.032,\"invulnerable\":false,\"katana_to_hand\":0.122,\"on_floor\":true,\"pos\":[0,0,7],\"speed\":0,\"sprinting\":false,\"state\":\"ground\",\"view\":\"game\"},\"render\":{\"h3d\":720,\"quality\":2,\"scale\":1,\"tex_mem\":27991754,\"video_mem\":67864602,\"w3d\":1280,\"window\":[1280,720]}}})",
-      "blits": 429
+      "blits": 726
     }
   ]
 }
