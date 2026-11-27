@@ -7,8 +7,14 @@ extends Node
 ## straight into the arena; frame times are measured here (they outlive a restart), the page watched (DeviceProbe), the
 ## engine's errors counted (DeviceLogger); and the benchmark — the same scripted encounter at each preset — runs from
 ## here, preset by preset. It never changes a combat rule.
+## The phone held either way (M4.3-P, GPT's decisions): upright or sideways, as it is held — never a forced orientation.
+## Turned, the screens' layout reference turns with it (1280 × 720 sideways, 720 × 1280 upright: what is drawn keeps
+## about the same size on the phone either way) and orientation_changed tells the screens; the game itself runs on — no
+## reload, no reset.
 
 signal settings_changed
+## The phone was turned: `portrait` — held upright now.
+signal orientation_changed(portrait: bool)
 ## The benchmark began, moved on or ended (the device panel shows it).
 signal bench_changed
 
@@ -26,6 +32,9 @@ const QUALITY: Array[Dictionary] = [
 	{"scale": 0.75, "splits": 1, "map": 2048},
 	{"scale": 1.0, "splits": 2, "map": 4096},
 ]
+## The screens' layout reference (the root's content scale size) sideways and upright.
+const REF_LANDSCAPE := Vector2i(1280, 720)
+const REF_PORTRAIT := Vector2i(720, 1280)
 const BENCH_SECONDS := 60.0 ## valid seconds measured at each preset in the benchmark (GPT's v1.7: at least 60)
 const BENCH_LIMIT := 3.0 ## × those: the most active time a preset may take before it is cut short (GPT's v1.8: 180 s)
 
@@ -53,6 +62,8 @@ var bench_seconds := BENCH_SECONDS
 var bench_active := 0.0
 ## The benchmark's results are to be shown when the arena is back.
 var report_due := false
+## The phone held upright now (the window taller than wide).
+var portrait := false
 
 ## A short fade through the menus' midnight violet between screens (and in from it at start).
 var _fade: ColorRect
@@ -68,6 +79,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # (the device test's clock runs through a pause: it is left out, not lost)
 	roster = Roster.load_default()
 	quality = 1 if DisplayServer.is_touchscreen_available() else 2
+	get_tree().root.size_changed.connect(check_orientation)
+	check_orientation()
 	_load_settings()
 	_apply_sound()
 	var layer := CanvasLayer.new()
@@ -121,6 +134,23 @@ func go(screen: String) -> void:
 	await get_tree().process_frame
 	_changing = false
 	create_tween().tween_property(_fade, "color:a", 0.0, 0.28)
+
+
+## Upright or sideways, from the window's own shape: the layout reference turns with it and the screens are told. A
+## window of no size (headless) changes nothing.
+func check_orientation() -> void:
+	var win := DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0:
+		return
+	var p := win.y > win.x
+	var ref := REF_PORTRAIT if p else REF_LANDSCAPE
+	var root := get_tree().root
+	if p == portrait and root.content_scale_size == ref:
+		return
+	portrait = p
+	root.content_scale_size = ref
+	QA.flag("portrait", p)
+	orientation_changed.emit(p)
 
 
 ## The authoritative check: a locked character can never become the selected one, whatever the interface does.

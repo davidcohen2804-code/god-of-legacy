@@ -6,25 +6,51 @@ extends Control
 ## panel, the game paused while it is open (paused time is not measured): LOW / MEDIUM / HIGH (at once; each keeps its
 ## own measurement, after a warm-up), RESTART ENCOUNTER, BENCHMARK (the same scripted encounter at each preset, about
 ## three and a half minutes), FULLSCREEN (only where the browser can do it), and the report — one screen to photograph.
-## Held in portrait: "Turn your phone sideways" over the paused game.
+## Held either way (M4.3-P, GPT's decisions): one panel for both, laid out afresh as the phone turns — its rows of
+## buttons wrap on a narrow screen; upright the small lines and TEST sit under the HUD's row. No more "Turn your phone
+## sideways". At the panel's top: the orientation and the screen's CSS size, the four checks and one result line —
+##   A touch: a touch anywhere on the game's screen draws a ring under it; where it is (CSS px), how many are down now and
+##     how many so far; one touch passes;
+##   B two fingers: two touches down at once, both for at least TWO_MS: "2 TOUCHES ✓";
+##   C safe area: its four insets drawn on the screen while the panel is open, their values in CSS px (0 is valid); the
+##     HUD and the controls inside it;
+##   D layout: the play controls (the stick, the buttons, a capsule while shown) all on the screen, no hit area on
+##     another's, each at least 44 CSS px across, none in the bottom inset (the home indicator's); MENU and TEST on the
+##     screen, inside the safe area, on no control;
+##   "PASS — 4/4 CHECKS" only once all four have passed; until then how many have and which wait or fail.
 
 const REFRESH := 0.25 ## s between two updates of the small lines
 const EDGE := 24.0 ## px from the screen's top-right corner
 const MARGIN := 24.0 ## px kept clear around the panel
+const TWO_MS := 150.0 ## B: both fingers down at least this long together
+const MIN_CSS := 44.0
 
+## The arena's controls (their layout, the screen's CSS scale and its safe insets), its MENU button and its HUD's
+## pieces (a Callable → {menu, player, target} rectangles): what checks C and D look at.
+var touch: TouchControls
+var menu: Control
+var hud_rects: Callable
 var _lines: Label
 var _test: Button
 var _panel: Control
 var _box: Control
+var _col: VBoxContainer
 var _scroll: ScrollContainer
 var _report: Label
 var _presets: Array[Button] = []
 var _bench: Button
 var _full: Button
-var _portrait: Control
+var _result: Label
+var _checks: Label
+var _guides: Control
 var _refresh := 0.0
 var _open := false
-var _sideways := false
+var _touches := {} ## A, B: touch index → {at: where (canvas px), t: when down (ms)}
+var _touch_total := 0
+var _last_touch := Vector2(-1.0, -1.0)
+var _two := false
+var _two_ms := 0.0
+var _check := {} ## the last evaluation: {a, b, c, d: bool, notes...}
 
 
 func _ready() -> void:
@@ -34,7 +60,13 @@ func _ready() -> void:
 	theme = UiTheme.build()
 	_build_overlay()
 	_build_panel()
-	_build_portrait()
+	var marks := TouchMarkers.new() # (A: a ring under every touch, over everything)
+	marks.name = "TouchMarks"
+	add_child(marks)
+	resized.connect(_place)
+	if touch:
+		touch.laid_out.connect(_place) # (upright TEST sits under the HUD's row: placed once the controls are)
+	_place()
 	if Game.report_due:
 		Game.report_due = false
 		open() # (the benchmark has just finished: its results)
@@ -50,6 +82,7 @@ func open() -> void:
 	_open = true
 	_panel.visible = true
 	_refresh_buttons()
+	_evaluate()
 	_show_report()
 	_pause()
 	QA.flag("device_panel", true)
@@ -70,25 +103,152 @@ func close() -> void:
 
 
 func _pause() -> void:
-	get_tree().paused = _open or _sideways
+	get_tree().paused = _open
+
+
+func _input(event: InputEvent) -> void:
+	# (A, B: every touch on the game's screen, whatever takes it — nothing is consumed here)
+	if event is InputEventScreenTouch:
+		var t := make_input_local(event) as InputEventScreenTouch
+		if t.pressed:
+			if not _touches.has(t.index):
+				_touch_total += 1
+			_touches[t.index] = {"at": t.position, "t": Time.get_ticks_msec()}
+			_last_touch = t.position
+		else:
+			_touches.erase(t.index)
+	elif event is InputEventScreenDrag:
+		var d := make_input_local(event) as InputEventScreenDrag
+		if _touches.has(d.index):
+			_touches[d.index]["at"] = d.position
+			_last_touch = d.position
 
 
 func _process(delta: float) -> void:
-	var s := get_viewport().get_visible_rect().size
-	var sideways := s.y > s.x
-	if sideways != _sideways:
-		_sideways = sideways
-		_portrait.visible = sideways
-		_pause()
-		QA.flag("portrait", sideways)
+	# B: two touches down together, both for TWO_MS
+	_two_ms = 0.0
+	if _touches.size() >= 2:
+		var downs: Array = []
+		for i in _touches:
+			downs.append(float(_touches[i]["t"]))
+		downs.sort()
+		_two_ms = float(Time.get_ticks_msec()) - float(downs[1])
+		if _two_ms >= TWO_MS and not _two:
+			_two = true
+			QA.flag("device_two", true)
+	if _open:
+		_guides.queue_redraw()
 	_refresh -= delta
 	if _refresh > 0.0:
 		return
 	_refresh = REFRESH
 	_lines.text = overlay()
+	_evaluate()
 	if _open:
 		_show_report()
 		_refresh_buttons()
+
+
+## The small lines and TEST: top right sideways (as approved); upright under the HUD's row, at its right.
+func _place() -> void:
+	var up := size.y > size.x
+	var top := EDGE
+	if up and touch:
+		top = touch.top_band() + 12.0
+	_test.offset_top = top
+	_test.offset_bottom = top + 72.0
+	_lines.offset_top = top - 2.0
+	_lines.offset_bottom = top + 74.0
+	if _open:
+		_show_report()
+
+
+## The four checks now (GPT's M4.3-P): A touch, B two fingers, C safe area, D layout — and the result line.
+func _evaluate() -> void:
+	var css := touch.css_per_px if touch else 1.0
+	var inset := touch.safe_inset() if touch else Vector4.ZERO
+	var view := Rect2(Vector2.ZERO, size)
+	var safe := Rect2(inset.x, inset.y, size.x - inset.x - inset.z, size.y - inset.y - inset.w)
+	var a := _touch_total >= 1
+	var b := _two
+	# C: the HUD and the controls inside the safe area (a zero inset is valid)
+	var outside: Array[String] = []
+	var hud: Dictionary = hud_rects.call() if hud_rects.is_valid() else {}
+	for k: String in hud:
+		var r: Rect2 = hud[k]
+		if r.size != Vector2.ZERO and not safe.grow(0.5).encloses(r):
+			outside.append(k.to_upper())
+	var areas: Array = touch.hit_areas() if touch else []
+	for h: Dictionary in areas:
+		if not safe.grow(0.5).encloses(h["box"]):
+			outside.append(String(h["key"]))
+	var c := outside.is_empty()
+	# D: the play controls on the screen, none on another, each 44 CSS px across, none in the bottom inset; MENU and
+	# TEST on the screen and on no control
+	var bad: Array[String] = []
+	var bottom := size.y - inset.w
+	for i in areas.size():
+		var h: Dictionary = areas[i]
+		var box: Rect2 = h["box"]
+		if not view.grow(0.5).encloses(box):
+			bad.append("%s off the screen" % h["key"])
+		if float(h["across"]) * css < MIN_CSS - 0.1:
+			bad.append("%s %.0f px" % [h["key"], float(h["across"]) * css])
+		if inset.w > 0.0 and box.end.y > bottom + 0.5:
+			bad.append("%s in the bottom inset" % h["key"])
+		for j in range(i + 1, areas.size()):
+			var o: Dictionary = areas[j]
+			if TouchControls._gap(h, o) < float(h["r"]) + float(o["r"]) - 0.01:
+				bad.append("%s on %s" % [h["key"], o["key"]])
+	for ctl: Control in [menu, _test]:
+		if ctl == null or not is_instance_valid(ctl) or not ctl.is_visible_in_tree():
+			continue
+		var cr := ctl.get_global_rect()
+		var name_ := "MENU" if ctl == menu else "TEST"
+		if not view.grow(0.5).encloses(cr):
+			bad.append("%s off the screen" % name_)
+		if not safe.grow(0.5).encloses(cr):
+			outside.append(name_)
+		for h: Dictionary in areas:
+			if (h["box"] as Rect2).intersects(cr):
+				bad.append("%s on %s" % [name_, h["key"]])
+	c = outside.is_empty()
+	var d := bad.is_empty()
+	var passed := int(a) + int(b) + int(c) + int(d)
+	var wait: Array[String] = []
+	if not a:
+		wait.append("A touch")
+	if not b:
+		wait.append("B two fingers")
+	var failed: Array[String] = []
+	if not c:
+		failed.append("C safe area")
+	if not d:
+		failed.append("D layout")
+	var line := "PASS — 4/4 CHECKS" if passed == 4 else "%d/4 CHECKS" % passed
+	if not wait.is_empty():
+		line += " — waiting: " + ", ".join(wait)
+	if not failed.is_empty():
+		line += " — failed: " + ", ".join(failed)
+	var ins := Vector4(roundf(inset.y * css), roundf(inset.z * css), roundf(inset.w * css), roundf(inset.x * css))
+	var lp := "—" if _last_touch.x < 0.0 else "(%d, %d)" % [int(round(_last_touch.x * css)), int(round(_last_touch.y * css))]
+	var rows: Array[String] = []
+	rows.append("%s · %d × %d CSS px · touch screen: %s" % ["PORTRAIT" if size.y > size.x else "LANDSCAPE",
+		int(round(size.x * css)), int(round(size.y * css)), "yes" if DisplayServer.is_touchscreen_available() else "no"])
+	rows.append("A · TOUCH %s — last at %s CSS px · %d down now · %d so far" % ["✓" if a else "— touch the screen anywhere",
+		lp, _touches.size(), _touch_total])
+	rows.append("B · %s" % ("2 TOUCHES ✓" if b else "place two fingers on the screen at once (%d / %d ms)" % [
+		int(_two_ms), int(TWO_MS)]))
+	rows.append("C · SAFE AREA %s — TOP %d · RIGHT %d · BOTTOM %d · LEFT %d CSS px%s" % ["✓" if c else "✗", int(ins.x),
+		int(ins.y), int(ins.z), int(ins.w), "" if c else " · outside: " + ", ".join(outside)])
+	rows.append("D · LAYOUT %s — %d controls on the screen, none on another, each ≥ 44 CSS px, none in the bottom inset%s" % [
+		"✓" if d else "✗", areas.size(), "" if d else " · " + "; ".join(bad.slice(0, 4))])
+	_result.text = line
+	_result.add_theme_color_override("font_color", UiTheme.GOLD if passed == 4 else UiTheme.TEXT)
+	_checks.text = "\n".join(rows)
+	_check = {"a": a, "b": b, "c": c, "d": d, "passed": passed, "line": line, "rows": rows, "insets_css": [ins.x, ins.y,
+		ins.z, ins.w], "touches": _touch_total, "outside": outside, "bad": bad}
+	QA.flag("device_checks", passed)
 
 
 ## The three small lines.
@@ -183,7 +343,9 @@ static func _count(x: Variant) -> String:
 
 ## For the tests and QA.
 func qa_state() -> Dictionary:
-	return {"open": _open, "paused": get_tree().paused, "portrait": _sideways, "lines": _lines.text,
+	return {"open": _open, "paused": get_tree().paused, "portrait": size.y > size.x, "checks": _check.duplicate(),
+		"test": [_test.get_global_rect().position.x, _test.get_global_rect().position.y, _test.get_global_rect().size.x,
+			_test.get_global_rect().size.y], "lines": _lines.text,
 		"report_lines": _report.text.count("\n") + 1 if _report.text != "" else 0, "report": _report.text if _open else "",
 		"fullscreen_offered": _full.visible,
 		"box": [_box.get_global_rect().position.x, _box.get_global_rect().position.y, _box.get_global_rect().size.x,
@@ -237,8 +399,18 @@ func _build_panel() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
 	box.add_child(col)
-	var row1 := HBoxContainer.new()
-	row1.add_theme_constant_override("separation", 12)
+	_col = col
+	# (M4.3-P) the four checks and their result, at the top
+	_result = UiTheme.label("", 26, UiTheme.TEXT, true)
+	_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_result)
+	_checks = UiTheme.label("", 17, UiTheme.TEXT, false)
+	_checks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_checks)
+	# (the rows of buttons wrap where the screen is narrow — upright)
+	var row1 := HFlowContainer.new()
+	row1.add_theme_constant_override("h_separation", 12)
+	row1.add_theme_constant_override("v_separation", 12)
 	col.add_child(row1)
 	var title := UiTheme.label("GRAPHICS", 22, UiTheme.GOLD, true)
 	title.custom_minimum_size = Vector2(150, 0)
@@ -254,8 +426,9 @@ func _build_panel() -> void:
 		row1.add_child(b)
 		_presets.append(b)
 		QA.register("device_" + Game.QUALITY_NAMES[i].to_lower(), b)
-	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 12)
+	var row2 := HFlowContainer.new()
+	row2.add_theme_constant_override("h_separation", 12)
+	row2.add_theme_constant_override("v_separation", 12)
 	col.add_child(row2)
 	var restart := _button("RESTART ENCOUNTER", 300.0)
 	restart.pressed.connect(func() -> void:
@@ -288,38 +461,51 @@ func _build_panel() -> void:
 	_report.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_report.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_report)
+	# (C: the safe area's four insets drawn on the screen while the panel is open)
+	_guides = Control.new()
+	_guides.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guides.draw.connect(_draw_guides)
+	_panel.add_child(_guides)
 
 
-func _build_portrait() -> void:
-	_portrait = Control.new()
-	_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
-	_portrait.visible = false
-	add_child(_portrait)
-	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.03, 0.06, 0.88)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_portrait.add_child(dim)
-	var l := UiTheme.label("Turn your phone sideways", 56, UiTheme.GOLD, true)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_portrait.add_child(l)
+## C: a dashed gold line along each of the safe area's four edges (at the screen's edge where an inset is 0).
+func _draw_guides() -> void:
+	var inset := touch.safe_inset() if touch else Vector4.ZERO
+	var s := _guides.size
+	var x0 := maxf(inset.x, 2.0)
+	var y0 := maxf(inset.y, 2.0)
+	var x1 := s.x - maxf(inset.z, 2.0)
+	var y1 := s.y - maxf(inset.w, 2.0)
+	var col := Color(UiTheme.GOLD, 0.9)
+	_guides.draw_dashed_line(Vector2(x0, y0), Vector2(x1, y0), col, 3.0, 14.0)
+	_guides.draw_dashed_line(Vector2(x1, y0), Vector2(x1, y1), col, 3.0, 14.0)
+	_guides.draw_dashed_line(Vector2(x1, y1), Vector2(x0, y1), col, 3.0, 14.0)
+	_guides.draw_dashed_line(Vector2(x0, y1), Vector2(x0, y0), col, 3.0, 14.0)
 
 
-## The report, as wide as the screen allows (1080 to 1400 px, a margin kept) and, when longer than the height the
-## screen leaves, scrolled inside the panel rather than clipped (GPT's v1.8: fully viewable at 750 × 340 CSS px).
+## The report, as wide as the screen allows (1080 to 1400 px sideways, a margin kept; upright the screen's width less
+## its margins) and, when longer than the height the screen leaves, scrolled inside the panel rather than clipped (GPT's
+## v1.8: fully viewable at 750 × 340 CSS px).
 func _show_report() -> void:
 	_report.text = report()
 	var view := get_viewport().get_visible_rect().size
-	var w := clampf(view.x - 2.0 * (MARGIN + 28.0) - 48.0, 1080.0, 1400.0)
+	var w := view.x - 2.0 * (MARGIN + 28.0) - 48.0
+	if view.x >= view.y:
+		w = clampf(w, 1080.0, 1400.0)
 	var font := _report.get_theme_font("font")
 	var fs := _report.get_theme_font_size("font_size")
 	var text_h := font.get_multiline_string_size(_report.text, HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, fs).y
 	var lines := ceilf(text_h / maxf(font.get_height(fs), 1.0))
 	var need := text_h + lines * _report.get_theme_constant("line_spacing") + 8.0
-	var room := view.y - 2.0 * MARGIN - 2.0 * 20.0 - 2.0 * (76.0 + 12.0) # (the screen less the panel's frame and two rows)
+	_result.custom_minimum_size.x = w
+	_checks.custom_minimum_size.x = w
+	# (the screen less the panel's frame and margins and everything above the report: the checks and the button rows)
+	var above := 0.0
+	for ch in _col.get_children():
+		if ch != _scroll and ch is Control and (ch as Control).visible:
+			above += (ch as Control).get_combined_minimum_size().y + float(_col.get_theme_constant("separation"))
+	var room := view.y - 2.0 * MARGIN - 2.0 * 20.0 - above
 	_scroll.custom_minimum_size = Vector2(w, clampf(need, 60.0, maxf(room, 60.0)))
 
 

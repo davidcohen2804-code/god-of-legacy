@@ -72,6 +72,28 @@ const EXPLORE_VARIANTS := {
 	"B": {"pitch": -35.0, "dist": 7.35, "height": 1.3, "fov": 50.0},
 }
 
+## (M4.3-P, GPT's decisions) Held upright, its own framings — `portrait`, told by the arena; sideways keeps all of the
+## above unchanged. Exploration B 55°, 8.8 m; Combat B 52° from P_NEAR, farther back as the two part:
+## min(P_FAR_MAX, P_NEAR + P_FAR_PULL × (s − FAR_FROM)); then, in grounded combat and only if still needed, the guard's
+## few cm more (P_GUARD_MAX, never past P_DIST_MAX) — his feet P_FEET_CLEAR CSS px clear of the primary controls, the
+## target's head P_HEAD_CLEAR CSS px below the HUD; in the air the approved pull back (AIR_EXTRA at most), never on top
+## of the guard. The pitches stay the sideways ones (32°, 35°): the aims' heights set the composition — calibrated on the
+## approved scene (the two 2.5 m apart, the automaton straight ahead, the camera behind him): the automaton's head about
+## 20–21 % from the top, his feet about 53 %; exploring keeps his feet where the fight puts them. The quarter lean
+## toward the target and the 0.35 m shoulder stay; the assist is off upright. Turning the phone eases every value over
+## about 0.3 s, like any change of framing.
+const P_AIM := -0.15 ## m: the combat aim's height above his feet (below them: it lowers the picture, not the angle)
+const P_AIM_EXPLORE := 0.3 ## m
+const P_COMBAT := {"pitch": -32.0, "dist": 8.2, "height": P_AIM, "fov": 52.0}
+const P_EXPLORE := {"pitch": -35.0, "dist": 8.8, "height": P_AIM_EXPLORE, "fov": 55.0}
+const P_NEAR := 8.2
+const P_FAR_PULL := 0.36 ## m farther per metre apart beyond FAR_FROM
+const P_FAR_MAX := 10.0
+const P_GUARD_MAX := 0.4
+const P_DIST_MAX := 10.4
+const P_FEET_CLEAR := 20.0 ## CSS px
+const P_HEAD_CLEAR := 24.0 ## CSS px
+
 const PITCH_MIN := -45.0
 const PITCH_MAX := -30.0
 const DIST_MIN := 7.0
@@ -133,6 +155,12 @@ var far_pull := 0.0
 var guard := 0.0
 ## The target's name and bar on the screen (canvas px), told by the arena: the target is kept off it.
 var bar_rect := Rect2()
+## (M4.3-P) Upright now — and, told by the arena with it: the primary controls' boxes his feet are kept clear of, the
+## HUD row's bottom edge (canvas px) the target's head is kept below, and the screen's CSS px per canvas px.
+var portrait := false
+var feet_keepout: Array[Rect2] = []
+var hud_bottom := 0.0
+var css := 0.5
 var _pitch_offset := 0.0
 var _pos := Vector3.ZERO
 var _pitch := -36.0
@@ -377,11 +405,17 @@ func _update(delta: float, snap: bool) -> void:
 		p = VARIANTS[variant]
 	elif mode == Mode.EXPLORATION:
 		p = EXPLORE_VARIANTS.get(explore, EXPLORE_VARIANTS["A"])
+	if portrait: # (M4.3-P: upright, its own B framings — whatever QA's sideways variants)
+		if combat:
+			p = P_COMBAT
+		elif mode == Mode.EXPLORATION:
+			p = P_EXPLORE
+	var b_rules := combat and (variant == "B" or portrait)
 	var k := 1.0 if snap else 1.0 - exp(-delta * 4.0)
 	var extra := 0.0
 	var aim := target.global_position
 	var foe := focus and is_instance_valid(focus) and mode != Mode.EXPLORATION
-	var fixes := combat and foe and variant == "B" # (B's corrections, while it frames a target)
+	var fixes := b_rules and foe # (B's corrections, while it frames a target)
 	var lean_goal := 0.0
 	if foe:
 		var sep := target.global_position.distance_to(focus.global_position)
@@ -395,7 +429,7 @@ func _update(delta: float, snap: bool) -> void:
 	# or letting go of the target is no jump of its own (GPT's v2.5)
 	_lean = lean_goal if snap else lerpf(_lean, lean_goal, k)
 	aim = aim.lerp(_lean_at, _lean)
-	if fixes and assist and not snap:
+	if fixes and assist and not snap and not portrait: # (upright: no assist — GPT's M4.3-P)
 		_assist(delta)
 	else:
 		_assisting = false
@@ -422,13 +456,16 @@ func _update(delta: float, snap: bool) -> void:
 	air_pull = 0.0
 	far_pull = 0.0
 	guard = 0.0
-	if combat and variant == "B":
-		want = C_NEAR
+	if b_rules:
+		want = P_NEAR if portrait else C_NEAR
 		if fixes:
-			# (GPT's v2.5) farther back as they part; then, only if still needed, a few cm more
+			# (GPT's v2.5) farther back as they part; then, only if still needed, a few cm more (upright: M4.3-P's)
 			var s := Vector2(target.global_position.x - focus.global_position.x,
 				target.global_position.z - focus.global_position.z).length()
-			far_pull = clampf((s - FAR_FROM) * FAR_PULL, 0.0, FAR_MAX - C_NEAR)
+			if portrait:
+				far_pull = clampf((s - FAR_FROM) * P_FAR_PULL, 0.0, P_FAR_MAX - P_NEAR)
+			else:
+				far_pull = clampf((s - FAR_FROM) * FAR_PULL, 0.0, FAR_MAX - C_NEAR)
 			want += far_pull
 			if lift <= 0.05: # (grounded: a target in the air has the airborne framing's own pull back)
 				guard = _guard(b, _pos, _fov, want)
@@ -436,7 +473,10 @@ func _update(delta: float, snap: bool) -> void:
 		if fixes and air_framing and lift > 0.05:
 			air_pull = _air_pull(b, _pos, _fov, want)
 			want += air_pull
-		want = minf(want, DIST_MAX)
+		if portrait:
+			want = minf(want, P_DIST_MAX if lift <= 0.05 else P_FAR_MAX + AIR_EXTRA)
+		else:
+			want = minf(want, DIST_MAX)
 	elif combat and variant == "C":
 		want = fit_distance(b, _pos, _fov)
 		fallback = want > C_FAR + 0.001
@@ -506,19 +546,35 @@ func _guard(b: Basis, center: Vector3, fov: float, base: float) -> float:
 	var its := framing_points(focus, b)
 	var inner := Rect2(Vector2(EDGE, EDGE), screen - Vector2(EDGE, EDGE) * 2.0)
 	var bar := bar_rect.grow(BAR_CLEAR) if bar_rect.size != Vector2.ZERO else Rect2()
-	var most := minf(GUARD_MAX, DIST_MAX - base)
+	var most := minf(P_GUARD_MAX, P_DIST_MAX - base) if portrait else minf(GUARD_MAX, DIST_MAX - base)
+	# (M4.3-P, upright) his feet P_FEET_CLEAR px clear of the primary controls; the target's head P_HEAD_CLEAR px below
+	# the HUD's row
+	var keep: Array[Rect2] = []
+	if portrait:
+		for r in feet_keepout:
+			keep.append(r.grow(P_FEET_CLEAR / maxf(css, 0.01)))
+	var head_line := hud_bottom + P_HEAD_CLEAR / maxf(css, 0.01) if portrait else -INF
 	var e := 0.0
 	while e < most:
 		var ok := true
-		for p in mine:
-			var s := project(p, center, b, base + e, fov, screen)
+		for i in mine.size():
+			var s := project(mine[i], center, b, base + e, fov, screen)
 			if s.z <= 0.05 or not inner.has_point(Vector2(s.x, s.y)):
 				ok = false
 				break
-		if ok and bar.size != Vector2.ZERO:
-			for p in its:
-				var s := project(p, center, b, base + e, fov, screen)
-				if s.z > 0.05 and bar.has_point(Vector2(s.x, s.y)):
+			if i < 2: # (his feet)
+				for r in keep:
+					if r.has_point(Vector2(s.x, s.y)):
+						ok = false
+				if not ok:
+					break
+		if ok and (bar.size != Vector2.ZERO or portrait):
+			for i in its.size():
+				var s := project(its[i], center, b, base + e, fov, screen)
+				if s.z > 0.05 and bar.size != Vector2.ZERO and bar.has_point(Vector2(s.x, s.y)):
+					ok = false
+					break
+				if s.z > 0.05 and i >= 2 and s.y < head_line: # (its head, upright)
 					ok = false
 					break
 		if ok:

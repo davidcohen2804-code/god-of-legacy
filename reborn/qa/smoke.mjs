@@ -33,9 +33,10 @@ const PROFILES = [
     device: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: true, isMobile: false } },
 ];
 // A profile that hangs is stopped (its browser closed, so it does not run on beside the next profile) and reported with
-// the steps it had passed, so the run always ends. 60 min: the Android profile takes about 35 min on a usual test
-// machine (its camera captures alone about 15 min at a frame a second) and about 50 min on a slow one.
-const PROFILE_LIMIT = 60 * 60 * 1000;
+// the steps it had passed, so the run always ends. 75 min: the Android profile takes about 35 min on a usual test
+// machine (its camera captures alone about 15 min at a frame a second) and about 50 min on a slow one — and M4.3-P's
+// upright steps (turned mid-fight, the menus and the device test upright) add some minutes more.
+const PROFILE_LIMIT = 75 * 60 * 1000;
 // (what the phones' Legacy Chain checks are, said with each of them)
 const HALF = ' [at half game speed: the touch interface under software rendering at ~1 frame a second — not a full-speed gameplay check]';
 const T0 = Date.now();
@@ -193,6 +194,38 @@ async function runProfile(p, ctl = {}) {
       const rs = await waitFor((s) => s.flags.device_restart && dv(s) && !dv(s).open && s.live.automaton && s.live.automaton.hp === 150
         && pl0(s) && Math.abs(pl0(s).pos[0]) < 0.05 && Math.abs(pl0(s).pos[2] - 7) < 0.05, 'the encounter restarted', 300000);
       step(`device test RESTART: the arena rebuilt — the automaton whole (${rs.live.automaton.hp}), the Samurai back on his mark ${JSON.stringify(pl0(rs).pos)}, the preset kept (${rs.live.render.quality})`);
+
+      if (p.kind === 'phone') {
+        // M4.3-P: the device test upright — no "turn your phone" any more: the panel reflowed, and its four checks
+        // (A a touch, B two fingers 150 ms, C the safe area, D the layout) to PASS — 4/4 CHECKS
+        await turn(true);
+        await tap('device_test');
+        await waitFor((s) => dv(s) && dv(s).open, 'the panel upright', 30000);
+        const sz = await state();
+        // (two fingers on the dimmed margin left of the panel: on no button)
+        const at = [12, sz.vp[1] * 0.3], bt = [12, sz.vp[1] * 0.6];
+        await touch('start', 4, at[0], at[1]);
+        await touch('start', 5, bt[0], bt[1]);
+        await page.waitForTimeout(600);
+        await touch('end', 5);
+        await touch('end', 4);
+        const ok = await waitFor((s) => dv(s) && dv(s).checks && dv(s).checks.passed === 4, 'PASS — 4/4 CHECKS upright', 30000).catch(() => null);
+        const now = await state();
+        await shot('u8_device');
+        const ch = dv(now).checks || {};
+        res.uprightDevice = { checks: ch, box: dv(now).box, test: dv(now).test, vp: now.vp };
+        if (!ok) throw new Error('the device test upright: ' + JSON.stringify(ch));
+        const bx = dv(now).box || [];
+        if (bx.length !== 4 || bx[0] < 0 || bx[1] < 0 || bx[0] + bx[2] > now.vp[0] + 1 || bx[1] + bx[3] > now.vp[1] + 1) {
+          throw new Error('the panel runs off the upright screen: ' + JSON.stringify({ box: bx, vp: now.vp }));
+        }
+        await turn(false);
+        const side = await waitFor((s) => dv(s) && dv(s).checks && dv(s).checks.passed === 4, 'the checks sideways', 30000).catch(() => null);
+        await shot('u9_device_side');
+        if (!side) throw new Error('the device test sideways after the turn: ' + JSON.stringify(dv(await state()).checks));
+        step(`device test upright: the panel reflowed on the screen (${Math.round(bx[2])}×${Math.round(bx[3])} of ${now.vp[0]}×${now.vp[1]}); "${ch.line}" — ${(ch.rows || []).slice(1).join(' | ')}; turned back sideways: still 4/4`);
+        await tap('device_close');
+      }
 
       if (p.kind === 'desktop') {
         // the benchmark: the same scripted encounter at each preset (20 s a preset here, at a few frames a second in
@@ -375,6 +408,16 @@ async function runProfile(p, ctl = {}) {
       await touch('end', 9);
     };
     const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+    // M4.3-P: the phone turned — the page's viewport to the phone's upright or sideways size; the game follows the window
+    // (nothing reloads). The canvas's box is read afresh after each turn.
+    const UPRIGHT = { 'android-chromium': { width: 412, height: 839 }, 'iphone-webkit': { width: 390, height: 664 } }[p.name];
+    const turn = async (up) => {
+      await page.setViewportSize(up ? UPRIGHT : p.device.viewport);
+      geo = null;
+      await waitFor((s) => s.flags.portrait === up && (!s.live.controls || s.live.controls.portrait === up),
+        up ? 'the game laid out upright' : 'the game laid out sideways', 60000);
+      await page.waitForTimeout(1200);
+    };
 
     // M3: the sword. The game reports its combat state (phase, strikes so far, the last strikes' [step, hits, damage])
     // and the dummy's (hp, distance off its mark, last push).
@@ -682,6 +725,124 @@ async function runProfile(p, ctl = {}) {
       const end = Date.now() + 30000;
       while ((await blits()) < b0 + n && Date.now() < end) await page.waitForTimeout(150);
     };
+    // M4.3-P (GPT's decisions): the phone turned upright mid-fight and back — nothing reset (where he stands, the target,
+    // its health, the fight), the stick let go (he stops though the thumb is still down); upright the approved scene,
+    // the controls held and exploring, each shot with its numbers; a tap on ATTACK and the stick work upright.
+    const upright = async () => {
+      await cmd('hudpreview', 'off');
+      await cmd('dummy', 'off');
+      await cmd('devtext', 'off');
+      await cmd('auto', 'spar', 0);
+      await cmd('auto', 'thaw');
+      await cmd('auto', 'heal');
+      await place(0, 9, 180);
+      await cmd('auto', 'place', 0, 0.5, 0);
+      await waitFor((s) => au(s) && au(s).state === 'stand' && Math.abs(au(s).pos[2] - 0.5) < 0.05, 'the automaton on its mark', 60000);
+      // the stick held a little forward: he walks toward it
+      const s0 = await state();
+      const st0 = centre(s0.rects.btn_stick);
+      await touch('start', 1, st0[0], st0[1]);
+      await swipe(1, st0, [st0[0], st0[1] - s0.rects.btn_stick[3] * 0.25], 4);
+      const walking = await waitFor((s) => pl(s) && pl(s).speed > 1.0, 'him walking on the stick', 30000);
+      const before = { target: fr(walking).target, hp: au(walking).hp, strikes: cb(walking).strikes };
+      await turn(true);
+      // (the thumb still down on the glass: the stick was let go at the turn — he stops)
+      const stopped = await waitFor((s) => pl(s) && pl(s).speed < 0.05 && ctl(s) && !ctl(s).stick, 'him stopped after the turn', 30000);
+      await touch('end', 1);
+      const after = { target: fr(stopped).target, hp: au(stopped).hp, strikes: cb(stopped).strikes };
+      // (he walked on until the turn let the stick go: on along his way, never back to a mark)
+      const moved = Math.hypot(pl(stopped).pos[0] - pl(walking).pos[0], pl(stopped).pos[2] - pl(walking).pos[2]);
+      const onward = pl(stopped).pos[2] <= pl(walking).pos[2] + 0.05 && Math.abs(pl(stopped).pos[0] - pl(walking).pos[0]) < 0.6;
+      if (after.target !== before.target || after.hp !== before.hp || after.strikes !== before.strikes || !onward) {
+        throw new Error('turning upright reset something: ' + JSON.stringify({ before, after, from: pl(walking).pos, to: pl(stopped).pos }));
+      }
+      await shot('u0_turned');
+      step(`turned upright mid-walk: the stick let go (he stopped though the thumb was still down), the same target (${after.target}), its ${after.hp} HP and the fight's ${after.strikes} strikes kept, he ${moved.toFixed(2)} m on from where he was`);
+      // the approved scene upright: the two 2.5 m apart, the automaton straight ahead; then the controls held; exploring
+      const rows = [];
+      const shotRow = async (tag, how) => {
+        await cmd('frame', how);
+        await frames(4);
+        const f = fr(await state());
+        await shot(tag);
+        const pb = f.player.box, fb = f.foe ? f.foe.box : null, H = f.screen[1];
+        rows.push({ shot: tag, distance: f.distance, fov: f.fov, pitch: f.pitch, feet_pct: +(100 * (pb[1] + pb[3]) / H).toFixed(1),
+          foe_top_pct: fb ? +(100 * fb[1] / H).toFixed(1) : null, in_hud: f.player.in_hud || (f.foe ? f.foe.in_hud : false),
+          off: f.player.off_screen || (f.foe ? f.foe.off_screen : false), guard: f.guard, css: f.css_per_px, hud: f.hud });
+      };
+      await place(0, 4, 180);
+      await cmd('auto', 'place', 0, 1.5, 0);
+      await waitFor((s) => au(s) && Math.abs(au(s).pos[2] - 1.5) < 0.05 && au(s).state === 'stand', 'the automaton 2.5 m ahead', 30000);
+      await cmd('auto', 'freeze', 120);
+      await shotRow('u1_combat', 'foe');
+      await cmd('hudpreview', 'COUNTER', 'EXECUTE', 1);
+      await waitFor((s) => s.flags.hudpreview === true && s.rects.btn_cond2 && s.rects.btn_more, 'the controls held upright', 15000);
+      await shotRow('u2_hud', 'foe');
+      const held = await state();
+      rows.push({ shot: 'u2_hud_rects', rects: held.rects, labels: ctl(held) && ctl(held).labels, min_hit_css: ctl(held) && ctl(held).min_hit_css });
+      await cmd('hudpreview', 'off');
+      await cmd('auto', 'thaw');
+      await place(0, 9, 180);
+      await cmd('auto', 'place', 0, -4, 0);
+      await shotRow('u3_explore', 'facing');
+      res.upright = rows;
+      // a tap on ATTACK and the stick, upright
+      await place(0, 4, 180);
+      await cmd('auto', 'place', 0, 1.5, 0);
+      await waitFor((s) => au(s) && au(s).state === 'stand', 'the automaton standing', 30000);
+      const k0 = cb(await state()).strikes;
+      await tapAt('btn_attack');
+      await waitFor((s) => cb(s) && cb(s).strikes > k0, 'a strike from ATTACK upright', 30000);
+      await waitFor((s) => cb(s) && cb(s).phase === 'FREE', 'the strike to end', 60000);
+      const s1 = await state();
+      const st1 = centre(s1.rects.btn_stick);
+      await touch('start', 2, st1[0], st1[1]);
+      await swipe(2, st1, [st1[0] + s1.rects.btn_stick[2] * 0.45, st1[1]], 4);
+      await waitFor((s) => pl(s) && pl(s).speed > 1.0, 'him moving on the upright stick', 30000);
+      await touch('end', 2);
+      await waitFor((s) => pl(s) && pl(s).speed < 0.05, 'him stopping', 30000);
+      const c = rows[0];
+      step(`upright (${UPRIGHT.width}×${UPRIGHT.height} CSS px): the approved scene at ${c.distance} m, ${c.fov}°, pitch ${c.pitch}° — his feet ${c.feet_pct} % from the top, the automaton's top ${c.foe_top_pct} %${c.in_hud ? ', a fighter in a HUD area' : ''}${c.off ? ', a fighter off the screen' : ''}; the controls held (COUNTER · +1 · EXECUTE), exploring at ${rows[2].distance} m (his feet ${rows[2].feet_pct} %); ATTACK struck and the stick moved him`);
+      // and back sideways: still nothing reset
+      const b0 = await state();
+      await turn(false);
+      const b1 = await waitFor((s) => pl(s) && fr(s), 'the arena sideways again', 30000);
+      if (au(b1).hp !== au(b0).hp || cb(b1).strikes !== cb(b0).strikes) throw new Error('turning back sideways reset the fight');
+      await cmd('dummy', 'on');
+      await cmd('devtext', 'on');
+      step('turned back sideways: the fight as it was (the same HP and strikes), the controls laid out sideways again');
+    };
+
+    // M4.3-P: the menus upright — the main menu, settings in one column, character select with its cards two to a row.
+    const uprightMenus = async () => {
+      await turn(true);
+      await shot('u5_menu');
+      await tap('settings');
+      await waitFor((s) => s.flags.settings_open === true, 'settings to open upright', 15000);
+      await page.waitForTimeout(500);
+      await shot('u6_settings');
+      await tap('settings_close');
+      await waitFor((s) => s.flags.settings_open === false, 'settings to close', 15000);
+      await tap('play');
+      await waitFor((s) => s.scene === 'character_select' && s.flags.select_layout === 'portrait', 'character select upright', 60000);
+      await page.waitForTimeout(800);
+      const cs = await state();
+      await shot('u7_select');
+      const r = cs.rects;
+      const inside = (q) => q && q[0] >= -0.5 && q[1] >= -0.5 && q[0] + q[2] <= cs.vp[0] + 0.5 && q[1] + q[3] <= cs.vp[1] + 0.5;
+      for (const k of ['slot_samurai', 'slot_warrior', 'slot_archer', 'slot_mage', 'slot_gambler', 'enter', 'back']) {
+        if (!inside(r[k])) throw new Error('character select upright: ' + k + ' off the screen ' + JSON.stringify(r[k]));
+      }
+      if (!(r.slot_warrior[1] === r.slot_samurai[1] && r.slot_archer[1] > r.slot_samurai[1] && r.slot_gambler[1] > r.slot_archer[1] && r.enter[1] > r.slot_gambler[1] && r.back[1] > r.enter[1])) {
+        throw new Error('character select upright is not cards two to a row, then ENTER ARENA, then BACK: ' + JSON.stringify(r));
+      }
+      res.uprightSelect = r;
+      await tap('back');
+      await waitFor((s) => s.scene === 'main_menu', 'the main menu', 60000);
+      await turn(false);
+      step('menus upright: the main menu, settings in one column, character select with its cards two to a row, ENTER ARENA then BACK under them — then sideways again');
+    };
+
     const cameraA2 = async () => {
       await cmd('dummy', 'off');
       await cmd('devtext', 'off'); // (the HUD as a player sees it: no developer's notes, no frame rate)
@@ -1049,12 +1210,14 @@ async function runProfile(p, ctl = {}) {
       // at once (stick + camera), a camera drag that crosses the stick, Jump, Dodge and Shadow Step in open space.
       await touchTests();
       await cameraA2();
+      await upright();
     }
     if (p.kind === 'desktop') await fadeCost();
 
     await tap('arena_menu');
     await waitFor((s) => s.scene === 'main_menu', 'back to the menu', 60000);
     step('back to the main menu');
+    if (p.kind === 'phone') await uprightMenus();
     await deviceTest();
     res.ok = true;
   } catch (e) {

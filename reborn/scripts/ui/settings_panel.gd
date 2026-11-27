@@ -1,11 +1,21 @@
 class_name SettingsPanel
 extends Control
 ## The settings window (graphics quality, sound, camera sensitivity, fps counter), saved by Game.
+## Held upright (M4.3-P, GPT's decisions) one column — each setting's name over its control — scrolling vertically when
+## taller than the screen; turned, it re-lays itself.
 
 signal closed
 
+const P_MARGIN := 24.0 ## px round the window, upright
+
 var _sens_value: Label
 var _sound_value: Label
+var _panel: PanelContainer
+var _scroll: ScrollContainer
+var _col: VBoxContainer
+var _rows: Array[BoxContainer] = []
+var _portrait := false
+var _laid := false
 
 
 func _ready() -> void:
@@ -25,9 +35,18 @@ func _ready() -> void:
 	panel.custom_minimum_size = Vector2(680, 0)
 	panel.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.PANEL, UiTheme.GOLD_DIM, 20, 2, 40.0, 32.0))
 	center.add_child(panel)
+	_panel = panel
+	# (upright the column scrolls when taller than the screen; sideways it never needs to)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	_scroll = scroll
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 18)
-	panel.add_child(col)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(col)
+	_col = col
 	col.add_child(UiTheme.title("SETTINGS", 44, 3))
 
 	var quality := OptionButton.new()
@@ -83,6 +102,42 @@ func _ready() -> void:
 	close.pressed.connect(close_panel)
 	col.add_child(close)
 	QA.register("settings_close", close)
+	resized.connect(_relayout)
+	_relayout()
+
+
+## (M4.3-P) Sideways as approved; upright one column — the name over its control, the controls the window's width — and
+## the window scrolls when taller than the screen leaves.
+func _relayout() -> void:
+	if size.x <= 1.0 or size.y <= 1.0:
+		return
+	var up := size.y > size.x
+	if _laid and up == _portrait:
+		if up:
+			_fit_height()
+		return
+	_laid = true
+	_portrait = up
+	for row in _rows:
+		row.vertical = up
+		row.add_theme_constant_override("separation", 10 if up else 24)
+		var ctl := row.get_child(1) as Control
+		ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL if up else Control.SIZE_FILL
+		if ctl is HBoxContainer:
+			(ctl.get_child(0) as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL if up else Control.SIZE_FILL
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if up else ScrollContainer.SCROLL_MODE_DISABLED
+	if up:
+		_panel.custom_minimum_size = Vector2(size.x - 2.0 * P_MARGIN, 0)
+		_fit_height()
+	else:
+		_panel.custom_minimum_size = Vector2(680, 0)
+		_scroll.custom_minimum_size = Vector2.ZERO
+
+
+func _fit_height() -> void:
+	_panel.custom_minimum_size.x = size.x - 2.0 * P_MARGIN
+	var room := size.y - 2.0 * P_MARGIN - 2.0 * 32.0
+	_scroll.custom_minimum_size = Vector2(0, minf(_col.get_combined_minimum_size().y, room))
 
 
 func open() -> void:
@@ -114,6 +169,7 @@ func _on_sensitivity(v: float) -> void:
 
 func _row(text: String, control: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	_rows.append(row)
 	row.add_theme_constant_override("separation", 24)
 	var l := UiTheme.label(text, 26, UiTheme.TEXT_DIM)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL

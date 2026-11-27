@@ -356,7 +356,7 @@ func _track_range() -> void:
 	var d := rig.distance()
 	if _range_log.is_empty():
 		_range_log = {"near": d, "far": d, "feet": INF, "bar": INF, "off": 0, "on_bar": 0, "move": 0.0, "dd": 0.0,
-			"guard": 0.0, "air": 0.0}
+			"guard": 0.0, "air": 0.0, "ctl": INF, "hud": INF, "feet_lo": INF, "feet_hi": -INF}
 	_range_log["guard"] = maxf(float(_range_log["guard"]), rig.guard)
 	_range_log["air"] = maxf(float(_range_log["air"]), rig.air_pull)
 	_range_log["near"] = minf(float(_range_log["near"]), d)
@@ -368,7 +368,17 @@ func _track_range() -> void:
 		_range_log["feet"] = minf(float(_range_log["feet"]), room)
 		if room < 0.0:
 			_range_log["off"] = int(_range_log["off"]) + 1
+		if rig.portrait:
+			# (M4.3-P, upright) his feet above the primary controls under them, and where on the screen they stand
+			var feet_y := float(b[1]) + float(b[3])
+			for k: Rect2 in rig.feet_keepout:
+				if k.position.x < float(b[0]) + float(b[2]) and k.end.x > float(b[0]):
+					_range_log["ctl"] = minf(float(_range_log["ctl"]), (k.position.y - feet_y) * css)
+			_range_log["feet_lo"] = minf(float(_range_log["feet_lo"]), feet_y / rig.screen.y)
+			_range_log["feet_hi"] = maxf(float(_range_log["feet_hi"]), feet_y / rig.screen.y)
 	var it: Dictionary = rig.screen_box(automaton, 1.0)
+	if rig.portrait and not it.is_empty():
+		_range_log["hud"] = minf(float(_range_log["hud"]), (float((it["box"] as Array)[1]) - rig.hud_bottom) * css)
 	if not it.is_empty() and rig.bar_rect.size != Vector2.ZERO and hud and hud.target_shown():
 		var a: Array = it["box"]
 		var box := Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
@@ -600,6 +610,9 @@ func _run(step: Array) -> void:
 				print("[FRAMING] the camera %.2f–%.2f m back; the least room under his feet %.1f CSS px (off the screen in %d frames); while its bar shows, the automaton at least %.1f CSS px below it (on it in %d frames); the largest move in one frame %.3f m, of its distance %.3f m; the guard %.2f m at most, the airborne pull back %.2f m" % [
 					_range_log["near"], _range_log["far"], _range_log["feet"], _range_log["off"], _range_log["bar"],
 					_range_log["on_bar"], _range_log["move"], _range_log["dd"], _range_log["guard"], _range_log["air"]])
+				if rig.portrait:
+					print("[FRAMING] upright: his feet at least %.1f CSS px above the controls under them, from %.1f to %.1f %% of the height; the automaton's head at least %.1f CSS px below the HUD's row" % [
+						_range_log["ctl"], float(_range_log["feet_lo"]) * 100.0, float(_range_log["feet_hi"]) * 100.0, _range_log["hud"]])
 			if not _fades.is_empty():
 				_report_fades()
 			Engine.time_scale = 1.0

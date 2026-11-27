@@ -4,22 +4,24 @@ name: REBORN web build (gh-pages/reborn)
 # static hosting and on mobile Safari without cross-origin isolation). Every push to the reborn branch that touches the
 # project imports it, runs its headless logic tests, exports it and publishes it into gh-pages/reborn — only that
 # folder; the game at the site's root is untouched (main's deploy keeps reborn/ in place).
+# A push to reborn-dev runs the same build and tests unpublished (M4.3-P: kept off the site until David's phone report):
+# its screenshots, results and recordings go onto the reborn-dev-out branch instead.
 on:
   push:
-    branches: [reborn]
+    branches: [reborn, reborn-dev]
     paths: ['reborn/**', '.github/workflows/reborn-pages.yml']
 
 permissions:
   contents: write
 
 concurrency:
-  group: pages-reborn
+  group: pages-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   web:
     runs-on: ubuntu-24.04   # (Playwright 1.56 cannot install its browsers on 26.04)
-    timeout-minutes: 140
+    timeout-minutes: 170
     env:
       V: 4.7.2
     steps:
@@ -115,7 +117,7 @@ jobs:
         # mirror once hung the run, and a killed apt-get kept its lock).
         id: smoke
         continue-on-error: true
-        timeout-minutes: 100
+        timeout-minutes: 125
         run: |
           img=mcr.microsoft.com/playwright:v1.56.1-noble
           docker pull -q "$img"
@@ -126,7 +128,18 @@ jobs:
               (node serve.mjs /w/build/web 8060 &)
               sleep 1
               node smoke.mjs'
+      - name: Unpublished (reborn-dev) — the screenshots, results and recordings onto the reborn-dev-out branch
+        if: github.ref_name == 'reborn-dev'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898+github-actions[bot]@users.noreply.github.com"
+          P="$RUNNER_TEMP/dev" && mkdir -p "$P" && cd "$P" && git init -q
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 origin reborn-dev-out; then git checkout -q -b out FETCH_HEAD; else git checkout -q --orphan out; fi
+          git rm -rq --ignore-unmatch . && cp -a "$GITHUB_WORKSPACE"/build/web/qa/. . && cp "$GITHUB_WORKSPACE"/build/web/version.json . 2>/dev/null || true
+          git add -A && git commit -qm "REBORN unpublished build ${GITHUB_SHA::7}: screenshots, results, recordings" && git push -q origin HEAD:reborn-dev-out
       - name: Publish into gh-pages/reborn
+        if: github.ref_name == 'reborn'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898+github-actions[bot]@users.noreply.github.com"

@@ -45,6 +45,8 @@ var _framed: Node3D ## the target the camera frames now
 var _engaged := {} ## target → when the last blow between him and it fell (his on it, or its on him)
 var _dead_for := 0.0 ## s the target on the bar has been defeated
 var _hud_preview := {} ## (QA) the controls held in a given state, while set
+var _menu: Button ## the HUD's MENU button
+var _menu_style := {} ## (M4.3-P) its theme's styleboxes with less padding, for the upright 64 × 40
 
 
 func _ready() -> void:
@@ -74,6 +76,9 @@ func _ready() -> void:
 		add_child(layer)
 		device = DevicePanel.new()
 		device.name = "DeviceTest"
+		device.touch = touch # (M4.3-P: its checks C and D read the controls, MENU and the HUD)
+		device.menu = _menu
+		device.hud_rects = hud.rects
 		layer.add_child(device)
 		touch.reserved_controls.append(device.test_button())
 		QA.track("device", device.qa_state)
@@ -106,6 +111,10 @@ func _ready() -> void:
 		elif "--iphone" in OS.get_cmdline_user_args():
 			# (likewise as on the iPhone: 340 CSS px tall)
 			touch.css_override = 340.0 / 720.0
+			touch._layout()
+		elif "--iphone-up" in OS.get_cmdline_user_args():
+			# (M4.3-P: the iPhone 14 held upright, Safari's 390 × 664 CSS px — on the 720 × 1280 upright reference)
+			touch.css_override = 664.0 / 1280.0
 			touch._layout()
 		if "--demo-side" in OS.get_cmdline_user_args():
 			# (the review's side view at half speed: across the line between him and the automaton)
@@ -144,6 +153,12 @@ func _process(delta: float) -> void:
 	var area := touch.control_areas("R")
 	rig.set_controls(area["circles"], area["rects"], float(area["css"]))
 	rig.bar_rect = hud.target_rect()
+	# (M4.3-P) held upright: the camera's upright framings, his feet above the primary controls, the target's head
+	# below the HUD's row
+	rig.portrait = touch.is_portrait()
+	rig.css = touch.css_per_px
+	rig.feet_keepout = touch.primary_boxes()
+	rig.hud_bottom = touch.top_band()
 	var focus := _pick_target(delta)
 	var frame := focus
 	if frame == null and _shown and _shown.is_inside_tree() and not bool(_shown.call("is_alive")) \
@@ -523,7 +538,19 @@ func _framing_state() -> Dictionary:
 		"explore": CameraRig.explore, "column_rule": CameraRig.column_rule, "cleared": snappedf(rig.cleared, 0.01),
 		"far_pull": snappedf(rig.far_pull, 0.01), "guard": snappedf(rig.guard, 0.01),
 		"mode": CameraRig.Mode.keys()[rig.mode], "pitch": snappedf(rig.elevation(), 0.1),
-		"target": String((targets.current as Node).name) if targets.current else "", "target_rank": targets.rank}
+		"target": String((targets.current as Node).name) if targets.current else "", "target_rank": targets.rank,
+		"portrait": rig.portrait, "fov": snappedf(_cam.fov, 0.1), "hud_bottom": snappedf(rig.hud_bottom, 0.1),
+		"hud": _rects_list(hud.rects()), "keepout": _rects_list({"l": rig.feet_keepout[0] if rig.feet_keepout.size() > 0 else Rect2(),
+			"r": rig.feet_keepout[1] if rig.feet_keepout.size() > 1 else Rect2()})}
+
+
+## (QA) rectangles as [x, y, w, h] lists, canvas px.
+static func _rects_list(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in d:
+		var r: Rect2 = d[k]
+		out[k] = [snappedf(r.position.x, 0.1), snappedf(r.position.y, 0.1), snappedf(r.size.x, 0.1), snappedf(r.size.y, 0.1)]
+	return out
 
 
 func _camera_state() -> Dictionary:
@@ -568,7 +595,43 @@ func _build_hud() -> void:
 	back.pressed.connect(func() -> void: Game.go("main_menu"))
 	root.add_child(back)
 	QA.register("arena_menu", back)
+	_menu = back
+	for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb := root.theme.get_stylebox(st, "Button").duplicate() as StyleBoxFlat
+		if sb:
+			sb.content_margin_left = 10.0
+			sb.content_margin_right = 10.0
+			sb.content_margin_top = 4.0
+			sb.content_margin_bottom = 4.0
+			_menu_style[st] = sb
 	touch.reserved = [Rect2(Vector2.ZERO, Vector2(220, 110))]
+	touch.laid_out.connect(_on_laid_out)
+	_on_laid_out()
+
+
+## (M4.3-P) The controls laid out afresh — a new size, or the phone turned: the HUD round them, MENU in its place (upright
+## the row's 64 × 40), the touches left to it there. The game runs on: nothing else is reset.
+func _on_laid_out() -> void:
+	if hud == null or _menu == null:
+		return
+	var up := touch.is_portrait()
+	hud.layout(up, touch.css_per_px, touch.safe_inset())
+	var m := hud.menu_rect()
+	for st: String in _menu_style:
+		if up:
+			_menu.add_theme_stylebox_override(st, _menu_style[st])
+		else:
+			_menu.remove_theme_stylebox_override(st)
+	_menu.custom_minimum_size = m.size
+	_menu.position = m.position
+	_menu.size = m.size
+	if up:
+		touch.reserved = [m.grow(6.0)]
+	else:
+		touch.reserved = [Rect2(Vector2.ZERO, Vector2(220, 110))]
+	if rig:
+		rig.portrait = up
+	QA.flag("orientation", "portrait" if up else "landscape")
 
 
 ## The current target by GPT's v2.1 rule (TargetSelector): the Legacy Chain's target while an opportunity against it is

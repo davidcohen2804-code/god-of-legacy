@@ -25,8 +25,42 @@ extends Control
 ## bursting along it; the capsules sit either side of the chip, each one's inner end fixed (a longer word moves only its
 ## outer end), their hit areas as tall as 48 CSS px and covering the whole capsule. "words" — the earlier look (QA).
 ## The icons are rasterized from their SVGs for this screen, at its own pixel size (sharp on any phone).
+## Held upright (M4.3-P, GPT's decisions) the controls have their own layout — PORTRAIT: the centres and diameters in CSS
+## px, the right cluster from the safe screen's right and bottom edges (W − x, H − B − y), the stick at 18 % of its width
+## — left thumb moving, right thumb fighting, nothing in mid-screen. Each button's word sits inside its circle under its
+## icon (none outside the circles upright); the conditional row (two 72 × 44 capsules either side of a 34 px chip, 8 px
+## apart) is centred over the right cluster's middle column, its bottom 10 px above that column's top row; the chip
+## there only informs — it takes no touch. Turned either way, the touches in hand are let go: the stick released (he
+## stops until a thumb touches it again), a camera drag ended, a held button released.
+
+## Laid out afresh (a new screen size, or the phone turned): the arena places the HUD round it.
+signal laid_out
 
 const REF := Vector2(1280, 720)
+## (M4.3-P) Upright: name → [centre, diameter (CSS px), cluster]. "R": the centre's px from the safe right edge and
+## above the safe bottom edge (GPT: W − x, H − B − y); "L": x a share of the safe width, y px above the safe bottom.
+const PORTRAIT := {
+	"stick": [Vector2(0.18, 72), 108.0, "L"],
+	"attack": [Vector2(116, 120), 76.0, "R"],
+	"skill1": [Vector2(192, 188), 52.0, "R"],
+	"skill2": [Vector2(116, 188), 52.0, "R"],
+	"skill3": [Vector2(40, 188), 52.0, "R"],
+	"jump": [Vector2(206, 120), 50.0, "R"],
+	"dodge": [Vector2(180, 56), 50.0, "R"],
+	"heavy": [Vector2(40, 56), 50.0, "R"],
+}
+const P_ROW_X := 116.0 ## CSS px: the conditional row's centre from the safe right edge (the middle column's)
+const P_ROW_ABOVE := 10.0 ## CSS px between the row's bottom and its column's top-row disc
+const P_CAPSULE := Vector2(72, 44) ## CSS px
+const P_CHIP_W := 34.0 ## CSS px
+const P_ROW_GAP := 8.0 ## CSS px between the capsules and the chip
+const P_WORD := {"attack": 9.0} ## CSS px, the words inside the circles (ATK about 9; the rest 7–8)
+const P_WORD_SMALL := 7.5
+const P_ICON := 0.46 ## upright: an icon's size, of its disc's diameter (in the disc's upper part)
+const P_ICON_UP := 0.2 ## its centre above the disc's, × the disc's radius
+const P_WORD_DOWN := 0.47 ## the word's centre below the disc's, × its radius
+const P_WORD_OUTLINE := 4
+const P_TOP := 50.0 ## CSS px under the safe top edge: the HUD's row (10 + MENU's 40)
 ## "icons" (GPT's v2.3) or "words" (the earlier look — QA, regressions).
 static var style := "icons"
 ## name → [centre in the reference, diameter, cluster ("L" bottom-left, "R" bottom-right)]
@@ -119,6 +153,8 @@ var _want_r := 24.0
 var _stretch := 1.0 ## window px per canvas px
 var _icons := {} ## key → its icon, rasterized for this screen
 var _icon_px := {} ## key → the px it was rasterized at
+var _portrait := false ## (M4.3-P) laid out upright
+var _inset := Vector4.ZERO ## the safe-area insets laid out with (canvas px: left, top, right, bottom)
 
 
 func _ready() -> void:
@@ -222,11 +258,24 @@ func _layout() -> void:
 	var s := size
 	if s.x < 8.0 or s.y < 8.0:
 		return
+	var up := s.y > s.x
+	if up != _portrait and not _btn.is_empty():
+		release_all() # (turned: nothing held from the other layout)
+	_portrait = up
 	css_per_px = _css_per_px()
 	var inset := _safe_insets() # left, top, right, bottom in canvas px
+	_inset = inset
 	var want_r := WANT_CSS / css_per_px * 0.5
 	var min_r := MIN_CSS / css_per_px * 0.5
 	_want_r = want_r
+	if up:
+		label_px = maxf(LABEL_PX, LABEL_MIN_CSS / css_per_px)
+		_layout_portrait(s, inset)
+		_stick_knob = _btn["stick"]["c"]
+		_rasterize_icons()
+		_publish_rects()
+		laid_out.emit()
+		return
 	var lay: Dictionary = LAYOUT_ICONS if style == "icons" else LAYOUT
 	var reach := 0.0 # (the right cluster's height above the bottom edge, to its highest button)
 	for key in lay:
@@ -273,12 +322,78 @@ func _layout() -> void:
 	if style == "icons":
 		_rasterize_icons()
 	_publish_rects()
+	laid_out.emit()
+
+
+## The safe area's insets laid out with (canvas px: left, top, right, bottom).
+func safe_inset() -> Vector4:
+	return _inset
+
+
+## (M4.3-P) The upright layout: GPT's centres and diameters in CSS px — the right cluster from the safe screen's right
+## and bottom edges, the stick at 18 % of its width — each hit area the disc itself (every one at least 50 CSS px
+## across: never under 44); the conditional row centred over the middle column (P_ROW_X), its bottom P_ROW_ABOVE px
+## above that column's top-row disc: cond1's 72 × 44 capsule, the 34 px chip, cond2's — P_ROW_GAP px apart; each
+## capsule's hit area all of it; the chip's none (it only informs).
+func _layout_portrait(s: Vector2, inset: Vector4) -> void:
+	var k := 1.0 / maxf(css_per_px, 0.01)
+	hit_scale = 1.0
+	art_scale = 1.0
+	var right := s.x - inset.z
+	var bottom := s.y - inset.w
+	var min_r := MIN_CSS * 0.5 * k
+	_btn.clear()
+	for key: String in PORTRAIT:
+		var spec: Array = PORTRAIT[key]
+		var at: Vector2 = spec[0]
+		var c := Vector2(inset.x + at.x * (s.x - inset.x - inset.z), bottom - at.y * k) if spec[2] == "L" \
+			else Vector2(right - at.x * k, bottom - at.y * k)
+		var r := float(spec[1]) * 0.5 * k
+		_btn[key] = {"c": c, "r_hit": maxf(r, min_r), "r_min": maxf(r, min_r), "r_art": r, "half": 0.0}
+	var mid: Array = PORTRAIT["skill2"]
+	var top := bottom - ((mid[0] as Vector2).y + float(mid[1]) * 0.5) * k # (the middle column's top-row disc's top)
+	var cy := top - (P_ROW_ABOVE + P_CAPSULE.y * 0.5) * k
+	var cx := right - P_ROW_X * k
+	var off := (P_CHIP_W * 0.5 + P_ROW_GAP + P_CAPSULE.x * 0.5) * k
+	var h := P_CAPSULE.y * 0.5 * k
+	var half := P_CAPSULE.x * 0.5 * k - h
+	_btn["cond1"] = {"c": Vector2(cx - off, cy), "r_hit": h, "r_min": h, "r_art": h, "half": half}
+	_btn["cond2"] = {"c": Vector2(cx + off, cy), "r_hit": h, "r_min": h, "r_art": h, "half": half}
+	var ch := label_px * 0.95 # (the chip as tall as its count's word needs, as sideways)
+	_btn["more"] = {"c": Vector2(cx, cy), "r_hit": 0.0, "r_min": 0.0, "r_art": ch,
+		"half": maxf(0.0, P_CHIP_W * 0.5 * k - ch)}
+
+
+## Whether the controls are laid out upright now (M4.3-P).
+func is_portrait() -> bool:
+	return _portrait
+
+
+## (M4.3-P) Turned: whatever the hands held in the other layout is let go — the stick (he stops until a thumb touches
+## it again), a camera drag (it ends), a held button (released; an action it began runs on).
+func release_all() -> void:
+	if input:
+		for idx in _touch:
+			if String(_touch[idx]["role"]) == "button":
+				var k := String(_touch[idx]["key"])
+				input.release("cond_more" if k == "more" else k)
+		input.touch_move = Vector2.ZERO
+		input.touch_rim = false
+		input.camera_drag = Vector2.ZERO
+	_touch.clear()
+	_stick_index = -1
+	if _btn.has("stick"):
+		_stick_knob = _btn["stick"]["c"]
+	QA.flag("touches_released", Time.get_ticks_msec())
 
 
 ## A conditional button's capsule (the icons' look): as wide as its word at the label size (COUNTER's until it is told
 ## one), its inner end at a fixed place beside the chip — cond1 to its left, cond2 to its right, ROW_GAP px between their
-## hit areas — so a longer word moves only the outer end; its hit area 48 CSS px tall round the whole capsule.
+## hit areas — so a longer word moves only the outer end; its hit area 48 CSS px tall round the whole capsule. (Upright
+## the capsules keep their fixed 72 × 44: _layout_portrait.)
 func _capsule(key: String) -> void:
+	if _portrait:
+		return
 	var b: Dictionary = _btn[key]
 	var chip: Dictionary = _btn["more"]
 	var word := String(_cond.get(key, {}).get("label", ""))
@@ -305,7 +420,7 @@ func _rasterize_icons() -> void:
 	for key: String in ICON:
 		if not _btn.has(key):
 			continue
-		var px := maxi(8, ceili(float(_btn[key]["r_art"]) * 2.0 * ICON_SHARE * _stretch))
+		var px := maxi(8, ceili(float(_btn[key]["r_art"]) * 2.0 * (P_ICON if _portrait else ICON_SHARE) * _stretch))
 		if int(_icon_px.get(key, 0)) == px:
 			continue
 		var f := FileAccess.open(ICON_DIR + String(ICON[key]) + ".svg", FileAccess.READ)
@@ -318,17 +433,30 @@ func _rasterize_icons() -> void:
 		_icon_px[key] = px
 
 
-## (Tests and QA) where a button's word sits under its disc (the icons' look; empty otherwise).
+## (Tests and QA) where a button's word sits under its disc (the icons' look; empty otherwise) — upright, inside its
+## circle under the icon (M4.3-P).
 func label_rect(key: String) -> Rect2:
 	if style != "icons" or not _btn.has(key) or not SHORT.has(key):
 		return Rect2()
 	var b: Dictionary = _btn[key]
-	var fs := int(roundf(label_px))
+	var fs := word_px(key)
 	var w := _font.get_string_size(String(SHORT[key]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var c: Vector2 = b["c"]
+	var h := _font.get_height(fs)
+	if _portrait:
+		var o2 := P_WORD_OUTLINE * 0.5
+		var mid := c.y + float(b["r_art"]) * P_WORD_DOWN
+		return Rect2(c.x - w * 0.5 - o2, mid - h * 0.5 - o2, w + 2.0 * o2, h + 2.0 * o2)
 	var top := c.y + float(b["r_art"]) + LABEL_GAP
 	var o := LABEL_OUTLINE * 0.5
-	return Rect2(c.x - w * 0.5 - o, top - o, w + 2.0 * o, _font.get_height(fs) + 2.0 * o)
+	return Rect2(c.x - w * 0.5 - o, top - o, w + 2.0 * o, h + 2.0 * o)
+
+
+## A button's word size in canvas px: the labels' sideways; upright the size GPT set for inside the circles.
+func word_px(key: String) -> int:
+	if _portrait:
+		return int(roundf(float(P_WORD.get(key, P_WORD_SMALL)) / maxf(css_per_px, 0.01)))
+	return int(roundf(label_px))
 
 
 func _label_rects() -> Dictionary:
@@ -379,7 +507,7 @@ func _safe_insets() -> Vector4:
 func _publish_rects() -> void:
 	for key in _btn:
 		var b: Dictionary = _btn[key]
-		var r: float = b["r_hit"]
+		var r: float = b["r_hit"] if float(b["r_hit"]) > 0.0 else b["r_art"] # (the upright chip: where it is drawn)
 		var h := float(b.get("half", 0.0))
 		var show := true if key == "stick" else is_shown(key)
 		QA.set_rect("btn_" + key, Rect2(b["c"] - Vector2(r + h, r), Vector2(r + h, r) * 2.0) if show else Rect2())
@@ -390,10 +518,28 @@ func _publish_rects() -> void:
 	QA.set_rect("camera_zone", Rect2(Vector2(size.x * 0.3, size.y * 0.2), Vector2(size.x * 0.22, size.y * 0.22)))
 
 
+## The HUD's top band the fighters are kept clear of (canvas px): sideways TOP_BAR; upright the HUD's row under the safe
+## top edge (M4.3-P).
+func top_band() -> float:
+	if _portrait:
+		return _inset.y + P_TOP / maxf(css_per_px, 0.01)
+	return TOP_BAR
+
+
+## (M4.3-P) The primary controls his feet are kept above (canvas px): the box round each cluster's always-shown discs.
+func primary_boxes() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for side: String in ["L", "R"]:
+		var box := cluster_box(side)
+		if box.size != Vector2.ZERO:
+			out.append(box.grow(-12.0))
+	return out
+
+
 ## The screen the fighters are kept clear of (canvas px — M4.2-A's camera framing and its numbers): the HUD's top band,
 ## and a box round each cluster's always-shown controls (not the conditional buttons, which come and go), 12 px wider.
 func exclusion_rects() -> Array[Rect2]:
-	var out: Array[Rect2] = [Rect2(0.0, 0.0, size.x, TOP_BAR)]
+	var out: Array[Rect2] = [Rect2(0.0, 0.0, size.x, top_band())]
 	for side: String in ["L", "R"]:
 		var box := cluster_box(side)
 		if box.size != Vector2.ZERO:
@@ -439,6 +585,23 @@ func control_areas(side: String) -> Dictionary:
 	return {"circles": circles, "rects": rects, "css": css_per_px}
 
 
+## (M4.3-P, the device test's checks C and D) each play control shown now that takes touches: key, centre line (c,
+## half), hit radius r (the stick's: its base's — a touch a little beyond it still takes it, unless a button is
+## there), its box and its narrowest hit extent across (canvas px). The upright chip, which only informs, is not one.
+func hit_areas() -> Array:
+	var out: Array = []
+	for key: String in _btn:
+		if not is_shown(key) or float(_btn[key]["r_hit"]) <= 0.0:
+			continue
+		var b: Dictionary = _btn[key]
+		var r := float(b["r_hit"])
+		var h := float(b.get("half", 0.0))
+		var c: Vector2 = b["c"]
+		out.append({"key": key, "c": c, "half": h, "r": r, "box": Rect2(c - Vector2(r + h, r), Vector2(r + h, r) * 2.0),
+			"across": float(b["r_hit"]) * 2.0})
+	return out
+
+
 ## For the tests and the report: the sizing on this screen and the live touch state.
 func layout_info() -> Dictionary:
 	var cds := {}
@@ -446,10 +609,10 @@ func layout_info() -> Dictionary:
 		cds[k] = snappedf(float(_cooldown[k][0]), 0.01)
 	var min_css := 0.0
 	for key in _btn:
-		if is_shown(key):
+		if is_shown(key) and float(_btn[key]["r_hit"]) > 0.0: # (the upright chip takes no touch)
 			var dcss := float(_btn[key]["r_hit"]) * 2.0 * css_per_px
 			min_css = dcss if min_css == 0.0 else minf(min_css, dcss)
-	return {"css_per_px": snappedf(css_per_px, 0.001), "hit_scale": snappedf(hit_scale, 0.001),
+	return {"portrait": _portrait, "css_per_px": snappedf(css_per_px, 0.001), "hit_scale": snappedf(hit_scale, 0.001),
 		"art_scale": snappedf(art_scale, 0.001), "min_hit_css": snappedf(min_css, 0.1), "style": style,
 		"label_css": snappedf(label_px * css_per_px, 0.1), "icons": _icons.size(), "labels": _label_rects(),
 		"stick": _stick_index != -1, "touches": _touch.size(), "enabled": enabled_actions.keys(), "cooldowns": cds}
@@ -485,7 +648,7 @@ func _down(index: int, p: Vector2) -> bool:
 	var best := ""
 	var best_d := INF
 	for key in _btn:
-		if key == "stick" or not is_shown(key):
+		if key == "stick" or not is_shown(key) or float(_btn[key]["r_hit"]) <= 0.0: # (the upright chip only informs)
 			continue
 		var b: Dictionary = _btn[key]
 		var dd := _reach_of(b, p)
@@ -603,19 +766,22 @@ func _draw() -> void:
 		draw_arc(c, r, 0.0, TAU, 72, _alpha(ring, a), 3.5 if key == "attack" else 2.5, true)
 		if icons:
 			# the icon in its disc; under a cooldown the sweep shades it and the seconds sit on it; the word under the disc
+			# (upright: the icon in the disc's upper part, the word under it inside the circle — M4.3-P)
 			var tex: Texture2D = _icons.get(key)
-			var isz := r * 2.0 * ICON_SHARE
+			var isz := r * 2.0 * (P_ICON if _portrait else ICON_SHARE)
+			var ic := c + Vector2(0.0, -r * P_ICON_UP) if _portrait else c
 			if tex:
-				draw_texture_rect(tex, Rect2(c - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), false,
+				draw_texture_rect(tex, Rect2(ic - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), false,
 					_alpha(UiTheme.GOLD if key == "attack" else UiTheme.TEXT, a))
 			if _cooldown.has(key):
 				var cdi: Array = _cooldown[key]
 				_pie(c, r * 0.97, clampf(float(cdi[0]) / float(cdi[1]), 0.0, 1.0), _alpha(UiTheme.MIDNIGHT, 0.62))
 				var secs := "%.1f" % float(cdi[0]) if float(cdi[0]) < 10.0 else "%d" % int(cdi[0])
-				_word(c, secs, int(clampf(r * 0.62, label_px, 34.0)), UiTheme.TEXT, a)
+				var sfs := int(clampf(r * 0.5, float(word_px(key)), 34.0)) if _portrait else int(clampf(r * 0.62, label_px, 34.0))
+				_word(ic, secs, sfs, UiTheme.TEXT, a)
 			var lr := label_rect(key)
-			_word(Vector2(c.x, lr.position.y + lr.size.y * 0.5), String(SHORT.get(key, "")), int(roundf(label_px)),
-				UiTheme.TEXT, a)
+			_word(Vector2(c.x, lr.position.y + lr.size.y * 0.5), String(SHORT.get(key, "")), word_px(key),
+				UiTheme.TEXT, a, P_WORD_OUTLINE if _portrait else LABEL_OUTLINE)
 			continue
 		if cond:
 			var left := float(_cond[key]["left"])
@@ -737,8 +903,8 @@ func _text(c: Vector2, s: String, fs: int, col: Color) -> void:
 
 
 ## A word centred on `c` in the icons' look: ivory (or `col`) over a dark outline, legible on light stone and in shadow.
-func _word(c: Vector2, s: String, fs: int, col: Color, a: float) -> void:
+func _word(c: Vector2, s: String, fs: int, col: Color, a: float, outline: int = LABEL_OUTLINE) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var at := Vector2(c.x - w * 0.5, c.y + fs * 0.36)
-	draw_string_outline(_font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, LABEL_OUTLINE, _alpha(UiTheme.MIDNIGHT, 0.85 * a))
+	draw_string_outline(_font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, _alpha(UiTheme.MIDNIGHT, 0.85 * a))
 	draw_string(_font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _alpha(col, 0.97 * a))

@@ -1,7 +1,12 @@
 extends Control
 ## Main menu: the GOD OF LEGACY logo, Play and Settings (touch, mouse, keyboard or gamepad).
+## Held upright (M4.3-P, GPT's decisions: almost as it is) the logo narrows to the screen's width, a margin kept.
+
+const TITLE_SIZE := 100
+const TITLE_MARGIN := 40.0 ## px either side, upright
 
 var _settings: SettingsPanel
+var _title: Label
 
 
 func _ready() -> void:
@@ -17,7 +22,8 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 10)
 	center.add_child(col)
 
-	col.add_child(UiTheme.title("GOD OF LEGACY", 100, 5))
+	_title = UiTheme.title("GOD OF LEGACY", TITLE_SIZE, 5)
+	col.add_child(_title)
 	var sub := UiTheme.title("REBORN", 30, 18)
 	sub.add_theme_color_override("font_color", UiTheme.ACCENT)
 	col.add_child(sub)
@@ -49,7 +55,22 @@ func _ready() -> void:
 		add_child(ver)
 
 	play.grab_focus()
+	resized.connect(_fit_title)
+	_fit_title()
 	QA.mark("main_menu")
+
+
+## The logo at its size, or narrower where the screen is (upright): never wider than the screen less TITLE_MARGIN a side.
+func _fit_title() -> void:
+	if size.x <= 1.0:
+		return
+	var f := _title.get_theme_font("font")
+	var w := f.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+	var room := size.x - 2.0 * TITLE_MARGIN
+	var fs := TITLE_SIZE if w <= room or w <= 0.0 else int(floorf(TITLE_SIZE * room / w))
+	_title.add_theme_font_size_override("font_size", fs)
+	_title.add_theme_constant_override("outline_size", maxi(4, fs / 9))
+	_title.add_theme_constant_override("shadow_offset_y", maxi(2, fs / 14))
 
 
 ## A wide panel button with a small gold diamond at each end (bright while focused or hovered).

@@ -1,0 +1,310 @@
+extends RefCounted
+## M4.3-P (GPT's decisions): the phone held upright — the controls where GPT set them (CSS px from the safe right and
+## bottom edges), every hit area at least 44 CSS px and none on another, the words inside the circles, the conditional
+## row over the right cluster with its chip informing only; turning the phone lets go of whatever was held; the HUD's
+## upright row; the upright camera — B's distance as the two part, the approved scene's composition (the automaton's
+## head about 20–23 % from the top, his feet about 50–53 %), both whole, no assist.
+
+const PHONE := Vector2(751, 1280) ## the iPhone 14 upright in Safari (390 × 664 CSS px) on the 720 × 1280 reference
+const CSS := 390.0 / 751.0
+
+
+func _tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func _controls(sz: Vector2, css: float) -> TouchControls:
+	var tc := TouchControls.new()
+	tc.input = PlayerInput.new()
+	tc.css_override = css
+	_tree().root.add_child(tc)
+	tc.size = sz
+	tc._layout()
+	return tc
+
+
+func _free(tc: TouchControls) -> void:
+	tc.input.free()
+	tc.free()
+
+
+## A button's centre in CSS px.
+static func _css_at(tc: TouchControls, key: String) -> Vector2:
+	return (tc._btn[key]["c"] as Vector2) * tc.css_per_px
+
+
+func test_upright_the_controls_are_where_gpt_set_them() -> String:
+	var was := TouchControls.style
+	TouchControls.style = "icons"
+	var tc := _controls(PHONE, CSS)
+	var w := PHONE.x * CSS
+	var h := PHONE.y * CSS
+	var err := ""
+	if not tc.is_portrait():
+		err = "not laid out upright"
+	var want := {"skill1": Vector2(w - 192, h - 188), "skill2": Vector2(w - 116, h - 188), "skill3": Vector2(w - 40, h - 188),
+		"jump": Vector2(w - 206, h - 120), "attack": Vector2(w - 116, h - 120), "dodge": Vector2(w - 180, h - 56),
+		"heavy": Vector2(w - 40, h - 56), "stick": Vector2(w * 0.18, h - 72)}
+	var dia := {"stick": 108.0, "attack": 76.0, "skill1": 52.0, "skill2": 52.0, "skill3": 52.0, "jump": 50.0,
+		"dodge": 50.0, "heavy": 50.0}
+	for k: String in want:
+		var at := _css_at(tc, k)
+		if at.distance_to(want[k]) > 0.6:
+			err = "%s at %s CSS px (want %s)" % [k, at, want[k]]
+		var d := float(tc._btn[k]["r_art"]) * 2.0 * tc.css_per_px
+		if absf(d - float(dia[k])) > 0.6:
+			err = "%s drawn %.1f CSS px across (want %d)" % [k, d, int(dia[k])]
+	_free(tc)
+	TouchControls.style = was
+	return err
+
+
+func test_upright_every_hit_area_is_44_px_on_the_screen_and_on_no_other() -> String:
+	var was := TouchControls.style
+	TouchControls.style = "icons"
+	var tc := _controls(PHONE, CSS)
+	tc.set_conditional("cond1", "COUNTER", true, 0.8)
+	tc.set_conditional("cond2", "EXECUTE", true, 0.4)
+	tc.set_waiting(1)
+	var err := ""
+	var areas: Array = tc.hit_areas()
+	if areas.size() != 10:
+		err = "%d controls take touches (want 10: the stick, 7 buttons, 2 capsules — the chip only informs)" % areas.size()
+	for i in areas.size():
+		var a: Dictionary = areas[i]
+		if float(a["across"]) * tc.css_per_px < 43.9:
+			err = "%s's hit area %.1f CSS px across" % [a["key"], float(a["across"]) * tc.css_per_px]
+		if not Rect2(Vector2.ZERO, PHONE).encloses(a["box"]):
+			err = "%s leaves the screen" % a["key"]
+		for j in range(i + 1, areas.size()):
+			var o: Dictionary = areas[j]
+			if TouchControls._gap(a, o) < float(a["r"]) + float(o["r"]) - 0.01:
+				err = "%s's and %s's hit areas overlap" % [a["key"], o["key"]]
+	_free(tc)
+	TouchControls.style = was
+	return err
+
+
+func test_upright_the_words_sit_inside_their_circles_at_gpts_sizes() -> String:
+	var was := TouchControls.style
+	TouchControls.style = "icons"
+	var tc := _controls(PHONE, CSS)
+	var err := ""
+	for k: String in TouchControls.SHORT:
+		var b: Dictionary = tc._btn[k]
+		var c: Vector2 = b["c"]
+		var r := float(b["r_art"])
+		var lr := tc.label_rect(k)
+		# (the word's own glyph box, its outline left aside: inside the circle)
+		var o := TouchControls.P_WORD_OUTLINE * 0.5
+		var inner := lr.grow(-o)
+		for p: Vector2 in [inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)]:
+			if p.distance_to(c) > r:
+				err = "%s's word leaves its circle" % k
+		if inner.position.y < c.y - 0.01 and err == "":
+			err = "%s's word is not in the circle's lower half (under the icon)" % k
+		var want := 9.0 if k == "attack" else 7.5
+		var got := tc.word_px(k) * tc.css_per_px
+		if absf(got - want) > 0.6:
+			err = "%s's word %.1f CSS px (want %.1f)" % [k, got, want]
+	_free(tc)
+	TouchControls.style = was
+	return err
+
+
+func test_upright_the_conditional_row_sits_over_the_cluster_and_its_chip_takes_no_touch() -> String:
+	var was := TouchControls.style
+	TouchControls.style = "icons"
+	var tc := _controls(PHONE, CSS)
+	tc.set_conditional("cond1", "COUNTER", true, 1.0)
+	tc.set_conditional("cond2", "EXECUTE", true, 1.0)
+	tc.set_waiting(2)
+	var k := tc.css_per_px
+	var w := PHONE.x * k
+	var err := ""
+	var c1: Dictionary = tc._btn["cond1"]
+	var c2: Dictionary = tc._btn["cond2"]
+	var chip: Dictionary = tc._btn["more"]
+	var size1 := Vector2((float(c1["half"]) + float(c1["r_art"])) * 2.0, float(c1["r_art"]) * 2.0) * k
+	if absf(size1.x - 72.0) > 0.6 or absf(size1.y - 44.0) > 0.6:
+		err = "COUNTER's capsule %s CSS px (want 72 × 44)" % size1
+	var chip_w := (float(chip["half"]) + float(chip["r_art"])) * 2.0 * k
+	if absf(chip_w - 34.0) > 0.6:
+		err = "the chip %.1f CSS px wide (want 34)" % chip_w
+	var mid := (chip["c"] as Vector2).x * k
+	if absf(mid - (w - 116.0)) > 0.6:
+		err = "the row centred at %.1f (want W − 116)" % mid
+	var left := ((c1["c"] as Vector2).x - float(c1["half"]) - float(c1["r_art"])) * k
+	var right := ((c2["c"] as Vector2).x + float(c2["half"]) + float(c2["r_art"])) * k
+	if absf(right - left - 194.0) > 0.8:
+		err = "the row %.1f CSS px wide (want 194)" % (right - left)
+	var row_bottom := ((c1["c"] as Vector2).y + float(c1["r_art"])) * k
+	var top_row := ((tc._btn["skill2"]["c"] as Vector2).y - float(tc._btn["skill2"]["r_art"])) * k
+	if absf(top_row - row_bottom - 10.0) > 0.6:
+		err = "the row's bottom %.1f CSS px above the top row (want 10)" % (top_row - row_bottom)
+	# a touch on the chip: no press
+	tc._down(7, chip["c"])
+	if tc.input.peek("cond_more") or String(tc._touch.get(7, {}).get("role", "")) == "button":
+		err = "the upright chip took a touch"
+	_free(tc)
+	TouchControls.style = was
+	return err
+
+
+func test_turning_the_phone_lets_go_of_what_was_held() -> String:
+	var tc := _controls(Vector2(1726, 720), 0.5)
+	var stick: Vector2 = tc._btn["stick"]["c"]
+	tc._down(0, stick)
+	tc._drag(0, stick + Vector2(60, -40), Vector2(60, -40))
+	tc._down(1, tc._btn["attack"]["c"])
+	var err := ""
+	if tc.input.touch_move == Vector2.ZERO or not tc.input.is_held("attack"):
+		err = "the stick and ATTACK were not held before the turn"
+	tc.size = PHONE
+	tc.css_override = CSS
+	tc._layout()
+	if err == "":
+		if tc.input.touch_move != Vector2.ZERO or tc.input.touch_rim:
+			err = "the stick still moves him after the turn"
+		elif tc.input.is_held("attack"):
+			err = "ATTACK is still held after the turn"
+		elif not tc._touch.is_empty() or tc._stick_index != -1:
+			err = "touches from the other layout are still held"
+	# the press made before the turn stays in the buffer: the strike it began runs on
+	if err == "" and not tc.input.peek("attack"):
+		err = "the press made before the turn was dropped"
+	_free(tc)
+	return err
+
+
+func test_the_upright_hud_row() -> String:
+	var hud := CombatHud.new()
+	_tree().root.add_child(hud)
+	hud.size = PHONE
+	hud.layout(true, CSS, Vector4.ZERO)
+	var r := hud.rects()
+	var err := ""
+	var m: Rect2 = r["menu"]
+	var mc := Rect2(m.position * CSS, m.size * CSS)
+	if mc.position.distance_to(Vector2(10, 10)) > 0.6 or mc.size.distance_to(Vector2(64, 40)) > 0.6:
+		err = "MENU at %s CSS px (want 10, 10, 64 × 40)" % mc
+	var p: Rect2 = r["player"]
+	if absf(p.position.x * CSS - 84.0) > 0.6 or absf(p.size.x * CSS - 100.0) > 0.6:
+		err = "his bar from %.1f, %.1f wide (want 84, 100)" % [p.position.x * CSS, p.size.x * CSS]
+	var t: Rect2 = r["target"]
+	if absf(t.position.x * CSS - 194.0) > 0.6 or absf(t.size.x * CSS - 184.0) > 0.6:
+		err = "the target's box from %.1f, %.1f wide (want 194, 184)" % [t.position.x * CSS, t.size.x * CSS]
+	if t.end.x * CSS > 390.0 - 10.0 + 0.6:
+		err = "the target's box ends %.1f CSS px from the right edge (want 10)" % (390.0 - t.end.x * CSS)
+	if t.position.y * CSS < 10.0 - 0.6 or t.end.y > m.end.y + 0.5:
+		err = "the target's name and bar leave the row"
+	if absf((p.position.y + p.size.y * 0.5) - (m.position.y + m.size.y * 0.5)) > 0.6:
+		err = "his bar is not level with MENU's middle"
+	hud.layout(false, 0.5, Vector4.ZERO)
+	var back: Dictionary = hud.rects()
+	if (back["menu"] as Rect2) != Rect2(28, 24, 160, 64) or (back["player"] as Rect2).size.x != 240.0:
+		err = "turned back, the HUD is not as approved sideways"
+	hud.free()
+	return err
+
+
+## A rig framing him at the origin and the automaton `apart` m straight ahead, upright, settled.
+func _rig(apart: float) -> Dictionary:
+	var root := _tree().root
+	var player := Node3D.new()
+	root.add_child(player)
+	var foe := Node3D.new()
+	root.add_child(foe)
+	foe.global_position = Vector3(0, 0, -apart)
+	var rig := CameraRig.new()
+	rig.target = player
+	root.add_child(rig)
+	rig.portrait = true
+	rig.screen = PHONE
+	rig.css = CSS
+	rig.hud_bottom = 50.0 / CSS
+	rig.yaw = 0.0
+	rig.focus = foe
+	rig.mode = CameraRig.Mode.COMBAT
+	rig.settle()
+	return {"rig": rig, "player": player, "foe": foe}
+
+
+func _done(d: Dictionary) -> void:
+	for k: String in ["rig", "player", "foe"]:
+		(d[k] as Node).free()
+
+
+## Where world point `p` falls on the upright screen for the rig's camera (fraction of the height from the top; x px).
+static func _on_screen(rig: CameraRig, p: Vector3) -> Vector2:
+	var l := rig.cam.global_transform.affine_inverse() * p
+	var tv := tan(deg_to_rad(rig.cam.fov) * 0.5)
+	var th := tv * PHONE.x / PHONE.y
+	return Vector2((l.x / (-l.z * th) + 1.0) * 0.5 * PHONE.x, (1.0 - l.y / (-l.z * tv)) * 0.5)
+
+
+func test_upright_b_draws_back_as_they_part() -> String:
+	var err := ""
+	for row: Array in [[3.0, 8.2], [5.5, 8.2], [7.0, 8.74], [9.0, 9.46], [10.5, 10.0]]:
+		var d := _rig(float(row[0]))
+		var rig: CameraRig = d["rig"]
+		var base := CameraRig.P_NEAR + rig.far_pull
+		if absf(base - float(row[1])) > 0.011:
+			err = "%.1f m apart: B's distance %.2f m (want %.2f)" % [row[0], base, row[1]]
+		if rig.distance() > CameraRig.P_DIST_MAX + 0.001 or absf(rig.cam.fov - 52.0) > 0.01 or absf(rig.elevation() - 32.0) > 0.01:
+			err = "%.1f m apart: %.2f m, %.1f°, pitch %.1f° (want ≤ 10.4 m, 52°, 32°)" % [row[0], rig.distance(), rig.cam.fov, rig.elevation()]
+		_done(d)
+		if err != "":
+			break
+	return err
+
+
+func test_upright_the_approved_scene_is_composed_as_gpt_set() -> String:
+	var d := _rig(2.5)
+	var rig: CameraRig = d["rig"]
+	var feet := _on_screen(rig, Vector3(0, 0, 0))
+	var head := _on_screen(rig, Vector3(0, 1.68, -2.5)) # (the automaton's head: its crown 1.8 m less 0.12)
+	var crown := _on_screen(rig, Vector3(0, 1.8, -2.5))
+	var err := ""
+	if feet.y < 0.50 or feet.y > 0.53:
+		err = "his feet %.1f %% from the top (want 50–53 %%)" % (feet.y * 100.0)
+	elif head.y < 0.20 or head.y > 0.23:
+		err = "the automaton's head %.1f %% from the top (want 20–23 %%)" % (head.y * 100.0)
+	elif crown.y * PHONE.y * CSS < 50.0 + 24.0:
+		err = "the automaton's crown %.1f CSS px from the top (want at least 24 below the HUD's 50)" % (crown.y * PHONE.y * CSS)
+	elif rig.guard > 0.001:
+		err = "the guard added %.2f m in the approved scene" % rig.guard
+	_done(d)
+	return err
+
+
+func test_upright_exploring_keeps_his_feet_where_the_fight_puts_them() -> String:
+	var d := _rig(2.5)
+	var rig: CameraRig = d["rig"]
+	rig.focus = null
+	rig.mode = CameraRig.Mode.EXPLORATION
+	rig.settle()
+	var feet := _on_screen(rig, Vector3(0, 0, 0))
+	var err := ""
+	if absf(rig.distance() - 8.8) > 0.01 or absf(rig.cam.fov - 55.0) > 0.01 or absf(rig.elevation() - 35.0) > 0.01:
+		err = "exploring at %.2f m, %.1f°, pitch %.1f° (want 8.8 m, 55°, 35°)" % [rig.distance(), rig.cam.fov, rig.elevation()]
+	elif feet.y < 0.50 or feet.y > 0.55:
+		err = "exploring, his feet %.1f %% from the top (want about the fight's 52–53 %%)" % (feet.y * 100.0)
+	_done(d)
+	return err
+
+
+func test_upright_the_assist_never_turns() -> String:
+	var d := _rig(2.5)
+	var rig: CameraRig = d["rig"]
+	var circles: Array[Vector3] = [Vector3(PHONE.x * 0.5, PHONE.y * 0.3, 2000.0)] # (a control over the whole screen)
+	var none: Array[Rect2] = []
+	rig.set_controls(circles, none, CSS)
+	var yaw0 := rig.yaw
+	for i in 60:
+		rig._update(1.0 / 30.0, false)
+	var err := ""
+	if rig.assists > 0 or absf(rig.yaw - yaw0) > 0.0001:
+		err = "upright, the assist turned the camera %.2f°" % rad_to_deg(rig.yaw - yaw0)
+	_done(d)
+	return err

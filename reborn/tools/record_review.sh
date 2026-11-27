@@ -44,6 +44,17 @@ phone() { # name, width, the game's own arguments...  (720 tall: the Android pho
 	rm -f reborn/override.cfg
 }
 
+# (M4.3-P) the phone held upright: the iPhone 14 in Safari, 390 × 664 CSS px — recorded 750 × 1280 (the game takes the
+# upright layout from the window's shape), the controls as on that phone (`--iphone-up`).
+upright() { # name, the game's own arguments...
+	local name=$1
+	shift 1
+	printf '[display]\n\nwindow/size/window_width_override=750\nwindow/size/window_height_override=1280\n' \
+		> reborn/override.cfg
+	record "$name" 750 1280 "$@"
+	rm -f reborn/override.cfg
+}
+
 # (M4.2-A2's close, GPT's v2.4 / v2.5) at both phones' shapes: the distance between them changing continuously — the
 # walk in from 12 m across the 9 m, Rising Slash and the aerial pursuit, the walk out past 10.5 m and back in — and the
 # column pass with the fading on and the camera's new rule. Their logs: the framing's changes and numbers, the camera
@@ -55,4 +66,11 @@ phone columns_iphone 1588 --demo --demo-columns-on --iphone
 for n in range_android range_iphone columns_android columns_iphone; do
 	grep -E "\[(CAMERA|COLUMNS|FRAMING)\]" "$T/$n.log" | tee "$OUT/m42c_${n}_camera.txt" || true
 	encode "$T/$n.avi" "$OUT/m42c_${n}.mp4"
+done
+# (M4.3-P) upright: the same takes — the walk in, Rising Slash and the pursuit, the walk out and back; the column pass
+upright range_up --demo --demo-range --iphone-up
+upright columns_up --demo --demo-columns-on --iphone-up
+for n in range_up columns_up; do
+	grep -E "\[(CAMERA|COLUMNS|FRAMING)\]" "$T/$n.log" | tee "$OUT/m43p_${n}_camera.txt" || true
+	encode "$T/$n.avi" "$OUT/m43p_${n}.mp4"
 done
