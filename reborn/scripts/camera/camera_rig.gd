@@ -97,6 +97,10 @@ const P_HEAD_CLEAR := 24.0 ## CSS px
 ## the combat framing is held only while he walks away): the aim lowered as well — at most this — the picture moved up,
 ## the pitch unchanged; eased like the pull back.
 const P_DROP_MAX := 0.15 ## m
+## Upright, while the two part (he walks away), B's distance and the guard look this far ahead along their parting —
+## the framing's own easing time (its rate 4/s): the eased camera then arrives where the margins need it as he does,
+## instead of trailing his walk (walking away it trailed 0.3–0.5 m: his feet came to 6 px over the controls).
+const P_LEAD := 0.25 ## s
 
 const PITCH_MIN := -45.0
 const PITCH_MAX := -30.0
@@ -159,6 +163,9 @@ var cleared := 0.0
 var far_pull := 0.0
 var guard := 0.0
 var drop := 0.0
+var lead := 0.0 ## (QA, upright) m ahead along their parting the framing looks now
+var _sep := -1.0 ## their distance apart last frame (upright, the lead's)
+var _sep_v := 0.0 ## how fast they part (m/s, eased)
 ## The target's name and bar on the screen (canvas px), told by the arena: the target is kept off it.
 var bar_rect := Rect2()
 ## (M4.3-P) Upright now — and, told by the arena with it: the primary controls' boxes his feet are kept clear of, the
@@ -469,14 +476,24 @@ func _update(delta: float, snap: bool) -> void:
 			# (GPT's v2.5) farther back as they part; then, only if still needed, a few cm more (upright: M4.3-P's)
 			var s := Vector2(target.global_position.x - focus.global_position.x,
 				target.global_position.z - focus.global_position.z).length()
+			var ahead := Vector3.ZERO
 			if portrait:
-				far_pull = clampf((s - FAR_FROM) * P_FAR_PULL, 0.0, P_FAR_MAX - P_NEAR)
+				# (P_LEAD: looking ahead along their parting, so the eased camera does not trail it)
+				if snap or _sep < 0.0 or delta <= 0.0:
+					_sep_v = 0.0
+				else:
+					_sep_v = lerpf(_sep_v, (s - _sep) / delta, 1.0 - exp(-delta * 8.0))
+				_sep = s
+				lead = clampf(_sep_v, 0.0, 8.0) * P_LEAD
+				var to := focus.global_position - target.global_position
+				ahead = Vector3(to.x, 0.0, to.z).normalized() * lead if s > 0.01 else Vector3.ZERO
+				far_pull = clampf((s + lead - FAR_FROM) * P_FAR_PULL, 0.0, P_FAR_MAX - P_NEAR)
 			else:
 				far_pull = clampf((s - FAR_FROM) * FAR_PULL, 0.0, FAR_MAX - C_NEAR)
 			want += far_pull
 			if lift <= 0.05: # (grounded: a target in the air has the airborne framing's own pull back)
 				if portrait:
-					var g := _guard_portrait(b, aim + Vector3(0.0, _height, 0.0), _fov, want)
+					var g := _guard_portrait(b, aim + Vector3(0.0, _height, 0.0), _fov, want, ahead)
 					guard = g.x
 					drop_goal = g.y
 				else:
@@ -495,6 +512,10 @@ func _update(delta: float, snap: bool) -> void:
 		if fallback and not _was_fallback:
 			fallbacks += 1
 	_was_fallback = fallback
+	if not (portrait and fixes): # (a new engagement starts its parting's measure afresh)
+		_sep = -1.0
+		_sep_v = 0.0
+		lead = 0.0
 	_dist = lerpf(_dist, want, k)
 	# (upright, option A) the aim's lowering eased like the distance; the aim moves with it at once (its own easing is
 	# the lowering's)
@@ -589,11 +610,13 @@ func _guard(b: Basis, center: Vector3, fov: float, base: float) -> float:
 ## P_DROP_MAX (the picture moved up, the pitch unchanged), at which, on the screen as the camera would project them:
 ## his framing points are all on it (EDGE px in) and his feet P_FEET_CLEAR px clear of the primary controls; none of
 ## the target's points falls on its name and bar; its crown (its framing box's top) P_HEAD_CLEAR px below the HUD's row.
-## `aim_c` is the aim with its height and no lowering. Returns (pull back, lowering); 0 almost always: B's distance for
+## `aim_c` is the aim with its height and no lowering; `ahead` moves the target where it will be (P_LEAD). Returns (pull back, lowering); 0 almost always: B's distance for
 ## the two's distance apart sees to it up to 9 m apart.
-func _guard_portrait(b: Basis, aim_c: Vector3, fov: float, base: float) -> Vector2:
+func _guard_portrait(b: Basis, aim_c: Vector3, fov: float, base: float, ahead: Vector3 = Vector3.ZERO) -> Vector2:
 	var mine := framing_points(target, b)
 	var its := framing_points(focus, b)
+	for i in its.size():
+		its[i] += ahead # (where the target will be P_LEAD s on, while they part)
 	var inner := Rect2(Vector2(EDGE, EDGE), screen - Vector2(EDGE, EDGE) * 2.0)
 	var bar := bar_rect.grow(BAR_CLEAR) if bar_rect.size != Vector2.ZERO else Rect2()
 	var keep: Array[Rect2] = []

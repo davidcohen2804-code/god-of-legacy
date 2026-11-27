@@ -395,3 +395,35 @@ func test_upright_the_controls_and_hud_fit_other_phones() -> String:
 			break
 	TouchControls.style = was
 	return err
+
+
+func test_upright_walking_away_the_margins_hold_through_the_far_band() -> String:
+	# (the camera eases: walking away it would trail the parting — the framing looks P_LEAD s ahead along it)
+	var d := _rig_far(8.0)
+	var rig: CameraRig = d["rig"]
+	var foe: Node3D = d["foe"]
+	var top := INF
+	for r: Rect2 in rig.feet_keepout:
+		if r.position.x < PHONE.x * 0.5 + 40.0 and r.end.x > PHONE.x * 0.5 - 40.0:
+			top = minf(top, r.position.y)
+	var worst_feet := INF
+	var worst_crown := INF
+	var at := ""
+	var dt := 1.0 / 30.0
+	while -foe.global_position.z < 10.45:
+		foe.global_position.z -= 1.9 * dt
+		rig._update(dt, false)
+		var s := -foe.global_position.z
+		if s >= 9.0:
+			var feet := (top - _on_screen(rig, Vector3(0, 0, 0)).y * PHONE.y) * CSS
+			var crown := _on_screen(rig, foe.global_position + Vector3(0, 1.9, 0)).y * PHONE.y * CSS - 50.0
+			if feet < worst_feet:
+				worst_feet = feet
+				at = "%.2f m apart (the camera %.2f m back, the aim lowered %.2f m)" % [s, rig.distance(), rig.drop]
+			worst_crown = minf(worst_crown, crown)
+	_done(d)
+	if worst_feet < 20.0 - 1.0:
+		return "walking away at 1.9 m/s, his feet came to %.1f CSS px over the controls at %s (want ≥ 20)" % [worst_feet, at]
+	if worst_crown < 24.0 - 1.0:
+		return "walking away at 1.9 m/s, the target's crown came to %.1f CSS px under the HUD (want ≥ 24)" % worst_crown
+	return ""
