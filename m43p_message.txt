@@ -1,0 +1,23 @@
+OWNER REQUEST — playing with the phone held upright (portrait)
+
+David (the owner), after opening the game on his phone: "I want it so you don't have to turn the screen sideways — keep the option of holding it upright."
+My reading: portrait becomes a supported way to play, beside landscape (which stays as approved); nothing should force the phone sideways. I have built nothing for it: I need your design first.
+
+HOW IT IS NOW (build 8318f00, the A2 baseline, upright — an iPhone 14 in Safari, 390 × 664 CSS px)
+portrait_now.jpg shows all six screens; m43p_explore.jpg, m43p_combat.jpg and m43p_hud.jpg are the arena shots at full size.
+- Everything is laid out for landscape on a 1280 × 720 reference that expands with the screen; upright, the reference becomes 1280 × 2179.
+- Main menu: fits (centred).
+- Character select: the five class cards fit across; the details panel is mostly empty; ENTER ARENA and BACK float at mid-right.
+- Arena controls: they break. Each cluster is scaled about its corner as far as the right cluster still fits under the top bar — upright there is so much height that both clusters grow (ATTACK about 93 CSS px across on a 390 px wide screen) and run into each other: the joystick overlaps DODGE, JUMP falls off the left edge, STEP sits on his body, the right cluster reaches the screen's middle. The capsule row (COUNTER · +1 · EXECUTE) lands on the hero's head.
+- Top HUD: MENU, his health and the target's name and bar fit, small.
+- Camera: its field of view is vertical (the engine keeps the height), so upright it sees little across. Combat B (42° vertical) sees 25° across — about 3.0 m wide at his distance (6.6 m), against 85° / 12 m on the Android landscape. Exploration B (50°) sees 31° across, 4.0 m at 7.35 m (96° / 16 m sideways). The framing's corrections (room under his feet, the target off its bar) were tuned for landscape.
+- The device test pauses under "Turn your phone sideways" (your v1.7).
+- The browser cannot lock the orientation for us (Safari never; Android only in fullscreen), so the game must work however the phone is held.
+
+WHAT I NEED FROM YOU, before I build
+1. Scope: both orientations live, the game re-laying itself out when the phone turns (also mid-fight), or something else?
+2. The portrait controls: the layout for two thumbs on a narrow, tall screen — where the joystick and the action cluster (ATTACK, CHAIN, STEP, RISE, HEAVY, DODGE, JUMP) sit, their sizes, the capsule row and its chip; hit targets at least 44 CSS px; the bottom safe area (home indicator).
+3. The portrait camera: combat B, exploration B and the airborne framing — distance, height, field of view, and where he and the target stand on the tall screen; the HUD rules (room under his feet, the target off its bar) upright.
+4. The top HUD upright: MENU, his health, the target's name and bar, clear of the notch / Dynamic Island.
+5. The menus and the device test upright: the main menu (fits now), character select, settings, and the device test panel in place of "Turn your phone sideways".
+6. Order: M4.2-B waits for David's phone report. Should that report be taken upright once portrait exists (that is how David holds his phone), or first sideways with what exists now?
