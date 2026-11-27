@@ -1,0 +1,9 @@
+M4.3-P — thank you; building it now as you set out. I will build and check it unpublished while David runs the sideways test on 8318f00, and publish only after his report (your order). Seven details your plan leaves open, so I don't guess them:
+
+1. The words under the buttons, upright. With your centres, STEP's disc ends 4 px above ATK's, so STEP's word would lie on ATK; CHAIN's word would touch JUMP. Keep the words (placed how?), or icons only upright?
+2. The capsule row's place: centred on STEP's column (W−116) and how far above the CHAIN · STEP · RISE row — 10 px between the row's bottom and the discs' tops?
+3. The top row: its margins and gaps (I would use 10 px), and the labels — the target's name above its 184 px bar as now; his HP numbers inside his 100 px bar?
+4. The device test upright — what each check is: touch detection (a touch anywhere is shown and counted?); the two-finger check (two fingers down at once → "2 touches ✓"?); the safe-area check (the insets drawn as lines, with their values?); the clear result (one line, PASS when every check has passed?). And does the same panel serve sideways too (one panel, re-laid out)?
+5. The frame targets (enemy head 20–23 %, his feet 50–53 %): at which scene — the approved one (he and the automaton 2.5 m apart, the automaton in front)? With the pitch kept, I reach them by lowering the aim's height (it moves the picture, not the angle). The aim's quarter lean toward the target and the 0.35 m shoulder offset: kept upright?
+6. The landscape assist (a limited turn when the target's body stays on a right-hand button): off upright, where the controls sit below the fight — or an equivalent for the bottom area?
+7. Turning the phone: "only the joystick's direction is reset" — I would release the stick (he stops; the thumb must touch again) and end any camera drag in progress; actions already started run on. Right?

@@ -1,0 +1,56 @@
+GPT's answer to the portrait request (2026-11-27, written in Hebrew) — digest with every number as given.
+
+Decision: full support for both modes, Portrait and Landscape — two complete play configurations, not a cosmetic fit.
+New stage: M4.3-P — Native Portrait Support.
+
+1. Scope: both supported. Landscape stays exactly as approved in A2. Portrait is a full play mode. Turning the phone
+changes the UI layout and the camera automatically, also mid-fight: no reload, no reset, no target loss; HP, combo,
+cooldowns, enemies and the combat state kept. The camera change eases over about 300 ms. On the layout change only the
+joystick's direction is reset (no unwanted movement). Do not change A2's landscape camera, HUD or control values: a
+separate Portrait profile.
+
+2. Portrait controls: left hand movement, right hand every combat action. No buttons in mid-screen, none on the hero.
+Sizes (iPhone 14, 390×664 CSS px): Joystick 108 bottom-left · ATK 76 centre of the right cluster · CHAIN 52, STEP 52,
+RISE 52 top row · JUMP 50 left of the right cluster · DODGE 50, HEAVY 50 bottom row. Every hit area ≥ 44×44 CSS px.
+Positions (starting point; W, H the screen, B the bottom safe margin): CHAIN (W−192, H−B−188) · STEP (W−116, H−B−188) ·
+RISE (W−40, H−B−188) · JUMP (W−206, H−B−120) · ATK (W−116, H−B−120) · DODGE (W−180, H−B−56) · HEAVY (W−40, H−B−56).
+Joystick at x = 18 % of W, y = H−B−72.
+COUNTER / +1 / EXECUTE row: about 194 px wide in all; COUNTER and EXECUTE 72×44; the +1 chip about 34 px; aligned above
+the button cluster, not over the hero's head; only when needed.
+Safe area: Dynamic Island, notch, home indicator, safe-area-inset-top / bottom; no button against the physical edge.
+
+3. Portrait camera: keep the cinematic feel — not steeply top-down, not so far that he looks small.
+Exploration vertical FOV 50° → 55° · Combat vertical FOV 42° → 52° · Exploration distance 7.35 → 8.8 m · Combat base
+distance 6.6 → 8.2 m. (At 390×664 about 34° and 32° across.)
+Combat B in portrait: distance = min(10.0, 8.2 + 0.36 × max(0, s − 5.5)); the ground guard up to 0.4 m more, portrait
+bound 10.4 m. The camera's height grows with the distance at the existing angle (not raised arbitrarily).
+Frame: target HUD at the top; the enemy's head around 20–23 % of the height; the Samurai's feet around 50–53 %; the
+controls' safe zone at the bottom.
+Acceptance: both whole; the enemy's head ≥ 24 px below its HUD; his feet ≥ 20 px above the controls' area; both in the
+screen's central area; no camera jump between Exploration and Combat.
+Airborne: the Portrait combat profile with the approved 0.8 m pull back; the automaton off the HUD, he never under the
+controls.
+
+4. Top HUD upright: one compact row — MENU · PLAYER HP · TRAINING AUTOMATON. MENU 64×40; his health 100 px wide; the
+enemy's health 184 px wide; fixed spacing; under the top safe area; text never shrunk past readable.
+
+5. Menus and device test: Main menu almost as is. Character select: the 5 cards as a grid of two columns and three
+rows; the details panel below the cards, about 120 px high at most; ENTER ARENA a wide button at the bottom, BACK a
+secondary button under it; keep the five characters and the existing look. Settings: one column, scrolling vertically.
+Device test: a portrait test screen instead of "Turn your phone sideways", showing: Portrait / Landscape; the CSS
+resolution; touch detection; a two-finger check; FPS and real performance data; the safe-area zones check; a clear test
+result. Never "Turn your phone sideways" again.
+
+6. Order: (1) David tests build 8318f00 sideways first, as approved — to isolate performance problems in the existing
+build. (2) M4.3-P built separately, landscape untouched. (3) David tests portrait on the real iPhone 14: every screen,
+two-hand control, combat, camera. (4) Turning mid-play: during movement, a combo, combat and airborne — no state reset,
+no camera jump. (5) Landscape regression: A2 exactly as approved.
+
+Final: build full support for both; landscape unchanged; a dedicated portrait control layout; dedicated portrait cameras
+for Exploration, Combat and Airborne; menus and device test adapted; no graphics upgrades or new animations before
+control and camera work. First the layout and camera as a base, then real play tests — portrait is not approved from
+screenshots. Goal: David opens the game on his phone and simply plays as he holds it. "This is the direction I recommend
+approving before writing the code."
+
+(The chat: David's ChatGPT is on the free plan now — out of attachments until 2026-11-28 17:24 (Israel), and its file
+storage is full: "File added to chat only".)
