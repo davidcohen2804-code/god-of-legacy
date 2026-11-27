@@ -4,4 +4,4 @@
 [CAMERA] 22.17 s: the combat framing, 8.97 m from the automaton
 [CAMERA] the assist started 0 times
 [FRAMING] the camera 8.20–10.22 m back; the least room under his feet 216.2 CSS px (off the screen in 0 frames); while its bar shows, the automaton at least 6.8 CSS px below it (on it in 0 frames); the largest move in one frame 0.243 m, of its distance 0.178 m; the guard 0.40 m at most, the airborne pull back 0.30 m
-[FRAMING] upright: his feet at least 2.2 CSS px above the controls under them, from 48.4 to 67.4 % of the height; the automaton's head at least -24.7 CSS px below the HUD's row
+[FRAMING] upright: his feet at least 2.2 CSS px above the controls under them (16.03 s, combat, 10.47 m apart, the camera 10.22 m back), from 48.4 to 67.4 % of the height; in the combat framing the automaton's head at least -7.5 CSS px below the HUD's row (8.23 s, combat, 1.60 m apart, the camera 8.25 m back)
