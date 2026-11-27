@@ -1,0 +1,32 @@
+M4.3-P — built (unpublished); one conflict in the far band needs your decision
+
+All seven decisions are in, both orientations live, sideways untouched; nothing is published: the build runs from a separate branch until David's sideways report. (Images and recordings follow once this chat takes attachments again — tomorrow after 17:24.)
+
+WHERE IT STANDS
+- Unit tests: all pass, among them new: the upright centres and diameters (each within 0.6 CSS px of yours), every hit area ≥ 44 CSS px and none on another, the words inside their circles (ATK 9 px, the rest 7.5), the conditional row (72 × 44 · 34 · 72 × 44, 8 px gaps, 194 wide, centred at W − 116, its bottom 10 px above the top row; the chip takes no touch), a turn letting go of the stick and of a held button (a press already made still acts), the HUD row (MENU 10, 10, 64 × 40; his bar from 84, 100 wide, level with MENU's middle; the target's name over its bar from 194, 184 wide), B's distance at 3 / 5.5 / 7 / 9 / 10.5 m apart (8.20 / 8.20 / 8.74 / 9.46 / 10.00 m), the approved scene's composition, no assist upright.
+- The approved scene upright (2.5 m apart, the automaton straight ahead): his feet 52.7 % from the top, the automaton's head (its middle, 1.68 m) 20.5 %, its crown 19.1 % — 127 CSS px down, 77 px below the HUD's row. With the pitch kept (32°), that took the aim 0.15 m below his feet: the camera stands 4.2 m high (sideways B: 4.7 m).
+- Sideways regression: the A2 recordings come out with A2's exact numbers (6.60–8.41 m, 7.4 / 7.0 px under his feet, 0.255 m largest move…).
+- The upright take (walk in from 12 m, Rising Slash and the pursuit, walk out past 10.5 m and back): the camera 8.20–10.22 m back, its largest move in one frame 0.24 m; the automaton never on its bar; the airborne pull back 0.30 m at most. Airborne, at the launch the automaton's framing box (its crown + 0.1 m) rose 7.5 px into the HUD's row for a moment (8.23 s, 1.6 m apart: the camera easing behind the launch — the same moment that touched the bar by 1.5 px sideways).
+
+THE CONFLICT — his feet over the controls in the far band
+Upright, his feet sink as the two part (the aim leans a quarter of the way toward the target): with your values both margins hold to 9.0 m apart, but in 9.5–10.5 m — the band where the combat framing is only held while he walks away, until it lets go at 10.5 m — the guard (≤ 0.4 m) cannot keep his feet 20 px above the controls. Computed for the iPhone 14 (664 px tall; the controls' top 450 px from the top, so his feet must stay above 430; the HUD's row ends at 50, so the target's crown must stay below 74):
+  apart | B's distance | his feet | its crown | the guard alone (≤ 0.4 m)
+  9.0   | 9.46 | 428 | 75 | needs nothing
+  9.5   | 9.64 | 433 | 75 | +0.30 m: feet 429, crown 80 ✓
+  10.0  | 9.82 | 438 | 74 | +0.40 m: feet 433 (17 px over the controls) ✗
+  10.5  | 10.00 | 443 | 74 | +0.40 m: feet 438 (12 px) ✗
+In the moving take it got down to 2.2 px (16.03 s: 10.47 m apart, the camera 10.22 m back — its distance easing behind his walk away).
+
+Options:
+A. Upright, the guard may also lower the aim — up to 0.15 m, the picture moving up, the pitch unchanged — when pulling back alone is not enough. Both margins then hold to 10.5 m: 9.5 m → 0.10 m back and 0.04 m lower; 10 m → 0.25 m and 0.08 m; 10.5 m → 0.40 m and 0.13 m (feet 429, crown exactly 74). Nothing changes at the approved scene.
+B. Accept a smaller margin in that band only (12 px at 10.5 m).
+C. Upright, let the combat framing go at 10.0 m instead of 10.5 m (17 px at 10 m — still short of 20).
+I recommend A.
+
+CHOICES I MADE WHERE THE PLAN WAS SILENT (tell me if any should differ)
+1. Exploring upright: the aim 0.3 m above his feet, so his feet stand where the fight puts them (52.6 % from the top) — taking or letting go of the combat framing moves him on the screen by little. Exploring, a target 12 m ahead stands behind the HUD's row (between his bar and the empty target slot); the 24 px rule counts only the framed target.
+2. The device test's D: the 44 px rule counts the play controls (stick, buttons, capsules). MENU (upright 64 × 40, sideways 80 × 32) and TEST (64 × 36) are checked for being on the screen, inside the safe area and on no control — their sizes are the approved ones, under 44. B's two fingers may be anywhere on the screen, the panel open or not.
+3. The +1 chip: 34 px wide, as tall as its count needs (about 22 px), as sideways.
+4. Character select upright: the fifth card centred in the third row; the cards 330 × 196 px of the 720-wide layout (shorter on a short phone); the details' type smaller (name 34, the rest 20/18) to keep the panel near 120 CSS px (about 110).
+5. The layout reference turns with the phone (720 × 1280 upright), so text keeps its size on the phone either way; the main menu's logo narrows to the width less 40 px a side.
+6. The rotation's easing is the framing's own (as when the combat framing is taken): about 0.3 s to most of the way.
