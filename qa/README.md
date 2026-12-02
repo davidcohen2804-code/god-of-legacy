@@ -1,4 +1,4 @@
-# God Of Legacy — automatic screenshots of build fc30a8b (2026-11-18 18:40 UTC)
+# God Of Legacy — automatic screenshots of build 4eab253 (2026-12-02 16:06 UTC)
 
 ### 1920_01_main_menu.jpg
 ![1920_01_main_menu.jpg](1920_01_main_menu.jpg)
