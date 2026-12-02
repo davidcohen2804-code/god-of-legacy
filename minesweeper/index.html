@@ -1577,6 +1577,7 @@ function renderLobby() {
   const dot = $('#o-dot'), st = $('#o-st');
   const site = !inClaude();
   $('#o-acct').hidden = !site;
+  $('#o-note').textContent = 'כדי לשחק יחד שלחו לחברים את הקישור לעמוד הזה. החדר שלכם יופיע להם ברשימה.' + (site ? '' : ' צריך להיות מחוברים ל־Claude.');
   if (site) {
     const signed = !!FB.user;
     $('#o-login').hidden = signed || !FB.fb; $('#o-who').hidden = !signed;
@@ -1888,6 +1889,7 @@ async function netLeave(silent) {
 /* ===================== the public site: Gmail sign-in and live rooms (Firebase) ===================== */
 const FB_CFG = {"apiKey": "AIzaSyDbD4ZgE7PDCR3Cp_2yCTTqM6iT4euotms", "authDomain": "shulat-hamokshim.firebaseapp.com", "databaseURL": "https://shulat-hamokshim-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "shulat-hamokshim", "storageBucket": "shulat-hamokshim.firebasestorage.app", "messagingSenderId": "247569725864", "appId": "1:247569725864:web:236267b678b4ff10e0059d"};
 const FB_VER = '11.0.2';
+const FB_HOSTED = /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
 const FB = { p: null, ready: null, user: null, prof: null, fb: null, room: null, saveT: null, rec: '' };
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.append(s); });
@@ -1896,10 +1898,12 @@ function fbInit() {
   if (!FB.p) {
     FB.p = (async () => {
       for (const m of ['app', 'auth', 'database']) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`);
-      const fb = window.firebase, app = fb.initializeApp(FB_CFG), auth = fb.auth(), db = fb.database();
+      const cfg = Object.assign({}, FB_CFG);
+      if (FB_HOSTED) cfg.authDomain = location.hostname; // same site as the page: sign-in works in every browser
+      const fb = window.firebase, app = fb.initializeApp(cfg), auth = fb.auth(), db = fb.database();
       FB.fb = { fb, app, auth, db };
       FB.ready = new Promise((res) => { let first = true; auth.onAuthStateChanged((u) => { fbUser(u).finally(() => { if (first) { first = false; res(); } }); }); });
-      auth.getRedirectResult().catch(() => {});
+      auth.getRedirectResult().then((r) => { if (sget('redir') && !(r && r.user) && !auth.currentUser) toast('הכניסה לא הושלמה. פתחו את הקישור ב־Chrome או ב־Safari ונסו שוב', 4500); sset('redir', ''); }).catch(() => { if (sget('redir')) toast('הכניסה לא הושלמה. פתחו את הקישור ב־Chrome או ב־Safari ונסו שוב', 4500); sset('redir', ''); });
       if (SCR === 'online') renderLobby();
       return FB.fb;
     })();
@@ -1949,9 +1953,11 @@ function fbSignIn() {
   if (!FB.fb) { toast('רגע, מתחבר…'); fbInit().catch(() => toast('אין חיבור, בדקו אינטרנט')); return; }
   const { fb, auth } = FB.fb, prov = new fb.auth.GoogleAuthProvider();
   prov.setCustomParameters({ prompt: 'select_account' });
+  const redirect = () => { sset('redir', '1'); auth.signInWithRedirect(prov).catch(() => { sset('redir', ''); toast('הכניסה לא הצליחה, נסו שוב'); }); };
+  if (FB_HOSTED) { redirect(); return; }
   auth.signInWithPopup(prov).catch((e) => {
     const c = e && e.code;
-    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') auth.signInWithRedirect(prov).catch(() => toast('הכניסה לא הצליחה, נסו שוב'));
+    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') redirect();
     else if (c !== 'auth/popup-closed-by-user' && c !== 'auth/cancelled-popup-request') toast('הכניסה לא הצליחה, נסו שוב');
   });
 }
