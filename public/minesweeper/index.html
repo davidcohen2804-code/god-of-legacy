@@ -737,6 +737,8 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 @media (max-height:700px){#jr .pbox.shop .invrow .it small{display:none}#jr .pbox.shop .invrow{padding:6px 10px}#jh .jside{top:calc(env(safe-area-inset-top,0px) + 30%)}}
 @media (max-width:360px){#jr .coinpill,#jr .pills .starpill{min-width:80px;font-size:16px}}
 
+.minesp.neg{background:rgba(220,20,60,.85);animation:tlow 1s 2}
+
 </style>
 </head>
 <body>
@@ -1603,7 +1605,7 @@ function act(i, kind){
   if (G.armed){ useBoost(G.armed, i); return; }
   if (kind === 'flag' || (G.mode === 'flag' && !c.open)){ toggleFlag(i); return; }
   if (c.open){ const ev = chordAt(G.B, i); if (ev) resolve(ev, i); return; }
-  if (c.flag){ AN[i].sh = NOW; snd('clink'); return; }
+  if (c.flag){ AN[i].sh = NOW; snd('clink'); if (!G.flagTip){ G.flagTip = 1; tip('Flagged! Long-press (or Flag mode) to remove the flag'); } return; }
   if (G.daily && !G.started && i !== G.B.start){ AN[i].sh = NOW; snd('clink'); tip('Start from the glowing tile — same start for everyone'); return; }
   const first = !G.started;
   const ev = openAt(G.B, i, null);
@@ -1617,7 +1619,25 @@ function toggleFlag(i){
   if (c.det){ AN[i].sh = NOW; return; }
   c.flag = !c.flag; AN[i].f = NOW; snd(c.flag ? 'flag' : 'unflag'); buzz(8);
   hudGoal();
-  if (c.flag) tutAfter('flag', i);
+  if (c.flag){ tutAfter('flag', i); later(() => stuckCheck(i), 1300); }
+}
+/* the board is solved except for safe tiles hidden under wrong flags: pop those flags and open them */
+function stuckCheck(origin){
+  if (!G || G.ended || G.fixing) return false;
+  const B = G.B, wrong = []; let left = 0;
+  for (const i of B.onIdx){ const c = B.cells[i]; if (c.open || c.mine) continue; if (c.flag) wrong.push(i); else left++; }
+  if (left || !wrong.length) return false;
+  G.fixing = true; tip('Oops — a flag was on a safe tile!');
+  wrong.forEach((i, n) => later(() => {
+    const c = B.cells[i]; if (c.open) return;
+    const [x, y] = cellXY(i);
+    c.flag = false; c.ice = 0; c.lock = false; AN[i].f = -1; AN[i].sh = NOW;
+    floatText(x, y - CS * .6, 'Safe!', {size: 22, c1: '#fff', c2: '#7ff0ff', stroke: '#0a3a6a', d: 1.1});
+    burst(x, y, 10, ['#ff2d55', '#ffffff', '#ffd25a'], 220, CS * .14, 700); snd('unflag');
+    if (n === wrong.length - 1) G.fixing = false;
+    resolve(openAt(B, i, null), i);
+  }, 450 + n * 380));
+  return true;
 }
 function resolve(ev, origin, viaBoost){
   if (!ev) return;
@@ -1711,6 +1731,7 @@ function checkEnd(origin){
   else if (L.goal === 'ice') done = iceLeft(B) === 0 || cleared;
   else if (L.goal === 'score') done = cleared;
   if (done) endLevel(true, '', origin);
+  else stuckCheck(origin);
 }
 function endLevel(win, why, origin){
   if (G.ended) return;
@@ -1826,7 +1847,7 @@ function goalText(){
 function hudGoal(){
   const [v, lbl] = goalText(), el = qs('#jg-goal');
   el.dataset.g = G.L.goal; qs('.gv', el).textContent = v; qs('.gl', el).textContent = lbl;
-  const fl = qs('#jg-flags'); if (fl){ let f = 0; for (const i of G.B.onIdx) if (G.B.cells[i].flag) f++; fl.textContent = String(G.B.mines - f); }
+  const fl = qs('#jg-flags'); if (fl){ let f = 0; for (const i of G.B.onIdx){ const c = G.B.cells[i]; if (c.flag || c.boom) f++; } const left = G.B.mines - f; fl.textContent = String(left); fl.parentNode.classList.toggle('neg', left < 0); if (left < 0 && !G.negTip){ G.negTip = 1; tip('Too many flags — one of them is on a safe tile'); } }
 }
 function hudTime(){
   const el = qs('#jg-time');
