@@ -109,6 +109,11 @@ button.pill{cursor:pointer}
 .empty{padding:14px;border-radius:16px;background:rgba(6,10,42,.45);border:2px dashed rgba(126,152,255,.35);color:#c3ccf5;font-size:15px;line-height:1.5}
 .code{display:flex;flex-direction:column;align-items:center;gap:8px}
 .acct{display:flex;align-items:center;gap:12px}
+.share{display:flex;flex-direction:column;gap:10px}
+a.gbtn{text-decoration:none}
+.share .prow{align-items:stretch}
+.linkbox{font:500 14px/1.3 Heebo,sans-serif;text-align:left;direction:ltr;min-height:46px}
+.panel.invite{background:linear-gradient(180deg,#ffdc63,#f0a516);color:#3a2200;border-color:#ffeaa6;font:700 17px/1.45 Rubik,sans-serif;text-align:center;padding:14px 16px}
 .acct .pic{width:54px;height:54px;border-radius:50%;flex:none;border:3px solid #ffd24a;object-fit:cover;background:#2338a8}
 .acct .av{width:54px;height:54px;font-size:24px}
 .acct .at{flex:1;display:flex;flex-direction:column;gap:2px}
@@ -329,6 +334,7 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 
   <section class="scr" id="s-online" hidden>
    <div class="topbar"><button class="ibtn" data-close aria-label="חזרה"></button><div class="pill"><span class="dot wait" id="o-dot"></span><span id="o-st">מתחבר…</span></div></div>
+   <div class="panel invite" id="o-inv" hidden></div>
    <div class="panel" id="o-acct" hidden>
     <div class="acct" id="o-who" hidden></div>
     <div id="o-login" hidden><p class="note" style="margin-bottom:14px">כדי לשחק אונליין נכנסים פעם אחת עם Gmail. ככה לכל אחד יש משתמש קבוע, והניצחונות והנקודות שלו נשמרים.</p><button class="gbtn white" id="o-google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>כניסה עם Google</button></div>
@@ -353,6 +359,10 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
    <div class="topbar"><button class="ibtn" id="w-x" aria-label="יציאה מהחדר"></button><button class="pill" id="w-pill" aria-label="העתקת קוד החדר"><span class="dot" id="w-dot"></span><span id="w-title">חדר</span><span id="w-copy"></span></button></div>
    <div class="panel">
     <div class="code"><span class="led" id="w-led"></span><small>קוד החדר – אפשר גם להקריא לחברים</small></div>
+    <div class="share">
+     <a class="gbtn green" id="w-wa" target="_blank" rel="noopener"><svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.6 2.6 2.9 10.1c-.9.4-.9 1.6 0 1.9l4.6 1.6 1.7 5.6c.3.9 1.4 1.1 2 .4l2.6-2.7 4.6 3.4c.7.5 1.7.1 1.9-.7L23 3.9c.2-.9-.6-1.6-1.4-1.3z"/><path fill="#1ea43a" d="m8.6 13.3 9.6-6.6-7.6 8.1-.4 3.1z"/></svg><span class="gt">שליחה בוואטסאפ<small>החבר לוחץ ונכנס ישר לחדר</small></span></a>
+     <div class="prow"><input class="ain linkbox" id="w-link" readonly dir="ltr" aria-label="קישור לחדר"><button class="gbtn blue small" id="w-copy2">העתקה</button></div>
+    </div>
     <div><span class="lbl">מי בחדר</span><div class="chips" id="w-chips"></div><p class="note" id="w-spec" hidden></p></div>
     <div id="w-set">
      <div><span class="lbl">גודל לוח</span><div class="seg" id="w-size"></div></div>
@@ -868,14 +878,19 @@ function go(h) {
 }
 function route() {
   const h = location.hash.slice(1);
-  if (h !== 'online' && NET.chan) netLeave(true);
+  const inv = /^room-(\d{4})$/.exec(h), onl = h === 'online' || !!inv;
+  if (!onl && NET.chan) netLeave(true);
+  if (inv && NET.code !== inv[1]) NET.invite = inv[1];
   if (h !== 'turns' && T.mode === 'local') tStop();
   closeDlg();
   if (h === 'classic') { show('classic'); if (!C.st) cNew(); }
   else if (h === 'turns') { if (T.mode === 'local' && T.game) show('turn'); else { show('setup'); renderSetup(); } }
-  else if (h === 'online') openOnline();
+  else if (onl) openOnline();
   else show('home');
 }
+const ARTIFACT_URL = 'https://claude.ai/artifact/UxMQfsygM5LjvD4gmT5J3w';
+function roomLink(code) { return (inClaude() ? ARTIFACT_URL : location.origin + location.pathname) + '#room-' + code; }
+function setHash(h) { try { history.replaceState(null, '', '#' + h); } catch (e) { /* sandbox */ } }
 function dialog({ title, body, buttons, retro, onOpen }) {
   const d = $('#dlg'); d.className = 'dlg' + (retro ? ' retro' : '');
   $('.dbox', d).className = 'dbox' + (retro ? '' : ' panel');
@@ -1429,14 +1444,18 @@ $('#t-x').addEventListener('click', () => {
 });
 $('#t-gear').addEventListener('click', (e) => openMenu([
   { t: 'צלילים', ck: SND.on, a: () => { SND.on = !SND.on; store.set('snd', SND.on); actx(); if (SND.on) play('sel'); } },
-  { t: 'איך משחקים', a: helpTurn }, '-',
+  { t: 'איך משחקים', a: helpTurn },
+  ...(T.mode === 'online' ? [{ t: 'העתקת הקישור לחדר', a: copyCode }] : []), '-',
   { t: T.mode === 'online' ? 'יציאה מהחדר' : 'יציאה מהמשחק', a: () => $('#t-x').click() },
 ], e.currentTarget, false));
 function copyCode() {
   if (!NET.code) return;
-  const code = NET.code;
-  try { navigator.clipboard.writeText(code).then(() => toast('קוד החדר הועתק: ' + code), () => toast('קוד החדר: ' + code)); } catch (e) { toast('קוד החדר: ' + code); }
+  const link = roomLink(NET.code), box = $('#w-link');
+  const manual = () => { if (SCR === 'wait') { box.focus(); box.select(); } toast('הקישור לחדר: ' + link, 5000); };
+  try { navigator.clipboard.writeText(link).then(() => toast('הקישור לחדר הועתק. שלחו אותו לחברים'), manual); } catch (e) { manual(); }
 }
+$('#w-copy2').addEventListener('click', copyCode);
+$('#w-link').addEventListener('focus', (e) => e.target.select());
 $('#t-pill').addEventListener('click', () => { if (T.mode === 'online') copyCode(); });
 $('#w-pill').addEventListener('click', copyCode);
 addEventListener('resize', () => { fxSize(); if (SCR === 'classic') cSize(); if (SCR === 'turn') tSize(); });
@@ -1597,6 +1616,11 @@ function renderLobby() {
     PCOL.forEach((c, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.setProperty('--pc', c); b.setAttribute('aria-label', 'צבע ' + PCN[k]); b.onclick = () => { NET.me.col = k; store.set('ocol', k); fbSaveMe(); renderLobby(); }; sws.append(b); });
   }
   [...sws.children].forEach((b, k) => b.classList.toggle('on', k === NET.me.col));
+  const iv = $('#o-inv');
+  iv.hidden = !NET.invite;
+  if (NET.invite) iv.textContent = site && !FB.user ? `הוזמנת לחדר ${NET.invite}. נכנסים עם Gmail ומצטרפים אוטומטית.` : !cleanName(NET.me.name, '') ? `הוזמנת לחדר ${NET.invite}. כתבו את השם שלכם ולחצו „כניסה” למטה.` : `מצטרפים לחדר ${NET.invite}…`;
+  if (NET.invite && !$('#o-code').value) $('#o-code').value = NET.invite;
+  setTimeout(tryInvite, 0);
   const L = $('#o-list'); L.textContent = '';
   const rooms = lobbyRooms();
   if (!rooms.length) {
@@ -1617,6 +1641,11 @@ function renderLobby() {
   }
 }
 $('#o-name').addEventListener('input', (e) => { NET.me.name = e.target.value; store.set('oname', NET.me.name); fbSaveMe(); });
+function tryInvite() {
+  const c = NET.invite;
+  if (!c || NET.chan || !NET.avail || SCR !== 'online' || !cleanName(NET.me.name, '')) return;
+  NET.invite = null; enter(c, false);
+}
 function needName() {
   if (cleanName(NET.me.name, '')) return false;
   toast('קודם כתבו את השם שלכם'); $('#o-name').focus(); return true;
@@ -1632,6 +1661,7 @@ async function enter(code, host, hostG) {
   try { NET.unsub.push(NET.chan.onPeers(() => netSync(), () => {})); } catch (e) { /* listener refused */ }
   pubSelf();
   clearInterval(NET.iv); NET.iv = setInterval(netTick, 300);
+  setHash('room-' + code);
   show('wait'); renderWait(); netSync();
 }
 $('#o-create').addEventListener('click', () => {
@@ -1648,7 +1678,8 @@ $('#o-join').addEventListener('click', () => {
 function pubSelf() { if (NET.role === 'h') pubHost(); else pubPlayer(); }
 function pubPlayer() {
   if (!NET.chan) return;
-  NET.chan.presence({ v: 1, r: 'p', u: NET.uid, nm: myName(), cl: NET.me.col, rq: NET.rq || null, aim: NET.aim, g: null }).catch(() => {});
+  NET.gi = NET.g ? NET.g.id : null;
+  NET.chan.presence({ v: 1, r: 'p', u: NET.uid, nm: myName(), cl: NET.me.col, rq: NET.rq || null, aim: NET.aim, gi: NET.gi, g: null }).catch(() => {});
   lobbyList(null);
 }
 function pubHost() {
@@ -1692,14 +1723,16 @@ function netSync() {
     if (hostStuck(best, now)) takeOver(now);
   } else if (best && best.me) { NET.lastHost = now; NET.hostUid = NET.uid; }
   else if (NET.g && NET.role !== 'h' && now - NET.lastHost > 5000) {
-    const first = NET.g.pl.find((s) => NET.peersBy.has(s[0]));
-    if (first && first[0] === NET.uid) {
+    const holders = NET.g.pl.filter((s) => { const p = NET.peersBy.get(s[0]); return s[0] === NET.uid || !!(p && p.presence && p.presence.gi === NET.g.id); });
+    const rank = holders.findIndex((s) => s[0] === NET.uid);
+    if (rank >= 0 && now - NET.lastHost > 5000 * (rank + 1)) {
       NET.g = JSON.parse(JSON.stringify(NET.g)); NET.g.ep++;
       NET.role = 'h'; NET.hostUid = NET.uid; NET.lastHost = now; NET.rq = null; NET.pend = null;
       pubHost(); toast('המארח יצא. עכשיו הטלפון שלך מנהל את החדר');
     }
   }
-  if (!NET.g) { if (now - NET.joinAt > 7000) { toast('לא נמצא חדר עם הקוד הזה'); netLeave(); } return; }
+  if (!NET.g) { if (now - NET.joinAt > 12000) { toast('לא נמצא חדר עם הקוד הזה'); netLeave(); } return; }
+  if (NET.role === 'p' && NET.gi !== NET.g.id) pubPlayer();
   applyG();
   if (NET.role === 'h' && NET.chan) hostTick(now);
 }
@@ -1838,6 +1871,11 @@ function hostAgain() {
 }
 function renderWait() {
   const g = NET.g;
+  if (NET.code) {
+    const link = roomLink(NET.code);
+    if ($('#w-link').value !== link) $('#w-link').value = link;
+    $('#w-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`בואו לשחק איתי שולה המוקשים! חדר ${NET.code}:\n${link}`);
+  }
   $('#w-title').textContent = 'חדר מספר: ' + (NET.code || '');
   led($('#w-led'), NET.code || '----', 4);
   const host = NET.role === 'h';
@@ -1883,7 +1921,7 @@ async function netLeave(silent) {
   closeDlg();
   lobbyList(null);
   if (ch) { try { await ch.leave(); } catch (e) { /* gone */ } }
-  if (!silent && location.hash === '#online') { show('online'); renderLobby(); }
+  if (!silent && /^#(online|room-\d{4})$/.test(location.hash)) { setHash('online'); show('online'); renderLobby(); }
 }
 
 /* ===================== the public site: Gmail sign-in and live rooms (Firebase) ===================== */
