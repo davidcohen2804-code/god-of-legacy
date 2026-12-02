@@ -3654,20 +3654,20 @@ function arenaAct(k, kind, tier){
       AR.ult = {k: fx, id: hero, t0: t + .95, seed: (Math.random() * 1e9) | 0, hit: false, src: k, tg};
       cutIn(AR.cut, hero, S.P[k].me ? ((PR.look || {})[hero] || {}).style : '');
       tg.forEach(j => { (P[j] || (P[j] = {})).hold = t + 1.95; });
-      arenaText(L[k].x, L[k].y - L[k].h - 30, ULTS[hero][1] + '!', heroOf(hero).col, 1.6);
+      arenaText(L[k].x, L[k].y - L[k].h * .45, ULTS[hero][1] + '!', '#fff', 1.6);
       return;
     }
     const nshot = tier >= 2 ? 3 : 1;
     tg.forEach(j => { for (let q = 0; q < nshot; q++) AR.shots.push({fx, from: k, to: j, t0: t + .16 + q * .13, d: fx === 'bolt' ? .26 : .4, last: q === nshot - 1, col: heroOf(hero).col});
       (P[j] || (P[j] = {})).hold = t + .16 + (nshot - 1) * .13 + .42; });
-    if (tier >= 2) arenaText(L[k].x, L[k].y - L[k].h - 26, ULTS[hero][0] + '!', '#ffe27a', 1.2);
+    if (tier >= 2) arenaText(L[k].x, L[k].y - L[k].h * .45, ULTS[hero][0] + '!', '#ffe27a', 1.2);
   } else if (kind === 'boom'){
     me.pose = 'hurt'; me.until = t + 1.3; me.hurt = t; me.hit = t; me.hold = 0;
     const l = L[k]; arenaRing(l.x, l.y - l.h * .45, l.h * .15, l.h * 1.1, '#ffb21a', 8, .55); arenaSpark(l.x, l.y - l.h * .45, 18, 'orange', l.h * 2.2, l.h * .16);
   } else if (kind === 'wrong'){ me.pose = 'scared'; me.until = t + 1; me.hurt = t; me.hit = t; me.hold = 0; }
   else if (kind === 'timeout'){ me.pose = 'scared'; me.until = t + 1; }
 }
-function arenaSay(k, txt, col){ const l = (AR.L || [])[k]; if (l) arenaText(l.x, l.y - l.h - 34, txt, col || '#ffe066', 1.4); }
+function arenaSay(k, txt, col){ const l = (AR.L || [])[k]; if (l) arenaText(l.x, l.y - l.h * .45, txt, col || '#ffe066', 1.4); }
 function arenaText(x, y, txt, col, d){ AR.fx.push({k: 't', x, y, txt, col, t0: nowS(), d: d || 1.2}); }
 function arenaRing(x, y, r0, r1, col, w, d){ AR.fx.push({k: 'r', x, y, r0, r1, col, w, t0: nowS(), d}); }
 function arenaSpark(x, y, n, col, spd, size){ for (let q = 0; q < n; q++){ const a = Math.random() * TAU, v = spd * (.3 + Math.random() * .7); AR.fx.push({k: 'g', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, col, s: size * (.5 + Math.random() * .7), t0: nowS(), d: .45 + Math.random() * .35}); } }
