@@ -415,6 +415,15 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 #app.jx ~ .menu.arc hr{border-top-color:#e6dcff}
 #app.jx ~ .menu.arc button:active,#app.jx ~ .menu.arc button:focus-visible{background:#efe6ff}
 #t-cut{position:fixed;z-index:50}
+@media (max-height:700px){
+  #app.jx .topbar .ibtn{width:40px;height:40px}
+  #app.jx .topbar .pill,#app.jx .mpill{min-height:40px;height:40px}
+  #app.jx .actbar{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  #app.jx .actbar .inner{padding:7px 8px;gap:6px}
+  #app.jx .status{min-height:24px;font-size:17px}
+  #app.jx .acts .gbtn{min-height:52px}
+  #app.jx .acts .gbtn .gi{width:32px;height:32px}
+}
 #app.jx .shake{animation:jshake .3s linear}
 @keyframes jshake{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
 #app.jx #t-title,#app.jx #w-title{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1778,6 +1787,7 @@ function drawFx(){
 let AC = null, AMAS = null, ANZ = null, SND = true;
 try { SND = localStorage.getItem('msj-snd') !== '0'; } catch (e) {}
 function aInit(){
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch (e) {}
   if (AC){ if (AC.state === 'suspended') AC.resume(); sfxLoad(); return; }
   try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = new C(); AMAS = AC.createGain(); AMAS.gain.value = .5; AMAS.connect(AC.destination);
     const n = AC.sampleRate | 0; ANZ = AC.createBuffer(1, n, AC.sampleRate); const d = ANZ.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null; }
@@ -1922,7 +1932,7 @@ function resolve(ev, origin, viaBoost){
     }
     if (n >= 8){
       const bonus = Math.round(n * n * .6 / 10) * 10; total += bonus;
-      later(() => { floatText(GW / 2, stageMid() + 30, `Chain ×${n}  +${bonus}`, {size: 20, d: 1.1, c1: '#fff', c2: '#7ff0ff', stroke: '#1b2a8f', vy: -14}); }, Math.min(500, maxD * 32));
+      if (!stageSmall()) later(() => { floatText(GW / 2, stageMid() + 30, `Chain ×${n}  +${bonus}`, {size: 20, d: 1.1, c1: '#fff', c2: '#7ff0ff', stroke: '#1b2a8f', vy: -14}); }, Math.min(500, maxD * 32));
       if (n >= 25 && !G.cascGift){ G.cascGift = true; later(() => giveBoost(null, ox, oy, 'Chain bonus!'), 600); }
     } else floatText(ox, oy - CS * .4, '+' + pts, {size: 15 + Math.min(9, G.combo), d: .8});
     addScore(total);
@@ -1973,7 +1983,7 @@ function addScore(v){ if (G) G.score += v; }
 /* gifts are coins now (chests, huge chains, long combos) */
 function giveBoost(k, x, y, label){
   const n = label && label.indexOf('Chain') === 0 ? 25 : k ? 20 : 15, gr = cvF.getBoundingClientRect();
-  floatText(GW / 2, stageMid() - 26, (label ? label + '  ' : '') + '+' + n + ' coins', {size: 19, c1: '#fff7c2', c2: '#ffb21a', stroke: '#6a2a00', d: 1.2, vy: -12});
+  floatText(GW / 2, stageSmall() ? stageMid() : stageMid() - 26, (label ? label + '  ' : '') + '+' + n + ' coins', {size: 19, c1: '#fff7c2', c2: '#ffb21a', stroke: '#6a2a00', d: 1.2, vy: -12});
   sparkle(x, y, 6, 'gold', 120, CS * .35); snd('coin', 4);
   giveCoins(n, gr.left + x, gr.top + y);
 }
@@ -2145,9 +2155,10 @@ function updTray(){
   const t = qs('#jg-armtip'); if (G && G.armed){ t.hidden = false; t.textContent = (G.armed === 'light' ? 'Tap a row — ' : 'Tap a tile — ') + skName(G.armed) + (G.armed === 'light' ? ' opens it' : G.armed === 'radar' ? ' reveals around it' : ' clears around it'); } else t.hidden = true;
 }
 function pulse(sel){ const el = qs(sel); if (!el) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
-function comboWord(w){ snd('combo', Math.min(12, G.combo)); const y = stageMid(); floatText(GW / 2, y, w, {size: 30, d: 1.1, c1: '#fffbe0', c2: '#ffb21a', stroke: '#7a1aa8', vy: -16, pop: .8}); }
+function comboWord(w){ snd('combo', Math.min(12, G.combo)); const y = stageMid(); floatText(GW / 2, y, w, {size: stageSmall() ? 22 : 30, d: 1.1, c1: '#fffbe0', c2: '#ffb21a', stroke: '#7a1aa8', vy: stageSmall() ? -6 : -16, pop: .8}); }
 /* the middle of the hero stage (or just above the board when there is no stage) */
-function stageMid(){ return G && G.stage ? (G.stage.y0 + G.stage.y1) / 2 + 6 : Math.max(40, BY - 34); }
+function stageMid(){ if (!(G && G.stage)) return Math.max(40, BY - 34); const s = G.stage; return s.y1 - s.y0 < 110 ? s.y0 + 14 : (s.y0 + s.y1) / 2 + 6; }
+const stageSmall = () => !!(G && G.stage && G.stage.y1 - G.stage.y0 < 110);
 let tipTO = 0;
 function tip(t){ const el = qs('#jg-tip'); el.textContent = t; el.style.top = (G && G.stage ? G.stage.y0 + 50 : BY - 44) + 'px'; el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(tipTO); tipTO = setTimeout(() => { el.hidden = true; }, 2200); }
 function flashScreen(k){ const f = qs('#jg-flash'); f.className = ''; void f.offsetWidth; f.className = k; }
@@ -2202,10 +2213,13 @@ function layoutGame(){
   /* tutorial levels keep a band above the controls for the coach, so tips never cover the tiles */
   const coach = G.L.tut ? 78 : 0, bot = trayTop - coach;
   const B = G.B, avail = bot - top, csW = Math.min((GW - 24) / B.w, 58);
-  /* the battle stage above the board: your hero vs. the bomb */
-  let cs = Math.floor(Math.min(csW, (avail - (PR.hero ? 126 : 0)) / B.h)); if (cs < 26) cs = Math.floor(Math.min(csW, avail / B.h));
+  /* the board is never smaller than the same board on the Classic screen; the hero stage takes what is left above it */
+  const csClassic = Math.max(16, Math.min(42, Math.floor((GW - 60) / B.w)));
+  let cs = Math.floor(Math.min(csW, (avail - (PR.hero ? 126 : 0)) / B.h));
+  if (cs < csClassic) cs = Math.floor(Math.min(csW, Math.max(csClassic, (avail - (PR.hero ? 60 : 0)) / B.h)));
+  cs = Math.max(16, Math.min(cs, Math.floor(avail / B.h)));
   CS = cs; const boardH = CS * B.h;
-  let stage = PR.hero ? Math.min(230, avail - boardH) : 0; if (stage < 96) stage = 0;
+  let stage = PR.hero ? Math.min(230, avail - boardH) : 0; if (stage < 58) stage = 0;
   BX = (GW - CS * B.w) / 2; BY = top + stage + Math.max(0, (avail - stage - boardH) / 2);
   G.stage = stage ? {y0: top - 2, y1: BY - 6} : null;
   G.coachB = GH - trayTop + 2;
@@ -2439,7 +2453,7 @@ const JR = {
   audio: () => { aInit(); if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); sfxLoad(); },
   sfx: (n, k) => { aInit(); sfxLoad(); if (!AC || AC.state !== 'running' || !SFXB) return false; if (n === 'winjingle'){ if (SND) sample('win', .9); return true; } snd(n, k); return true; }, setHero: (id) => { if (!HEROES.some(h => h.id === id)) return; PR.hero = id; look(); saveP(); heroArt(id); }, heroes: () => HEROES.map(h => ({id: h.id, name: h.name, col: h.col})),
   onLogin(r){ cloudMerge(r); }, onAuth(){ const u = JR.cloud && JR.cloud.user && JR.cloud.user(); if (!qs('#jr-pop').hidden && qs('.pbox.acct')){ if (u && PR.signup && !qs('#jo').hidden){ closePop(); showHome(true); } else if (u && PR.signup && qs('#jh').hidden && qs('#jm').hidden && qs('#jg').hidden){ closePop(); showHome(true); } else accountPopup(); } },
-  get state(){ return {G, PR, LEVELS}; },
+  get state(){ return {G, PR, LEVELS, CS, BY}; },
   _t: {showOnboard, bagPopup, heroReact, heroAttack, homeAsk, pausePopup, G: () => G, startLevel, startDaily, shopPopup, dailyPopup, dailyRewardPopup, boardPopup, accountPopup, installPopup, cloudMerge, drState, act, useBoost, armBoost, endLevel, toMap, openAt: (i) => act(i, 'tap'), flag: (i) => act(i, 'flag')},
 };
 
@@ -2481,7 +2495,10 @@ function musicOff(){ MUS.want = ''; if (MUS.cur && AC){ const o = MUS.cur, t = A
 function duck(sec){ if (!MUS.gain || !AC) return; const t = AC.currentTime, g = MUS.gain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.15, t, .08); g.setTargetAtTime(1, t + sec, .6); }
 function setMusicOn(v){ MUS.on = v; try { localStorage.setItem('msj-mus', v ? '1' : '0'); } catch (e) {} if (MUS.cur && AC) MUS.cur.g.gain.setTargetAtTime(v ? MVOL[MUS.cur.name] : 0, AC.currentTime, .2); }
 function sample(name, vol){ if (!AC || !SND) return; loadBuf(name).then(b => { if (!b || AC.state !== 'running') return; const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = vol; s.connect(g); g.connect(AC.destination); s.start(); }); }
-function unlockAudio(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} acEarly(); if (AC && AC.state !== 'running'){ AC.resume().then(() => { if (MUS.want) music(MUS.want); }).catch(() => {}); } else if (MUS.want && !MUS.cur) music(MUS.want); }
+/* 'ambient': the game's sounds mix with other apps (a TikTok live, music) instead of stopping them */
+function mixAudio(){ try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch (e) {} }
+mixAudio();
+function unlockAudio(){ mixAudio(); acEarly(); if (AC && AC.state !== 'running'){ AC.resume().then(() => { if (MUS.want) music(MUS.want); }).catch(() => {}); } else if (MUS.want && !MUS.cur) music(MUS.want); }
 
 /* ---------- boot ---------- */
 let booted = false;
@@ -3267,7 +3284,7 @@ function heroAttack(tier){
   const p = stageXY(), h = heroOf(PR.hero);
   later(() => shoot(true), 300); later(() => shoot(true), 430); snd('special');
   fxRing(ST.fx, NOW, p.hx, p.y - p.h * .45, p.h * .16, p.h * .55, h.col, 5, .45);
-  fxText(ST.fx, NOW, GW / 2, p.y - p.h * .5, ULTS[PR.hero][0] + '!', '#ffe27a', 1.1, 22);
+  if (!p.compact) fxText(ST.fx, NOW, GW / 2, p.y - p.h * .5, ULTS[PR.hero][0] + '!', '#ffe27a', 1.1, 22);
 }
 /* ---------- ultimates ---------- */
 const ULT = {k: null, id: '', t0: 0, hit: false, to: 0, seed: 1};
@@ -3299,10 +3316,10 @@ function foeHP(){
   if (L.goal === 'ice'){ const n = iceLeft(B); if (B.placed && G.ice0 == null) G.ice0 = n; if (G.ice0) k = Math.max(k, 1 - n / G.ice0); }
   return Math.max(0, 1 - k);
 }
-function hpBar(g, x, y, w, v, trail, cols, name, right, segs, hit){
-  const h = 13, t = NOW, fl = t - hit < .35 ? 1 - (t - hit) / .35 : 0;
+function hpBar(g, x, y, w, v, trail, cols, name, right, segs, hit, small){
+  const h = small ? 10 : 13, t = NOW, fl = t - hit < .35 ? 1 - (t - hit) / .35 : 0;
   g.save();
-  g.font = "16px 'Lilita One', Fredoka, sans-serif"; g.textBaseline = 'alphabetic'; g.textAlign = right ? 'right' : 'left'; g.lineJoin = 'round';
+  g.font = (small ? 13 : 16) + "px 'Lilita One', Fredoka, sans-serif"; g.textBaseline = 'alphabetic'; g.textAlign = right ? 'right' : 'left'; g.lineJoin = 'round';
   g.lineWidth = 4; g.strokeStyle = '#1a0840'; g.strokeText(name, right ? x + w : x, y - 4); g.fillStyle = '#fff'; g.fillText(name, right ? x + w : x, y - 4);
   rrPath(g, x - 3, y - 3, w + 6, h + 6, 9); g.fillStyle = '#1a0840'; g.fill();
   rrPath(g, x, y, w, h, 6.5); g.fillStyle = '#3a2470'; g.fill();
@@ -3322,11 +3339,18 @@ function drawBars(g, p){
   hp.me = me; hp.foe = foe;
   hp.meT = hp.meT > me ? Math.max(me, hp.meT - dt * (NOW - hp.meHit > .5 ? .9 : 0)) : me;
   hp.foeT = hp.foeT > foe ? Math.max(foe, hp.foeT - dt * (NOW - hp.foeHit > .45 ? .7 : 0)) : foe;
+  if (p.compact){ const y = (s.y0 + s.y1) / 2 + 4, x0 = p.hx + p.h * .42, x1 = p.ox - p.h * .42, w = Math.max(40, (x1 - x0) / 2 - 10);
+    hpBar(g, x0, y, w, me, hp.meT, ['#8dff6a', '#28b43c'], heroOf(PR.hero).name, false, 3, hp.meHit, true);
+    hpBar(g, x1 - w, y, w, foe, hp.foeT, ['#ffa06a', '#e0283c'], G.L.boss ? 'Boom King' : 'Bomb', true, 1, hp.foeHit, true); return; }
   const w = Math.min(160, GW * .36), y = s.y0 + 26, m = 14;
   hpBar(g, m, y, w, me, hp.meT, ['#8dff6a', '#28b43c'], heroOf(PR.hero).name, false, 3, hp.meHit);
   hpBar(g, GW - m - w, y, w, foe, hp.foeT, ['#ffa06a', '#e0283c'], G.L.boss ? 'Boom King' : 'Bomb', true, 1, hp.foeHit);
 }
-function stageXY(){ if (!G || !G.stage) return null; const s = G.stage, h = (s.y1 - s.y0 - 36) * .98; return {h, hx: GW * .24, ox: GW * .78, y: s.y1 - 2}; }
+function stageXY(){
+  if (!G || !G.stage) return null; const s = G.stage, sh = s.y1 - s.y0;
+  if (sh < 110){ const h = (sh - 4) * .98; return {h, hx: 14 + h * .32, ox: GW - 14 - h * .36, y: s.y1 - 2, compact: true}; }
+  const h = (sh - 36) * .98; return {h, hx: GW * .24, ox: GW * .78, y: s.y1 - 2};
+}
 function shoot(quiet){
   const p = stageXY(); if (!p) return;
   const hero = heroOf(PR.hero); if (!quiet) snd('atk_' + hero.fx);
@@ -3769,6 +3793,9 @@ function arenaStop(){ cancelAnimationFrame(AR.raf); AR.raf = 0; AR.cv = null; AR
 /* where each hero stands: 2 players face each other; more stand in one or two rows, all turned to the middle */
 function arenaLayout(N, W, H){
   const out = [], foot = H - 20;
+  if (H < 110){ /* a short screen: small heroes at the edges, labels beside them */
+    if (N <= 2){ const h = H - 6; for (let k = 0; k < N; k++){ const x = N === 1 ? W / 2 : k ? W - 12 - h * .36 : 12 + h * .32; out.push({x, y: H - 2, h, flip: k === 1, bw: Math.max(44, W / 2 - h * .8 - 22), side: N === 1 ? 0 : k ? 1 : -1, compact: true}); } return out; }
+    const sl = W / N, h = Math.min(H - 24, sl * 1.25); for (let k = 0; k < N; k++) out.push({x: sl * (k + .5), y: H - 2, h, flip: (k + .5) > N / 2, bw: Math.min(96, sl - 6), small: true, top: true}); return out; }
   if (N <= 2){ const h = Math.min(H - 64, W * .4); for (let k = 0; k < N; k++) out.push({x: N === 1 ? W / 2 : W * (k ? .74 : .26), y: foot, h, flip: k === 1, bw: Math.min(150, W * .38), big: true}); return out; }
   if (N <= 5){ const sl = W / N, h = Math.min(H - 60, sl * 1.3); for (let k = 0; k < N; k++) out.push({x: sl * (k + .5), y: foot, h, flip: (k + .5) > N / 2, bw: Math.min(112, sl - 8)}); return out; }
   /* two rows: the back row stands in the gaps of the front row; back labels above the heads, front labels under the feet */
@@ -3873,7 +3900,8 @@ function arenaDraw(){
     const l = L[k], p = S.P[k], q = P[k], cur1 = k === cur, small = !!l.small;
     if (S.lobby){ const fs = small ? 12 : 15, y = l.low ? H - 8 : Math.max(fs + 4, l.y - l.h * 1.03 - 4); g.save(); g.font = `${fs}px 'Lilita One', Fredoka, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#1a0840';
       const nm = fitText(g, p.me ? p.name + ' (you)' : p.name, l.bw + 10); g.strokeText(nm, l.x, y); g.fillStyle = p.me ? '#ffe066' : '#fff'; g.fillText(nm, l.x, y); g.restore(); continue; }
-    const bw = l.bw, bh = small ? 7 : 11, by = l.low ? H - 11 : Math.max(small ? 21 : 30, l.y - l.h * (small ? 1.02 : 1.04) - 6), bx = Math.max(3, Math.min(W - bw - 3, l.x - bw / 2)), fs = small ? 11 : l.big ? 16 : 13;
+    const bw = l.bw, bh = small ? 7 : l.compact ? 9 : 11, by = l.compact ? H / 2 + 2 : l.top ? 21 : l.low ? H - 11 : Math.max(small ? 21 : 30, l.y - l.h * (small ? 1.02 : 1.04) - 6),
+      bx = l.compact ? (l.side > 0 ? l.x - l.h * .42 - bw : l.side < 0 ? l.x + l.h * .42 : l.x - bw / 2) : Math.max(3, Math.min(W - bw - 3, l.x - bw / 2)), fs = small ? 11 : l.big ? 16 : 13;
     g.save(); if (p.off) g.globalAlpha = .55;
     g.font = `${fs}px 'Lilita One', Fredoka, sans-serif`; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
     const sc = '★' + (S.score[k] | 0), scw = g.measureText(sc).width, nm = fitText(g, p.me && l.big ? p.name + ' (you)' : p.name, bw - scw - 6);
@@ -4049,6 +4077,7 @@ function setFace(el, k) { if (el._f !== k) { el._f = k; el.innerHTML = FACE[k]; 
 /* ===================== sound ===================== */
 const SND = { ctx: null, on: store.get('snd', true) };
 function actx() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch (e) { /* older browser */ }
   if (!SND.ctx) { try { const A = window.AudioContext || window.webkitAudioContext; if (A) SND.ctx = new A(); } catch (e) { SND.ctx = null; } }
   const c = SND.ctx;
   if (c && c.state === 'suspended') c.resume().catch(() => {});
@@ -4543,11 +4572,12 @@ function tSize() {
   const [iw, ih] = deskInner(), ar = $('#t-arena');
   const fitW = Math.floor((Math.min(iw, 520) - 22) / g.w);
   const chrome = $('#s-turn').offsetHeight - $('#t-bw').offsetHeight - ar.offsetHeight, avail = ih - chrome - 4;
-  let arH = clamp(Math.round(avail - g.h * Math.min(fitW, g.P > 2 ? 34 : 36)), 150, g.P > 5 ? 260 : 240);
-  if ((avail - arH) / g.h < 28) arH = clamp(Math.round(avail - g.h * 28), 100, arH);
+  /* the board gets the same cells as the Classic screen; the hero arena takes the rest of the height */
+  const want = Math.max(16, Math.min(42, fitW));
+  const arH = clamp(Math.round(avail - g.h * want), 58, g.P > 5 ? 260 : 240);
   ar.style.height = arH + 'px';
   const fitH = Math.floor((avail - arH) / g.h);
-  T.cs = Math.max(22, Math.min(50, fitW, fitH)); setCS(tB, T.cs); tRet();
+  T.cs = Math.max(16, Math.min(want, fitH)); setCS(tB, T.cs); tRet();
 }
 function tCell(i) {
   const g = T.game, el = T.cells[i], s = g.st[i];
