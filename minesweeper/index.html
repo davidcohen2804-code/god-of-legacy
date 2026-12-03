@@ -1017,6 +1017,8 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 #ja .ja-sk.hit .ja-ic{animation:jaHit .35s ease}
 #ja .ja-sk.s1::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(#ff8fd6 var(--ch,0deg),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));opacity:0;transition:opacity .12s;pointer-events:none}
 #ja .ja-sk.s1.charging::before{opacity:1}
+#ja .ja-sk.s0::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(#fff var(--ch,0deg),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));opacity:0;transition:opacity .12s;pointer-events:none}
+#ja .ja-sk.s0.holding::before{opacity:1}
 #ja .ja-sk.s1.full{box-shadow:0 5px 0 var(--sh),0 0 0 4px rgba(255,160,220,.55),0 0 26px 8px rgba(255,110,200,.75)}
 @keyframes jaHit{40%{filter:drop-shadow(0 0 8px #fff) brightness(1.4)}}
 #jr .opt.pink{background:linear-gradient(180deg,#ff9fd0,#e0448f);box-shadow:0 5px 0 #9a1a5e}
@@ -4006,7 +4008,7 @@ const SPECIES = {
 };
 const AK = .8, HERO_H = 128, WALK = 340, WORLD_R = 2100, CAM_Y = .64;
 const ADV = {on: false, raf: 0, cv: null, g: null, W: 0, H: 0, dpr: 1, z: 1, t: 0, last: 0, img: {}, ready: null, map: null,
-  hero: null, mons: [], fx: [], petals: [], storms: [], strikes: [], balls: [], rings: [], nums: [], cam: {x: 0, y: 0}, tap: {id: null}, joy: {id: null, on: false, dx: 0, dy: 0}, mark: null, keys: {}, aim: null, ts: 1, dark: 0, rt: 0, meteors: [], fields: [], shake: null, sk: [0, 0, 0], vig: null, intro: 0, flw: null};
+  hero: null, mons: [], fx: [], petals: [], storms: [], strikes: [], balls: [], rings: [], nums: [], cam: {x: 0, y: 0}, tap: {id: null}, joy: {id: null, on: false, dx: 0, dy: 0}, mark: null, keys: {}, aim: null, ts: 1, dark: 0, rt: 0, meteors: [], fields: [], shake: null, spin: null, hold0: null, sk: [0, 0, 0], vig: null, intro: 0, flw: null};
 /* Sakura's three skills: 1 a pink circle of lightning, 2 a pink plasma orb (tap = small, hold = charge a big one), 3 flower trails that catch monsters and pull them in */
 const SKCD = [3.2, .35, 7, 9];
 /* the floating hero seen from 5 directions (right-facing; mirrored for the left) — filled in when the turnaround art is ready */
@@ -4125,7 +4127,7 @@ function advOpen(){
     qs('#ja-load').hidden = true;
     ADV.map = ADV.map || advMap(); ADV.mons = advMonsters(ADV.map);
     ADV.hero = {x: 0, y: 40, ax: 0, ay: 1, dir: 1, moving: false, mag: 0, cast: -9, charge: null, hp: 1, tgt: null};
-    ADV.cam = {x: 0, y: 40}; ADV.fx = []; ADV.storms = []; ADV.strikes = []; ADV.balls = []; ADV.rings = []; ADV.nums = []; ADV.mark = null; ADV.tap.id = null; ADV.meteors = []; ADV.fields = []; ADV.aim = null; ADV.ts = 1; ADV.dark = 0; ADV.shake = null; advJoyRest();
+    ADV.cam = {x: 0, y: 40}; ADV.fx = []; ADV.storms = []; ADV.strikes = []; ADV.balls = []; ADV.rings = []; ADV.nums = []; ADV.mark = null; ADV.tap.id = null; ADV.meteors = []; ADV.fields = []; ADV.aim = null; ADV.ts = 1; ADV.dark = 0; ADV.shake = null; ADV.spin = null; ADV.hold0 = null; advJoyRest();
     ADV.sk = [0, 0, 0, 0]; ADV.skMax = SKCD.slice(); ADV.t = 0; ADV.last = performance.now();
     ADV.petals = []; for (let i = 0; i < 34; i++) ADV.petals.push(advPetal(true));
     qs('#ja-pic').src = portrait('sakura'); advResize(); ADV.on = true; [0, 1, 2, 3].forEach(advSkUI);
@@ -4171,6 +4173,7 @@ function advStep(dt){
     if (d < 4){ h.tgt = null; if (ADV.mark && !ADV.mark.end) ADV.mark.end = t; }
     else { ux = dx / d; uy = dy / d; sp = Math.min(WALK, 70 + d * 3.4); step = Math.min(d, sp * dt); } }
   if (h.charge){ sp *= .45; step *= .45; }
+  if (ADV.spin){ sp = 0; step = 0; }
   h.mag += (sp / WALK - h.mag) * Math.min(1, dt * 8);
   if (step > 0){
     let nx = h.x + ux * step, ny = h.y + uy * step; const rr = Math.hypot(nx, ny), lim = WORLD_R - 40;
@@ -4181,7 +4184,7 @@ function advStep(dt){
   ADV.cam.x += (h.x - ADV.cam.x) * Math.min(1, dt * 6); ADV.cam.y += (h.y - ADV.cam.y) * Math.min(1, dt * 6);
   for (let k = 0; k < 4; k++) if (ADV.sk[k] > 0){ ADV.sk[k] = Math.max(0, ADV.sk[k] - dt); advSkUI(k); }
   if (h.charge){ const k = Math.min(1, (t - h.charge.t0) / 1.2); qs('#ja-sk1').style.setProperty('--ch', (k * 360).toFixed(1) + 'deg'); if (k >= 1 && !h.charge.full){ h.charge.full = true; qs('#ja-sk1').classList.add('full'); aInit(); snd('star', 2); } }
-  advStorms(dt); advBalls(dt); advRings(dt); advMeteors(dt);
+  advStorms(dt); advBalls(dt); advRings(dt); advMeteors(dt); advSpinStep(dt); advHoldStep();
   /* monsters */
   for (const m of ADV.mons){
     const S = SPECIES[m.sp];
@@ -4254,6 +4257,67 @@ function advStrokeBolt(g, pts, z, al, w, grad){
   g.strokeStyle = C('255,226,243', al); g.lineWidth = 1.7 * z * w + .4; g.stroke();
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = C('255,255,255', .9 * al); g.lineWidth = .9 * z * w + .3; g.stroke();
   g.restore();
+}
+/* ---------- skill 1, held: she spins in place; lightning arms whirl out of her and a ring of lightning grows ---------- */
+const SPIN_HOLD = .3, SPIN_CD = 6.5, SPIN_REV = 2.2, SPIN_ARMS = 5;
+function advHoldStep(){
+  const H0 = ADV.hold0; if (!H0 || H0.fired) return;
+  const k = Math.min(1, (ADV.rt - H0.t0) / SPIN_HOLD); qs('#ja-sk0').style.setProperty('--ch', (k * 360).toFixed(1) + 'deg');
+  if (k >= 1){ H0.fired = true; advSpin(); }
+}
+function advSpin(){
+  const h = ADV.hero, t = ADV.t; if (!ADV.on || ADV.sk[0] > 0 || ADV.spin) return;
+  advAimCancel();
+  ADV.spin = {t0: t, d: 1.6, R: 0, hit: new Set(), arm: new Map(), next: t + .1, seed: (Math.random() * 1e6) | 0};
+  h.tgt = null; if (ADV.mark && !ADV.mark.end) ADV.mark.end = t;
+  ADV.sk[0] = ADV.skMax[0] = SPIN_CD; advSkUI(0); h.cast = t;
+  const b = qs('#ja-sk0'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+  aInit(); snd('ult');
+}
+function advSpinStep(dt){
+  const S = ADV.spin; if (!S) return; const t = ADV.t, h = ADV.hero, age = t - S.t0, u = Math.min(1, age / 1.3);
+  S.R = 40 + 520 * (1 - Math.pow(1 - u, 2.4));
+  const rot = age * TAU * SPIN_REV;
+  for (const m of ADV.mons){ if (m.dead) continue; const dx = m.x - h.x, dy = m.y - h.y, d = Math.hypot(dx, dy);
+    if (!S.hit.has(m) && d <= S.R + 20){ S.hit.add(m); advDamage(m, 70 + Math.random() * 25, h.x, h.y, 260); continue; }
+    if (d > S.R) continue;
+    const ang = Math.atan2(dy, dx);
+    for (let i = 0; i < SPIN_ARMS; i++){ let da = ang - (rot + i * TAU / SPIN_ARMS - d / 240); da = ((da % TAU) + TAU) % TAU; if (da > Math.PI) da -= TAU;
+      if (Math.abs(da) * d < 36){ if (t - (S.arm.get(m) || -9) > .3){ S.arm.set(m, t); advDamage(m, 18 + Math.random() * 8, h.x, h.y, 60); } break; } } }
+  if (Math.random() < dt * 40){ const a = Math.random() * TAU, rr = S.R * (.3 + Math.random() * .7); ADV.fx.push({k: 'spark', x: h.x + Math.cos(a) * rr, y: h.y + Math.sin(a) * rr, vx: Math.cos(a) * 80, vy: -40, col: Math.random() < .6 ? 'pink' : 'w', t0: t, d: .35, s: 10 + Math.random() * 8, hz: 8}); }
+  if (t >= S.next){ S.next += .25; aInit(); snd('atk_bolt'); }
+  if (age > S.d) ADV.spin = null;
+}
+/* the arms start at her body and curl outward along the ground */
+function advSpinArm(R, X0, Y0, SX, SY, h, z, a, rad){
+  const c1 = [SX(h.x + Math.cos(a + .55) * rad * .33), SY(h.y + Math.sin(a + .55) * rad * .33)], c2 = [SX(h.x + Math.cos(a + .25) * rad * .66), SY(h.y + Math.sin(a + .25) * rad * .66)], e = [SX(h.x + Math.cos(a) * rad), SY(h.y + Math.sin(a) * rad)];
+  return boltPts(R, X0, Y0, ...c1, 2, .4).concat(boltPts(R, ...c1, ...c2, 2, .4).slice(1), boltPts(R, ...c2, ...e, 2, .4).slice(1));
+}
+function advDrawSpinGround(g, SX, SY, z, t){
+  const S = ADV.spin; if (!S) return; const h = ADV.hero, age = t - S.t0, fade = Math.min(1, age / .12) * Math.min(1, (S.d - age) / .35 + .0001), X = SX(h.x), Y = SY(h.y);
+  if (fade <= 0) return;
+  g.save(); g.translate(X, Y); g.scale(1, AK);
+  const r0 = 150 * z, gd = g.createRadialGradient(0, 0, 0, 0, 0, r0); gd.addColorStop(0, `rgba(255,190,230,${.55 * fade})`); gd.addColorStop(1, 'rgba(255,120,200,0)'); g.fillStyle = gd; g.beginPath(); g.arc(0, 0, r0, 0, TAU); g.fill();
+  g.save(); g.rotate(age * TAU * SPIN_REV * .5); g.strokeStyle = `rgba(255,255,255,${.6 * fade})`; g.lineWidth = 2.4 * z + .5;
+  for (let q = 0; q < 3; q++){ g.beginPath(); g.arc(0, 0, (60 + q * 28) * z, q * 2.1, q * 2.1 + 1.8); g.stroke(); } g.restore();
+  const R = S.R * z, ra = fade * Math.max(.25, 1 - age / 1.6);
+  g.strokeStyle = `rgba(255,170,220,${.42 * ra})`; g.lineWidth = 44 * z; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+  g.strokeStyle = `rgba(255,255,255,${.85 * ra})`; g.lineWidth = 2.6 * z + 1; g.stroke();
+  g.restore();
+}
+function advDrawSpinAir(g, SX, SY, z, t){
+  const S = ADV.spin; if (!S) return; const h = ADV.hero, age = t - S.t0, fade = Math.min(1, age / .1) * Math.min(1, (S.d - age) / .35 + .0001); if (fade <= 0) return;
+  const rot = age * TAU * SPIN_REV, X0 = SX(h.x), Y0 = SY(h.y) - (advFloat() + 14 + HERO_H * .42) * z, rad = S.R, Rf = mulb((S.seed + Math.floor(age / .035) * 7919) | 0);
+  /* the arms and their fading trail */
+  for (let i = 0; i < SPIN_ARMS; i++){ const a = rot + i * TAU / SPIN_ARMS;
+    for (const [lag, al] of [[.45, .16], [.22, .36], [0, 1]]) advStrokeBolt(g, advSpinArm(Rf, X0, Y0, SX, SY, h, z, a - lag, rad), z, fade * al * (.75 + .25 * Rf()), al === 1 ? .95 : .55); }
+  /* the growing ring is made of lightning */
+  const N = 20, ra = fade * Math.max(.3, 1 - age / 1.6);
+  for (let q = 0; q < N; q++){ const a0 = q / N * TAU + rot * .15, a1 = a0 + TAU / N * (.7 + .3 * Rf()), j = 14;
+    advStrokeBolt(g, boltPts(Rf, SX(h.x + Math.cos(a0) * rad), SY(h.y + Math.sin(a0) * rad), SX(h.x + Math.cos(a1) * (rad + (Rf() - .5) * j)), SY(h.y + Math.sin(a1) * (rad + (Rf() - .5) * j)), 2, .5), z, ra * (.6 + .4 * Rf()), .65); }
+  /* soft light behind her, then Sakura herself on top so you see her turning */
+  g.save(); const r = 60 * z, gl = g.createRadialGradient(X0, Y0, 0, X0, Y0, r); gl.addColorStop(0, `rgba(255,214,240,${.45 * fade})`); gl.addColorStop(1, 'rgba(255,120,200,0)'); g.fillStyle = gl; g.beginPath(); g.arc(X0, Y0, r, 0, TAU); g.fill(); g.restore();
+  advHero(g, SX, SY, z, t, true);
 }
 /* ---------- skill 1: a pink circle where lightning rains down ---------- */
 function advStorm(){
@@ -4416,6 +4480,7 @@ function advDraw(){
   advDrawMark(g, SX, SY, z, t);
   for (const s of ADV.storms) advDrawStormGround(g, s, SX, SY, z, t);
   for (const f of ADV.fields) advDrawField(g, f, SX, SY, z, t);
+  advDrawSpinGround(g, SX, SY, z, t);
   for (const m of ADV.meteors) advDrawMeteorGround(g, m, SX, SY, z, t);
   const items = [];
   for (const p of M.props){ const S = PROPS[p.k], hw = S.h * 1.2; if (p.x + hw < x0 || p.x - hw > x1 || p.y - 40 > y1 || p.y + S.h * 1.6 < y0) continue; items.push({y: p.y + (S.flat ? -200 : 0), p}); }
@@ -4447,6 +4512,7 @@ function advDraw(){
   for (const s of ADV.strikes) advDrawStrike(g, s, SX, SY, z, t);
   for (const b of ADV.balls) advDrawOrb(g, SX(b.x), SY(b.y) - b.hz * z, b.r * z, t, 1);
   for (const m of ADV.meteors) advDrawMeteor(g, m, SX, SY, z, t);
+  advDrawSpinAir(g, SX, SY, z, t);
   if (ADV.hero.charge){ const k = Math.min(1, (t - ADV.hero.charge.t0) / 1.2), w = advWand(); advDrawOrb(g, SX(w.x), SY(w.y) - w.hz * z, (10 + 30 * k) * z, t, .6 + .4 * k); }
   /* sparks, blasts, defeat puffs */
   for (const f of ADV.fx){ const k = (t - f.t0) / f.d; if (k < 0 || k > 1) continue;
@@ -4622,9 +4688,10 @@ function advView(ax, ay){
   return [[0, 'side', false], [1, 'front34', false], [2, 'front', false], [3, 'front34', true], [4, 'side', true], [-4, 'side', true], [-3, 'back34', true], [-2, 'back', false], [-1, 'back34', false]].find(v => v[0] === s).slice(1);
 }
 function advHero(g, SX, SY, z, t, ghost){
-  const h = ADV.hero, X = SX(h.x), Yg = SY(h.y), Y = Yg - advFloat() * z;
-  const [view, flip] = advView(h.ax, h.ay);
-  const lean = h.ax * h.mag * .15 + Math.sin(t * 1.7) * .018;
+  const h = ADV.hero, S = ADV.spin, sa = S ? (t - S.t0) * TAU * SPIN_REV : 0, lift = S ? 14 * Math.sin(Math.PI * Math.min(1, (t - S.t0) / S.d)) : 0;
+  const X = SX(h.x), Yg = SY(h.y), Y = Yg - (advFloat() + lift) * z;
+  const [view, flip] = S ? advView(Math.cos(sa + Math.PI / 2), Math.sin(sa + Math.PI / 2)) : advView(h.ax, h.ay);
+  const lean = S ? 0 : h.ax * h.mag * .15 + Math.sin(t * 1.7) * .018;
   if (!ghost){ g.save(); g.translate(X, Yg); g.scale(1, AK * .5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3 + .1 * Math.sin(t * 2.1); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 58 * z); gr.addColorStop(0, 'rgba(255,140,200,.8)'); gr.addColorStop(1, 'rgba(255,140,200,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 58 * z, 0, TAU); g.fill(); g.restore(); }
   const im = ADV.img.sak, R = ADV_SAK[view];
   if (im){ const hh = HERO_H * z * R[3] / ADV_SAK.front[3], w = hh * R[2] / R[3];
@@ -4683,7 +4750,12 @@ function advInit(){
   met.addEventListener('pointermove', e => { const a = ADV.aim; if (!a || a.btn !== e.pointerId) return; const r = met.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width * .8){ a.drag = true; advAimTo(e); } });
   met.addEventListener('pointerup', e => { e.stopPropagation(); const a = ADV.aim; if (a && a.btn === e.pointerId){ a.btn = null; if (a.drag) advDrop(); } });
   met.addEventListener('pointercancel', e => { const a = ADV.aim; if (a && a.btn === e.pointerId) a.btn = null; });
-  for (const k of [0, 2]){ const b = qs('#ja-sk' + k); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); advSkill(k); }); }
+  const b0 = qs('#ja-sk0');
+  b0.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (!ADV.on || ADV.sk[0] > 0 || ADV.spin || ADV.hold0) return;
+    ADV.hold0 = {t0: ADV.rt, id: e.pointerId, fired: false}; b0.classList.add('holding'); try { b0.setPointerCapture(e.pointerId); } catch (er) {} });
+  const rel0 = e => { const H0 = ADV.hold0; if (!H0 || H0.id !== e.pointerId) return; ADV.hold0 = null; b0.classList.remove('holding'); b0.style.setProperty('--ch', '0deg'); if (e.type === 'pointerup' && !H0.fired) advSkill(0); };
+  b0.addEventListener('pointerup', rel0); b0.addEventListener('pointercancel', rel0); b0.addEventListener('lostpointercapture', rel0);
+  for (const k of [2]){ const b = qs('#ja-sk' + k); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); advSkill(k); }); }
   const orb = qs('#ja-sk1');
   orb.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); try { orb.setPointerCapture(e.pointerId); } catch (er) {} advChargeStart(); });
   const fire = e => { e.stopPropagation(); advChargeEnd(); };
@@ -4691,8 +4763,8 @@ function advInit(){
   qs('#ja-home').addEventListener('click', () => advClose());
   const KM = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down'};
   addEventListener('keydown', e => { if (!ADV.on) return; if (KM[e.code]){ ADV.keys[KM[e.code]] = true; e.preventDefault(); }
-    else if (e.code === 'Digit1' || e.code === 'KeyJ') advSkill(0); else if ((e.code === 'Digit2' || e.code === 'KeyK') && !e.repeat) advChargeStart(); else if (e.code === 'Digit3' || e.code === 'KeyL') advSkill(2); else if ((e.code === 'Digit4' || e.code === 'KeyU') && !e.repeat){ if (ADV.aim) advAimCancel(); else advAimStart(); } else if (e.code === 'Escape') advAimCancel(); });
-  addEventListener('keyup', e => { if (KM[e.code]) ADV.keys[KM[e.code]] = false; if (ADV.on && (e.code === 'Digit2' || e.code === 'KeyK')) advChargeEnd(); });
+    else if ((e.code === 'Digit1' || e.code === 'KeyJ') && !e.repeat){ if (!ADV.hold0 && !ADV.spin && !(ADV.sk[0] > 0)) ADV.hold0 = {t0: ADV.rt, id: 'key', fired: false}; } else if ((e.code === 'Digit2' || e.code === 'KeyK') && !e.repeat) advChargeStart(); else if (e.code === 'Digit3' || e.code === 'KeyL') advSkill(2); else if ((e.code === 'Digit4' || e.code === 'KeyU') && !e.repeat){ if (ADV.aim) advAimCancel(); else advAimStart(); } else if (e.code === 'Escape') advAimCancel(); });
+  addEventListener('keyup', e => { if (KM[e.code]) ADV.keys[KM[e.code]] = false; if ((e.code === 'Digit1' || e.code === 'KeyJ') && ADV.hold0 && ADV.hold0.id === 'key'){ const H0 = ADV.hold0; ADV.hold0 = null; qs('#ja-sk0').style.setProperty('--ch', '0deg'); if (!H0.fired) advSkill(0); } if (ADV.on && (e.code === 'Digit2' || e.code === 'KeyK')) advChargeEnd(); });
   addEventListener('resize', () => { if (ADV.on) advResize(); });
   document.addEventListener('visibilitychange', () => { ADV.last = performance.now(); });
 }
