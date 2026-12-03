@@ -979,6 +979,44 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 #jr img,#app img,#t-cut img,#jr canvas,#app canvas{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none}
 #jr input,#app input{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
 
+/* ===== Hero Adventure ===== */
+#ja{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#5fae47;-webkit-user-select:none;user-select:none}
+#ja-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ja .ja-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 22px var(--fd);color:#fff;text-shadow:0 2px 0 rgba(26,8,64,.6);background:radial-gradient(circle at 50% 45%,#ffb5d8,#a24bd6 70%,#5a1aa0)}
+#ja .ja-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+#ja .ja-top>*{pointer-events:auto}
+#ja .ja-chip{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(40,12,100,.72);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(20,0,60,.3)}
+#ja .ja-chip img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center top;background:radial-gradient(circle at 50% 40%,#fff,#ffc3e0);border:2px solid #fff}
+#ja .ja-chip b{display:block;font:400 17px/1 var(--fd);color:#fff;text-shadow:0 2px 0 rgba(26,8,64,.6)}
+#ja .ja-hp{display:block;width:112px;height:10px;margin-top:5px;border-radius:6px;background:#2a1a5a;border:2px solid #1a0840;overflow:hidden}
+#ja .ja-hp i{display:block;height:100%;width:100%;background:linear-gradient(180deg,#9dff7a,#2fbf4a)}
+#ja .ja-banner{position:absolute;left:50%;width:max-content;max-width:calc(100% - 40px);white-space:nowrap;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);text-align:center;pointer-events:none;padding:10px 26px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,228,242,.92));border:3px solid #fff;box-shadow:0 6px 0 #c2569a,0 12px 26px rgba(60,0,60,.3)}
+#ja .ja-banner small{display:block;font:600 12px var(--fb);letter-spacing:2px;text-transform:uppercase;color:#c2569a}
+#ja .ja-banner b{display:block;font:400 28px/1.1 var(--fd);color:#6b1d5e}
+#ja .ja-banner.go{animation:jaBan 3.2s ease both}
+@keyframes jaBan{0%{opacity:0;transform:translate(-50%,-14px)}12%{opacity:1;transform:translate(-50%,0)}82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+#ja .ja-joy{position:absolute;left:max(84px,calc(env(safe-area-inset-left,0px) + 84px));top:calc(100% - 118px - env(safe-area-inset-bottom,0px));width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16) 55%,rgba(255,255,255,.28) 56%,rgba(255,255,255,.12) 70%);border:3px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(20,0,60,.25);opacity:.55;pointer-events:none;transition:opacity .15s}
+#ja .ja-joy.on{opacity:1}
+#ja .ja-joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3fa,#ff8fc8 55%,#c2369a);border:3px solid #fff;box-shadow:0 4px 0 #8a1a6a,0 8px 14px rgba(60,0,60,.35)}
+#ja .ja-skills{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:206px;height:196px;pointer-events:none}
+#ja .ja-sk{--cd:0deg;position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #fff;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 5px 0 var(--sh),0 10px 18px rgba(30,0,60,.35);background:radial-gradient(circle at 36% 30%,var(--c1),var(--c2) 62%,var(--c3))}
+#ja .ja-sk.s0{--c1:#ffd6ec;--c2:#ff6fb8;--c3:#c2287e;--sh:#8a1458;width:96px;height:96px;right:0;bottom:0}
+#ja .ja-sk.s1{--c1:#fff2b8;--c2:#ffc93a;--c3:#d88a00;--sh:#9a5a00;width:70px;height:70px;right:108px;bottom:4px}
+#ja .ja-sk.s2{--c1:#eadcff;--c2:#a77bff;--c3:#6a2fd6;--sh:#3a1180;width:70px;height:70px;right:12px;bottom:110px}
+#ja .ja-sk .ja-ic{width:46%;height:46%;display:flex;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+#ja .ja-sk .ja-ic svg{width:100%;height:100%}
+#ja .ja-sk em{position:absolute;right:-2px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#1a0840;border:2px solid #fff;color:#fff;font:400 13px/18px var(--fd);font-style:normal;text-align:center}
+#ja .ja-sk::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(20,0,50,.62) var(--cd),transparent 0);opacity:0;transition:opacity .1s}
+#ja .ja-sk.cool::after{opacity:1}
+#ja .ja-sk:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sh),0 6px 12px rgba(30,0,60,.35)}
+#ja .ja-sk.hit .ja-ic{animation:jaHit .35s ease}
+@keyframes jaHit{40%{filter:drop-shadow(0 0 8px #fff) brightness(1.4)}}
+#jr .opt.pink{background:linear-gradient(180deg,#ff9fd0,#e0448f);box-shadow:0 5px 0 #9a1a5e}
+
+#jh .sbtn .sbi.adv{background:radial-gradient(circle at 35% 28%,#ffe0f0,#ff6fb8 55%,#b8287a);overflow:hidden}
+#jh .sbtn .sbi.adv img{width:100%;height:100%;object-fit:cover;object-position:center 8%;border-radius:16px}
+#jh .sbtn .sbadge.new{min-width:auto;width:auto;padding:0 6px;font-size:11px;letter-spacing:.5px;background:#ff3f8e}
+
 </style>
 </head>
 <body>
@@ -1118,7 +1156,7 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
    <div class="pchip"><span class="pav" id="jh-av">1</span><span class="pnm"><b id="jh-name">Player</b><small id="jh-lvl">Level 1</small></span></div>
    <div class="pills"><div class="coinpill"><i class="coin"></i><b data-coins>0</b><i class="cplus"></i></div><div class="starpill"><i class="sti"></i><b id="jh-stars">0/120</b></div></div>
   </div>
-  <div class="jside l"><button type="button" class="sbtn" id="jh-drew"><i class="sbi chest"></i><em class="sbadge" hidden>!</em><small>Reward</small></button></div>
+  <div class="jside l"><button type="button" class="sbtn" id="jh-drew"><i class="sbi chest"></i><em class="sbadge" hidden>!</em><small>Reward</small></button><button type="button" class="sbtn" id="jh-adv"><i class="sbi adv"><img id="jh-advpic" alt=""></i><em class="sbadge new">NEW</em><small>Adventure</small></button></div>
   <button type="button" class="jh-swap" id="jh-swap"><i></i><span>Change hero</span></button>
   <div class="jside r"><button type="button" class="sbtn" id="jh-daily"><i class="sbi cal"><b id="jh-dnum">1</b></i><em class="sbadge" hidden>!</em><small>Challenge</small></button></div>
   <div class="jh-logo"><div class="logo"><i class="lbomb"></i><b class="lt">Minesweeper</b><span class="lrib">Journey</span></div></div>
@@ -1144,6 +1182,21 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
    <div class="sign"><small>Minesweeper</small><b>Journey</b><i class="sbomb"></i></div>
    <div class="pills"><div class="coinpill"><i class="coin"></i><b data-coins>0</b><i class="cplus"></i></div><div class="starpill"><i class="sti"></i><b id="jm-stars">0/120</b></div></div>
   </header>
+ </section>
+ <section id="ja" hidden>
+  <canvas id="ja-cv"></canvas>
+  <div class="ja-load" id="ja-load">Entering the garden…</div>
+  <div class="ja-top">
+   <button type="button" class="rbtn" id="ja-home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h5v-6h3v6h5V10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <div class="ja-chip"><img id="ja-pic" alt=""><div><b>Sakura</b><span class="ja-hp"><i></i></span></div></div>
+  </div>
+  <div class="ja-banner" id="ja-banner" hidden><small>Hero Adventure</small><b>Sakura Garden</b></div>
+  <div class="ja-joy" id="ja-joy" aria-hidden="true"><i id="ja-knob"></i></div>
+  <div class="ja-skills">
+   <button type="button" class="ja-sk s0" id="ja-sk0" aria-label="Skill 1"><span class="ja-ic"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.5-5 4.4 1.6 6.5L12 16.6 6.2 20l1.6-6.5-5-4.4 6.6-.5z" fill="#fff"/></svg></span><em>1</em></button>
+   <button type="button" class="ja-sk s1" id="ja-sk1" aria-label="Skill 2"><span class="ja-ic"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 2 6 0 9-2-3-2-6 0-9zM21 12c-3 2-6 2-9 0 3-2 6-2 9 0zM12 21c-2-3-2-6 0-9 2 3 2 6 0 9zM3 12c3-2 6-2 9 0-3 2-6 2-9 0z" fill="#fff"/></svg></span><em>2</em></button>
+   <button type="button" class="ja-sk s2" id="ja-sk2" aria-label="Skill 3"><span class="ja-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg></span><em>3</em></button>
+  </div>
  </section>
  <section id="jg" hidden>
   <div class="jg-bg"></div>
@@ -2205,7 +2258,7 @@ const ICONS = {
 function iconImg(svg){ const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')); return im; }
 
 /* ---------- screens ---------- */
-function showJ(n){ qs('#jo').hidden = n !== 'onboard'; qs('#jb').hidden = n !== 'boot'; qs('#jh').hidden = n !== 'home'; qs('#jm').hidden = n !== 'map'; qs('#jg').hidden = n !== 'game'; navSet(n); closePop(); }
+function showJ(n){ qs('#jo').hidden = n !== 'onboard'; qs('#jb').hidden = n !== 'boot'; qs('#jh').hidden = n !== 'home'; qs('#jm').hidden = n !== 'map'; qs('#jg').hidden = n !== 'game'; qs('#ja').hidden = n !== 'adv'; if (n !== 'adv' && typeof ADV !== 'undefined' && ADV.on){ ADV.on = false; cancelAnimationFrame(ADV.raf); } navSet(n); closePop(); }
 function layoutGame(){
   const r = qs('#jg').getBoundingClientRect(); GW = r.width; GH = r.height; DP = Math.min(2.5, devicePixelRatio || 1);
   for (const c of [cvB, cvF]){ c.width = Math.round(GW * DP); c.height = Math.round(GH * DP); }
@@ -2342,6 +2395,7 @@ function howPopup(){
 function friendsPopup(){
   const b = pop(`<div class="rib">Game Modes</div>
     <div class="plist">
+     <button class="opt pink" data-a="adv"><span class="oi"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 6.1 6.6.5-5 4.4 1.6 6.5L12 16.6 6.2 20l1.6-6.5-5-4.4 6.6-.5z" fill="#fff"/></svg></span><span><b>Hero Adventure</b><small>Walk the Sakura Garden · monsters · skills</small></span></button>
      <button class="opt blue" data-a="online"><span class="oi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" fill="none" stroke="#fff" stroke-width="2"/></svg></span><span><b>Online</b><small>Everyone on their own phone · 2–10 players · share a link</small></span></button>
      <button class="opt gold" data-a="classic"><span class="oi"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1" fill="#c0c0c0" stroke="#fff" stroke-width="1.2"/><rect x="13" y="3" width="8" height="8" rx="1" fill="#e8e8e8" stroke="#fff" stroke-width="1.2"/><rect x="3" y="13" width="8" height="8" rx="1" fill="#e8e8e8" stroke="#fff" stroke-width="1.2"/><rect x="13" y="13" width="8" height="8" rx="1" fill="#c0c0c0" stroke="#fff" stroke-width="1.2"/></svg></span><span><b>Classic</b><small>The original Windows 98 game · solo</small></span></button>
      <button class="opt green" data-a="turns"><span class="oi"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 9l2.5 2.5L3 14M21 9l-2.5 2.5L21 14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>One phone</b><small>Pass the phone in turns · 2–4 players</small></span></button>
@@ -2349,7 +2403,8 @@ function friendsPopup(){
     <button class="lnk2" data-a="how">How do turns work?</button>
     <div class="pbtns"><button class="pb ghost" data-a="x">Close</button></div>`, 'friends');
   b.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
-    if (k === 'online' || k === 'turns' || k === 'classic'){ closePop(); JR.nav && JR.nav(k); }
+    if (k === 'adv'){ closePop(); advOpen(); }
+    else if (k === 'online' || k === 'turns' || k === 'classic'){ closePop(); JR.nav && JR.nav(k); }
     else if (k === 'how'){ closePop(); JR.helpTurn && JR.helpTurn(); }
     else closePop(); };
 }
@@ -2454,7 +2509,7 @@ const JR = {
   sfx: (n, k) => { aInit(); sfxLoad(); if (!AC || AC.state !== 'running' || !SFXB) return false; if (n === 'winjingle'){ if (SND) sample('win', .9); return true; } snd(n, k); return true; }, setHero: (id) => { if (!HEROES.some(h => h.id === id)) return; PR.hero = id; look(); saveP(); heroArt(id); }, heroes: () => HEROES.map(h => ({id: h.id, name: h.name, col: h.col})),
   onLogin(r){ cloudMerge(r); }, onAuth(){ const u = JR.cloud && JR.cloud.user && JR.cloud.user(); if (!qs('#jr-pop').hidden && qs('.pbox.acct')){ if (u && PR.signup && !qs('#jo').hidden){ closePop(); showHome(true); } else if (u && PR.signup && qs('#jh').hidden && qs('#jm').hidden && qs('#jg').hidden){ closePop(); showHome(true); } else accountPopup(); } },
   get state(){ return {G, PR, LEVELS, CS, BY}; },
-  _t: {showOnboard, bagPopup, heroReact, heroAttack, homeAsk, pausePopup, G: () => G, startLevel, startDaily, shopPopup, dailyPopup, dailyRewardPopup, boardPopup, accountPopup, installPopup, cloudMerge, drState, act, useBoost, armBoost, endLevel, toMap, openAt: (i) => act(i, 'tap'), flag: (i) => act(i, 'flag')},
+  _t: {showOnboard, bagPopup, heroReact, heroAttack, homeAsk, pausePopup, G: () => G, ADV: () => ADV, advOpen, startLevel, startDaily, shopPopup, dailyPopup, dailyRewardPopup, boardPopup, accountPopup, installPopup, cloudMerge, drState, act, useBoost, armBoost, endLevel, toMap, openAt: (i) => act(i, 'tap'), flag: (i) => act(i, 'flag')},
 };
 
 /* ===== Journey — part 5: music, boot (ident → loading → tap), home, bottom nav ===== */
@@ -2567,6 +2622,7 @@ function navSet(tab){
   coinsUI();
 }
 function initHome(){
+  advInit();
   qs('#jld-tap').addEventListener('click', bootTap);
   qs('#jb .jld').addEventListener('click', e => { if (e.target.id !== 'jld-tap') bootTap(); });
   qs('#jh-play').addEventListener('click', () => { unlockAudio(); snd('chest'); startLevel(Math.min(PR.u, LEVELS.length)); });
@@ -2575,6 +2631,8 @@ function initHome(){
   qs('#jo-go').addEventListener('click', () => { unlockAudio(); obChoose(); });
   { let sx = null; const jo = qs('#jo'); jo.addEventListener('pointerdown', e => { sx = e.clientX; }); jo.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50 && !e.target.closest('button')) obStep(d < 0 ? 1 : -1); }); }
   qs('#jh-drew').addEventListener('click', () => { unlockAudio(); dailyRewardPopup(); });
+  qs('#jh-adv').addEventListener('click', () => { unlockAudio(); advOpen(); });
+  heroArt('sakura').then(() => { const u = portrait('sakura'); if (u) qs('#jh-advpic').src = u; });
   qs('#jh-daily').addEventListener('click', () => { unlockAudio(); dailyPopup(); });
   document.querySelectorAll('#jr .coinpill').forEach(c => c.addEventListener('click', () => { unlockAudio(); bagPopup('heroes'); }));
   qs('#jh-swap').addEventListener('click', () => { unlockAudio(); bagPopup('heroes'); });
@@ -3925,6 +3983,299 @@ function arenaDraw(){
 }
 const PCOLS = ['#ff5b65', '#42b9ff', '#45d69a', '#b58aff', '#ffc34d', '#ff8dca', '#ff9a3c', '#2fd6d6', '#b6e34a', '#8f9bff'];
 function shadeHex(h, k){ const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = c => Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)); return '#' + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(b)).toString(16).slice(1); }
+
+/* ===================== Hero Adventure: walk the Sakura Garden with a joystick, monsters around, three skill buttons ===================== */
+const ADV_MON = {slime0: [4, 4, 235, 190], slime1: [243, 4, 218, 190], mush0: [465, 4, 188, 190], mush1: [657, 4, 191, 190], bomb0: [852, 4, 183, 190], bomb1: [1039, 4, 168, 190]};
+const ADV_PROP = {tree: [4, 4, 311, 313], tree2: [319, 4, 190, 216], lantern: [513, 4, 137, 216], crystal: [654, 4, 148, 199], rock: [806, 4, 182, 170], bush: [992, 4, 190, 167], fence: [1186, 4, 188, 158], pond: [1378, 4, 247, 174]};
+/* how tall each thing stands in the world (the hero is 128), and how big its footprint is */
+const PROPS = {tree: {h: 360, r: 46}, tree2: {h: 240, r: 30}, lantern: {h: 150, r: 24}, crystal: {h: 140, r: 40}, rock: {h: 112, r: 52}, bush: {h: 96, r: 40}, fence: {h: 96, r: 46}, pond: {h: 150, r: 104, flat: true}};
+const SPECIES = {
+  slime: {f: ['slime0', 'slime1'], h: 84, spd: 58, hop: true, name: 'Bloom Slime'},
+  mush: {f: ['mush0', 'mush1'], h: 92, spd: 72, name: 'Grumpy Cap'},
+  bomb: {f: ['bomb0', 'bomb1'], h: 104, spd: 64, fuse: [.17, .1], name: 'Fuse Imp'},
+};
+const AK = .8, HERO_H = 128, WALK = 235, WORLD_R = 1420;
+const ADV = {on: false, raf: 0, cv: null, g: null, W: 0, H: 0, dpr: 1, z: 1, t: 0, last: 0, img: {}, ready: null, map: null,
+  hero: null, mons: [], fx: [], petals: [], cam: {x: 0, y: 0}, joy: {id: null, on: false, bx: 0, by: 0, dx: 0, dy: 0}, keys: {}, sk: [0, 0, 0], vig: null, intro: 0};
+const SKCD = [1.2, 1.6, 2.4];
+
+function advLoad(){
+  if (ADV.ready) return ADV.ready;
+  const im = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  ADV.ready = Promise.all([im('img/adv_mon.webp'), im('img/adv_props.webp'), im('img/adv_ground.webp'), heroArt('sakura')]).then(([m, p, gr]) => { ADV.img = {mon: m, props: p, ground: gr}; glowInit(); });
+  return ADV.ready;
+}
+
+/* ---------- the map: a round garden — stone plaza in the middle, four stepping-stone paths, groves, a ring of trees at the edge ---------- */
+function advMap(){
+  const R = mulb(hashStr('sakura-garden-1')), rnd = (a, b) => a + R() * (b - a);
+  const props = [], stones = [], patches = [], paths = [];
+  for (let k = 0; k < 4; k++){
+    const a0 = k * Math.PI / 2 + .35 + rnd(-.15, .15), pts = [];
+    for (let s = 300; s <= 1320; s += 40){ const wob = Math.sin(s / 170 + k * 2) * 70, a = a0 + wob / s; pts.push([Math.cos(a) * s, Math.sin(a) * s]); }
+    paths.push(pts);
+    pts.forEach(([x, y], i) => { if (i % 1 === 0){ stones.push({x: x + rnd(-10, 10), y: y + rnd(-8, 8), rx: rnd(15, 21), ry: rnd(11, 15), tone: rnd(0, 1)}); } });
+  }
+  const nearPath = (x, y, d) => paths.some(pts => pts.some(([px, py]) => Math.hypot(px - x, py - y) < d));
+  /* open clearings where the monster packs live (between the paths), kept free of trees */
+  const camps = [];
+  for (let i = 0; i < 9; i++){ const a = (i % 4) * Math.PI / 2 + .35 + Math.PI / 4 + (i >= 4 ? rnd(-.5, .5) + (i > 7 ? Math.PI / 4 : 0) : rnd(-.15, .15)), d = i < 4 ? rnd(470, 600) : rnd(820, WORLD_R - 260);
+    camps.push({x: Math.cos(a) * d, y: Math.sin(a) * d}); }
+  const free = (x, y, r) => props.every(p => Math.hypot(p.x - x, p.y - y) > p.r + r + 26) && camps.every(c => Math.hypot(c.x - x, c.y - y) > 200 + r) && Math.hypot(x, y) > 360 + r;
+  const place = (kind, n, rMin, rMax, opt = {}) => {
+    for (let k = 0, tries = 0; k < n && tries < n * 60; tries++){
+      const a = rnd(0, TAU), d = Math.sqrt(rnd(rMin * rMin, rMax * rMax)), x = Math.cos(a) * d, y = Math.sin(a) * d, r = PROPS[kind].r;
+      if (!free(x, y, r) || (!opt.path && nearPath(x, y, r + 60))) continue;
+      props.push({k: kind, x, y, r, flip: R() < .5, col: !opt.walk}); k++;
+    }
+  };
+  /* the ring of trees that closes the garden */
+  for (let row = 0; row < 3; row++){ const rr = WORLD_R + 70 + row * 130, n = Math.round(TAU * rr / 150);
+    for (let i = 0; i < n; i++){ const a = (i + (row % 2) * .5) / n * TAU + rnd(-.02, .02), d = rr + rnd(-30, 30);
+      props.push({k: row === 1 ? 'tree2' : R() < .75 ? 'tree' : 'bush', x: Math.cos(a) * d, y: Math.sin(a) * d, r: 40, flip: R() < .5, col: true, edge: true}); } }
+  /* lanterns along the paths */
+  paths.forEach((pts, k) => { for (let i = 4; i < pts.length; i += 7){ const [x, y] = pts[i], [x2, y2] = pts[Math.min(pts.length - 1, i + 1)], nx = -(y2 - y), ny = x2 - x, l = Math.hypot(nx, ny) || 1, side = (i / 7) % 2 ? 1 : -1;
+    const lx = x + nx / l * 78 * side, ly = y + ny / l * 78 * side; if (free(lx, ly, 24)) props.push({k: 'lantern', x: lx, y: ly, r: 24, flip: side < 0, col: true}); } });
+  /* fences at the plaza mouths */
+  paths.forEach(pts => { const [x, y] = pts[2], [x2, y2] = pts[3], nx = -(y2 - y), ny = x2 - x, l = Math.hypot(nx, ny) || 1;
+    for (const side of [-1, 1]){ const fx = x + nx / l * 120 * side, fy = y + ny / l * 120 * side; if (free(fx, fy, 46)) props.push({k: 'fence', x: fx, y: fy, r: 46, flip: side > 0, col: true}); } });
+  props.push({k: 'pond', x: -560, y: -430, r: 104, flip: false, col: true}, {k: 'pond', x: 640, y: 520, r: 104, flip: true, col: true});
+  place('tree', 9, 560, WORLD_R - 120); place('tree2', 14, 460, WORLD_R - 100); place('crystal', 8, 450, WORLD_R - 150);
+  place('rock', 10, 420, WORLD_R - 100); place('bush', 26, 400, WORLD_R - 60);
+  /* sunlit and shaded patches so the meadow never looks tiled */
+  for (let i = 0; i < 46; i++){ const a = rnd(0, TAU), d = rnd(0, WORLD_R + 300); patches.push({x: Math.cos(a) * d, y: Math.sin(a) * d, r: rnd(180, 420), c: R() < .55 ? 'rgba(255,248,170,' : 'rgba(30,80,40,', a: rnd(.08, .16)}); }
+  return {props, stones, patches, paths, camps, plaza: advPlaza()};
+}
+/* the plaza: round paving with a pink magic circle, drawn once */
+function advPlaza(){
+  const r = 290, c = document.createElement('canvas'); c.width = r * 2 + 20; c.height = Math.ceil((r * 2 + 20) * AK); const g = c.getContext('2d');
+  g.translate(c.width / 2, c.height / 2); g.scale(1, AK);
+  const R = mulb(77);
+  g.fillStyle = '#b8a99c'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+  for (let ring = 0; ring < 6; ring++){ const r0 = 40 + ring * 42, r1 = r0 + 42, n = 8 + ring * 6;
+    for (let i = 0; i < n; i++){ const a0 = i / n * TAU + ring * .3, a1 = (i + 1) / n * TAU + ring * .3, tone = 168 + R() * 36;
+      g.fillStyle = `rgb(${tone + 14},${tone + 4},${tone - 8})`; g.beginPath(); g.arc(0, 0, r1 - 3, a0 + .012, a1 - .012); g.arc(0, 0, r0 + 3, a1 - .012, a0 + .012, true); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(0, 0, r1 - 5, a0 + .02, a1 - .02); g.arc(0, 0, r1 - 11, a1 - .02, a0 + .02, true); g.closePath(); g.fill(); } }
+  g.fillStyle = '#c9bcae'; g.beginPath(); g.arc(0, 0, 40, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(90,70,60,.55)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, r - 2, 0, TAU); g.stroke();
+  /* the magic circle */
+  g.strokeStyle = 'rgba(255,120,190,.85)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 196, 0, TAU); g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 160, 0, TAU); g.stroke();
+  g.beginPath(); for (let i = 0; i <= 5; i++){ const a = -Math.PI / 2 + i * 4 * Math.PI / 5; i ? g.lineTo(Math.cos(a) * 160, Math.sin(a) * 160) : g.moveTo(Math.cos(a) * 160, Math.sin(a) * 160); } g.stroke();
+  g.fillStyle = 'rgba(255,150,205,.9)'; for (let i = 0; i < 16; i++){ const a = i / 16 * TAU; star5(g, Math.cos(a) * 178, Math.sin(a) * 178, 7, a); g.fill(); }
+  /* petals on the stones */
+  for (let i = 0; i < 40; i++){ const a = R() * TAU, d = Math.sqrt(R()) * r * .95; g.fillStyle = `rgba(255,${170 + R() * 40 | 0},${205 + R() * 30 | 0},.9)`; g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, 5, 3, R() * 3, 0, TAU); g.fill(); }
+  return c;
+}
+function advMonsters(map){
+  const R = mulb(hashStr('garden-monsters')), rnd = (a, b) => a + R() * (b - a), out = [];
+  const kinds = ['slime', 'mush', 'bomb', 'slime', 'mush', 'slime', 'bomb', 'mush', 'slime'];
+  kinds.forEach((sp, i) => {
+    const c = map.camps[i % map.camps.length], hx = c.x, hy = c.y, n = 2 + (R() * 3 | 0);
+    for (let k = 0; k < n; k++){ const x = hx + rnd(-90, 90), y = hy + rnd(-90, 90);
+      if (advBlocked(map, x, y, 30)) continue;
+      out.push({sp, x, y, hx, hy, tx: x, ty: y, st: 'idle', wait: rnd(.2, 2.5), dir: R() < .5 ? 1 : -1, ph: R(), alertT: -9, seen: -99, hit: -9}); }
+  });
+  return out;
+}
+function advBlocked(map, x, y, r){
+  if (Math.hypot(x, y) > WORLD_R - r) return true;
+  for (const p of map.props){ if (!p.col) continue; const dx = p.x - x, dy = (p.y - y) * 1.25; if (dx * dx + dy * dy < (p.r + r) * (p.r + r)) return true; }
+  return false;
+}
+
+/* ---------- open / close ---------- */
+function advOpen(){
+  showJ('adv'); musicOff();
+  const el = qs('#ja'); ADV.cv = qs('#ja-cv'); ADV.g = ADV.cv.getContext('2d');
+  qs('#ja-load').hidden = false;
+  advLoad().then(() => {
+    if (!qs('#ja') || qs('#ja').hidden) return;
+    qs('#ja-load').hidden = true;
+    ADV.map = ADV.map || advMap(); ADV.mons = advMonsters(ADV.map);
+    ADV.hero = {x: 0, y: 40, vx: 0, vy: 0, dir: 1, pose: 'idle', until: 0, walk: 0, hp: 1};
+    ADV.cam = {x: 0, y: 40}; ADV.fx = []; ADV.sk = [0, 0, 0]; ADV.intro = 0; ADV.t = 0; ADV.last = performance.now();
+    ADV.petals = []; for (let i = 0; i < 34; i++) ADV.petals.push(advPetal(true));
+    qs('#ja-pic').src = portrait('sakura'); advResize(); ADV.on = true;
+    cancelAnimationFrame(ADV.raf); const loop = (now) => { if (!ADV.on) return; ADV.raf = requestAnimationFrame(loop); advFrame(now); }; ADV.raf = requestAnimationFrame(loop);
+    const ban = qs('#ja-banner'); ban.hidden = false; ban.classList.remove('go'); void ban.offsetWidth; ban.classList.add('go'); clearTimeout(ADV.banT); ADV.banT = setTimeout(() => { ban.hidden = true; }, 3200);
+    music('level');
+  });
+}
+function advClose(){ ADV.on = false; cancelAnimationFrame(ADV.raf); ADV.joy.on = false; ADV.joy.id = null; musicOff(); showHome(true); }
+function advResize(){
+  const r = qs('#ja').getBoundingClientRect(); ADV.W = r.width; ADV.H = r.height; ADV.dpr = Math.min(2, devicePixelRatio || 1);
+  ADV.cv.width = Math.round(ADV.W * ADV.dpr); ADV.cv.height = Math.round(ADV.H * ADV.dpr);
+  ADV.z = Math.max(.62, Math.min(1.2, Math.min(ADV.W, ADV.H * .6) / 520));
+  const v = ADV.vig = document.createElement('canvas'); v.width = 256; v.height = 256; const g = v.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 60, 128, 128, 182); gr.addColorStop(0, 'rgba(20,0,50,0)'); gr.addColorStop(1, 'rgba(20,0,50,.42)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+}
+function advPetal(any){ return {x: Math.random() * (ADV.W || 400), y: any ? Math.random() * (ADV.H || 800) : -20, vx: 14 + Math.random() * 22, vy: 26 + Math.random() * 30, r: 3 + Math.random() * 3.5, a: Math.random() * 6, va: (Math.random() - .5) * 3, sw: Math.random() * 6}; }
+
+/* ---------- simulation ---------- */
+function advFrame(now){
+  const dt = Math.min(.05, (now - ADV.last) / 1000); ADV.last = now; ADV.t += dt;
+  advStep(dt); advDraw();
+}
+function advStep(dt){
+  const h = ADV.hero, t = ADV.t;
+  /* input: joystick or keys */
+  let ix = ADV.joy.on ? ADV.joy.dx : 0, iy = ADV.joy.on ? ADV.joy.dy : 0;
+  const K = ADV.keys; if (K.left || K.right || K.up || K.down){ ix = (K.right ? 1 : 0) - (K.left ? 1 : 0); iy = (K.down ? 1 : 0) - (K.up ? 1 : 0); const l = Math.hypot(ix, iy) || 1; ix /= l; iy /= l; }
+  const mag = Math.min(1, Math.hypot(ix, iy)), casting = h.until > t && h.pose === 'attack';
+  const sp = WALK * mag * (casting ? .35 : 1);
+  if (mag > .08){
+    const nx = h.x + ix / (Math.hypot(ix, iy) || 1) * sp * dt, ny = h.y + iy / (Math.hypot(ix, iy) || 1) * sp * dt;
+    if (!advBlocked(ADV.map, nx, ny, 26)){ h.x = nx; h.y = ny; } else if (!advBlocked(ADV.map, nx, h.y, 26)) h.x = nx; else if (!advBlocked(ADV.map, h.x, ny, 26)) h.y = ny;
+    if (Math.abs(ix) > .15) h.dir = ix > 0 ? 1 : -1;
+    h.walk += dt * (5 + 6 * mag); h.moving = true;
+  } else h.moving = false;
+  if (h.until && t > h.until){ h.pose = 'idle'; h.until = 0; }
+  /* camera follows softly */
+  ADV.cam.x += (h.x - ADV.cam.x) * Math.min(1, dt * 6); ADV.cam.y += (h.y - ADV.cam.y) * Math.min(1, dt * 6);
+  /* skills cool down */
+  for (let k = 0; k < 3; k++) if (ADV.sk[k] > 0){ ADV.sk[k] = Math.max(0, ADV.sk[k] - dt); advSkUI(k); }
+  /* monsters: wander near home; notice the hero, watch her, keep a respectful distance */
+  for (const m of ADV.mons){
+    const S = SPECIES[m.sp], dx = h.x - m.x, dy = h.y - m.y, d = Math.hypot(dx, dy);
+    if (d < 250 && t - m.seen > 7){ m.seen = t; m.alertT = t; }
+    let tx = m.tx, ty = m.ty, speed = S.spd, moving = false;
+    if (d < 92){ tx = m.x - dx / d * 120; ty = m.y - dy / d * 120; speed = S.spd * 1.7; m.st = 'flee'; }
+    else if (d < 250){ m.dir = dx > 0 ? 1 : -1; if (d > 165){ tx = h.x - dx / d * 150; ty = h.y - dy / d * 150; m.st = 'near'; } else { m.st = 'watch'; tx = m.x; ty = m.y; } }
+    else if (m.st !== 'idle' && m.st !== 'walk'){ m.st = 'idle'; m.wait = .6 + Math.random() * 1.5; tx = m.x; ty = m.y; }
+    if (m.st === 'idle'){ m.wait -= dt; if (m.wait <= 0){ const a = Math.random() * TAU, r = 40 + Math.random() * 150; m.tx = m.hx + Math.cos(a) * r; m.ty = m.hy + Math.sin(a) * r; m.st = 'walk'; } tx = m.x; ty = m.y; }
+    if (m.st === 'walk'){ tx = m.tx; ty = m.ty; }
+    const ex = tx - m.x, ey = ty - m.y, el = Math.hypot(ex, ey);
+    if (el > 6){
+      const st = Math.min(el, speed * dt), nx = m.x + ex / el * st, ny = m.y + ey / el * st;
+      if (!advBlocked(ADV.map, nx, ny, 24)){ m.x = nx; m.y = ny; moving = true; if (m.st !== 'watch' && m.st !== 'near' || Math.abs(ex) > 4) m.dir = m.st === 'near' || m.st === 'watch' ? (dx > 0 ? 1 : -1) : ex > 0 ? 1 : -1; }
+      else if (m.st === 'walk'){ m.st = 'idle'; m.wait = .4 + Math.random(); }
+    } else if (m.st === 'walk'){ m.st = 'idle'; m.wait = 1 + Math.random() * 2.5; }
+    m.moving = moving; if (moving) m.ph += dt * (S.hop ? 2.4 : 3.4);
+  }
+  /* petals drifting over the screen */
+  for (const p of ADV.petals){ p.x += (p.vx + Math.sin(t * 1.3 + p.sw) * 16) * dt; p.y += p.vy * dt; p.a += p.va * dt; if (p.y > ADV.H + 20 || p.x > ADV.W + 30) Object.assign(p, advPetal(false), {x: Math.random() * ADV.W * 1.2 - ADV.W * .2}); }
+  for (let i = ADV.fx.length - 1; i >= 0; i--) if (t - ADV.fx[i].t0 > ADV.fx[i].d) ADV.fx.splice(i, 1);
+}
+/* a skill button: Sakura casts (the real skills come later) */
+function advSkill(k){
+  if (!ADV.on || ADV.sk[k] > 0) return;
+  const h = ADV.hero, t = ADV.t; ADV.sk[k] = SKCD[k]; advSkUI(k);
+  h.pose = 'attack'; h.until = t + .55;
+  const col = ['#ff7ac8', '#ffd34d', '#b48cff'][k];
+  ADV.fx.push({k: 'cast', x: h.x, y: h.y, col, t0: t, d: .9, slot: k});
+  for (let i = 0; i < 14; i++){ const a = Math.random() * TAU, v = 60 + Math.random() * 120; ADV.fx.push({k: 'spark', x: h.x + h.dir * 46, y: h.y - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 40, col: ['pink', 'gold', 'purple'][k], t0: t, d: .5 + Math.random() * .4, s: 10 + Math.random() * 10}); }
+  aInit(); sfxLoad(); snd('atk_magic');
+  const b = qs('#ja-sk' + k); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+}
+function advSkUI(k){ const b = qs('#ja-sk' + k); if (!b) return; const f = ADV.sk[k] / SKCD[k]; b.style.setProperty('--cd', (f * 360).toFixed(1) + 'deg'); b.classList.toggle('cool', f > 0); }
+
+/* ---------- drawing ---------- */
+function advDraw(){
+  const g = ADV.g, W = ADV.W, H = ADV.H, z = ADV.z, t = ADV.t, dpr = ADV.dpr, cam = ADV.cam, M = ADV.map, IM = ADV.img;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = W / 2, cy = H * .56, SX = x => cx + (x - cam.x) * z, SY = y => cy + (y - cam.y) * z * AK;
+  const x0 = cam.x - cx / z, x1 = cam.x + (W - cx) / z, y0 = cam.y - cy / (z * AK), y1 = cam.y + (H - cy) / (z * AK);
+  /* ground */
+  g.fillStyle = '#5fae47'; g.fillRect(0, 0, W, H);
+  if (IM.ground){ const T = 560, tw = T * z, th = T * z * AK;
+    for (let ty = Math.floor(y0 / T); ty * T < y1; ty++) for (let tx = Math.floor(x0 / T); tx * T < x1; tx++) g.drawImage(IM.ground, Math.floor(SX(tx * T)), Math.floor(SY(ty * T)), Math.ceil(tw) + 1, Math.ceil(th) + 1); }
+  for (const p of M.patches){ if (p.x + p.r < x0 || p.x - p.r > x1 || p.y + p.r < y0 || p.y - p.r > y1) continue;
+    const X = SX(p.x), Y = SY(p.y), r = p.r * z; g.save(); g.translate(X, Y); g.scale(1, AK); const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, p.c + p.a + ')'); gr.addColorStop(1, p.c + '0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore(); }
+  /* paths of stepping stones */
+  for (const s of M.stones){ if (s.x < x0 - 30 || s.x > x1 + 30 || s.y < y0 - 30 || s.y > y1 + 30) continue;
+    const X = SX(s.x), Y = SY(s.y), rx = s.rx * z, ry = s.ry * z * AK * 1.1;
+    g.fillStyle = 'rgba(40,70,30,.35)'; g.beginPath(); g.ellipse(X + 1, Y + 3 * z, rx, ry, 0, 0, TAU); g.fill();
+    const c = 176 + s.tone * 34; g.fillStyle = `rgb(${c + 10},${c},${c - 14})`; g.beginPath(); g.ellipse(X, Y, rx, ry, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(X - rx * .2, Y - ry * .3, rx * .55, ry * .4, 0, 0, TAU); g.fill(); }
+  /* the plaza and its slow-turning glow */
+  { const P = M.plaza, w = P.width * z, hh = P.height * z; g.drawImage(P, SX(0) - w / 2, SY(0) - hh / 2, w, hh);
+    g.save(); g.translate(SX(0), SY(0)); g.scale(1, AK); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 + .15 * Math.sin(t * 1.4);
+    g.strokeStyle = '#ff8fd0'; g.lineWidth = 6 * z; g.shadowColor = '#ff5fb0'; g.shadowBlur = 18; g.beginPath(); g.arc(0, 0, 196 * z, t * .3, t * .3 + TAU * .7); g.stroke(); g.restore(); }
+  /* shadows first, then everything standing, sorted by depth */
+  const items = [];
+  for (const p of M.props){ const S = PROPS[p.k], hw = S.h * 1.2; if (p.x + hw < x0 || p.x - hw > x1 || p.y - 40 > y1 || p.y + S.h * 1.6 < y0) continue; items.push({y: p.y + (S.flat ? -200 : 0), p}); }
+  for (const m of ADV.mons){ if (m.x < x0 - 80 || m.x > x1 + 80 || m.y < y0 - 40 || m.y > y1 + 160) continue; items.push({y: m.y, m}); }
+  items.push({y: ADV.hero.y, hero: true});
+  items.sort((a, b) => a.y - b.y);
+  for (const it of items){ const o = it.p || it.m || ADV.hero, X = SX(o.x), Y = SY(o.y);
+    let r = it.p ? PROPS[it.p.k].r * 1.15 : it.m ? SPECIES[it.m.sp].h * .36 : 34; if (it.p && PROPS[it.p.k].flat) continue;
+    g.fillStyle = 'rgba(20,40,20,.28)'; g.beginPath(); g.ellipse(X, Y, r * z, r * z * .38, 0, 0, TAU); g.fill(); }
+  for (const it of items){
+    if (it.p) advProp(g, it.p, SX, SY, z, t);
+    else if (it.m) advMon(g, it.m, SX, SY, z, t);
+    else advHero(g, SX, SY, z, t);
+  }
+  /* skill effects */
+  for (const f of ADV.fx){ const k = (t - f.t0) / f.d; if (k < 0 || k > 1) continue;
+    if (f.k === 'cast'){ const X = SX(f.x), Y = SY(f.y), r = (60 + 120 * Math.sqrt(k)) * z;
+      g.save(); g.translate(X, Y); g.scale(1, AK); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - k) * .9;
+      g.strokeStyle = f.col; g.shadowColor = f.col; g.shadowBlur = 16; g.lineWidth = 5 * z * (1 - k * .6); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
+      g.lineWidth = 2.5 * z; g.beginPath(); g.arc(0, 0, r * .78, t * 2, t * 2 + TAU); g.stroke();
+      g.fillStyle = '#fff'; for (let q = 0; q < 8; q++){ const a = q / 8 * TAU + t * 1.5; star5(g, Math.cos(a) * r * .89, Math.sin(a) * r * .89, 5 * z, a); g.fill(); } g.restore(); }
+    else if (f.k === 'spark'){ const dt = t - f.t0, X = SX(f.x + f.vx * dt), Y = SY(f.y) - 60 * z + (f.vy * dt + 80 * dt * dt) * z, r = f.s * z * (1 - k * .5);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.drawImage(GLW[f.col] || GLW.w, X - r, Y - r, r * 2, r * 2); g.restore(); } }
+  /* falling petals, then a soft vignette */
+  g.save(); for (const p of ADV.petals){ g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = 'rgba(255,186,216,.9)'; g.beginPath(); g.ellipse(0, 0, p.r * 1.4, p.r * .75, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,230,240,.7)'; g.beginPath(); g.ellipse(-p.r * .3, -p.r * .15, p.r * .5, p.r * .25, 0, 0, TAU); g.fill(); g.setTransform(dpr, 0, 0, dpr, 0, 0); } g.restore();
+  if (ADV.vig) g.drawImage(ADV.vig, 0, 0, W, H);
+}
+function advProp(g, p, SX, SY, z, t){
+  const S = PROPS[p.k], R = ADV_PROP[p.k], im = ADV.img.props; if (!im) return;
+  const h = S.h * z, w = h * R[2] / R[3], X = SX(p.x), Y = SY(p.y), hero = ADV.hero;
+  /* the hero walking behind a big canopy: let it fade so she never disappears */
+  let al = 1; if ((p.k === 'tree' || p.k === 'tree2') && !p.edge){ const dx = hero.x - p.x, dy = hero.y - p.y; if (dy < -6 && dy > -S.h * .9 && Math.abs(dx) < S.h * .38) al = .5; }
+  g.save(); g.globalAlpha = al; g.translate(X, Y + (S.flat ? h * .42 : 0)); if (p.flip) g.scale(-1, 1);
+  g.drawImage(im, R[0], R[1], R[2], R[3], -w / 2, -h * (S.flat ? 1 : .97), w, h); g.restore();
+  if (p.k === 'lantern'){ const r = 46 * z * (1 + .06 * Math.sin(t * 7 + p.x)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + .15 * Math.sin(t * 5 + p.y); g.drawImage(GLW.gold, X - r + (p.flip ? -1 : 1) * 2 * z, Y - h * .56 - r, r * 2, r * 2); g.restore(); }
+  else if (p.k === 'crystal'){ const r = 70 * z; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28 + .16 * Math.sin(t * 1.8 + p.x * .01); g.drawImage(GLW.purple, X - r, Y - h * .5 - r, r * 2, r * 2); g.restore(); }
+}
+function advMon(g, m, SX, SY, z, t){
+  const S = SPECIES[m.sp], im = ADV.img.mon; if (!im) return;
+  const fr = m.moving ? S.f[Math.floor(m.ph * 2) % 2] : S.f[0], R = ADV_MON[fr], h = S.h * z, w = h * R[2] / R[3];
+  const hop = m.moving ? (S.hop ? Math.abs(Math.sin(m.ph * Math.PI)) * 12 : Math.abs(Math.sin(m.ph * Math.PI)) * 2.5) * z : 0;
+  const X = SX(m.x), Y = SY(m.y) - hop;
+  g.save(); g.translate(X, Y); if (m.dir < 0) g.scale(-1, 1); g.drawImage(im, R[0], R[1], R[2], R[3], -w / 2, -h, w, h);
+  if (S.fuse){ const fx = -w / 2 + S.fuse[0] * w, fy = -h + S.fuse[1] * h, r = h * (.2 + .04 * Math.sin(t * 19 + m.x) + .03 * Math.sin(t * 31)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(GLW.gold, fx - r, fy - r, r * 2, r * 2); }
+  g.restore();
+  /* "!" when it first notices the hero */
+  const ak = (t - m.alertT) / 1.1; if (ak >= 0 && ak < 1){ const y = Y - h - 16 * z - Math.sin(Math.min(1, ak * 4) * Math.PI / 2) * 8 * z;
+    g.save(); g.globalAlpha = ak > .8 ? (1 - ak) / .2 : 1; g.font = `${Math.round(30 * z)}px 'Lilita One', Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#3a0a2a'; g.strokeText('!', X, y); g.fillStyle = '#ffd23f'; g.fillText('!', X, y); g.restore(); }
+}
+function advHero(g, SX, SY, z, t){
+  const h = ADV.hero, walk = h.moving && h.pose === 'idle', bob = walk ? Math.abs(Math.sin(h.walk * Math.PI)) * 5 * z : 0;
+  const X = SX(h.x), Y = SY(h.y) - bob, rot = walk ? h.dir * .045 : 0;
+  /* a soft pink aura under her feet */
+  g.save(); g.translate(X, SY(h.y)); g.scale(1, AK * .5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35; const gr = g.createRadialGradient(0, 0, 0, 0, 0, 60 * z); gr.addColorStop(0, 'rgba(255,140,200,.8)'); gr.addColorStop(1, 'rgba(255,140,200,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 60 * z, 0, TAU); g.fill(); g.restore();
+  drawPose(g, 'sakura', h.pose, X, Y, HERO_H * z, {flip: h.dir < 0, rot});
+}
+
+/* ---------- controls: a floating joystick (left side), keys on a computer, three skill buttons ---------- */
+function advInit(){
+  const el = qs('#ja'), base = qs('#ja-joy'), knob = qs('#ja-knob'), J = ADV.joy, RJ = 54;
+  const rest = () => { base.style.left = ''; base.style.top = ''; base.classList.remove('on'); knob.style.transform = ''; };
+  el.addEventListener('pointerdown', e => {
+    if (!ADV.on || J.id !== null || e.target.closest('button')) return;
+    const r = el.getBoundingClientRect(); if (e.clientX - r.left > r.width * .62) return;
+    J.id = e.pointerId; J.on = true; J.bx = e.clientX - r.left; J.by = e.clientY - r.top; J.dx = J.dy = 0;
+    base.style.left = J.bx + 'px'; base.style.top = J.by + 'px'; base.classList.add('on');
+    try { el.setPointerCapture(e.pointerId); } catch (er) {}
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== J.id) return; const r = el.getBoundingClientRect();
+    let dx = e.clientX - r.left - J.bx, dy = e.clientY - r.top - J.by; const l = Math.hypot(dx, dy); if (l > RJ){ dx = dx / l * RJ; dy = dy / l * RJ; }
+    J.dx = dx / RJ; J.dy = dy / RJ; knob.style.transform = `translate(${dx}px,${dy}px)`; e.preventDefault();
+  });
+  const up = e => { if (e.pointerId !== J.id) return; J.id = null; J.on = false; J.dx = J.dy = 0; rest(); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  for (let k = 0; k < 3; k++){ const b = qs('#ja-sk' + k); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); advSkill(k); }); }
+  qs('#ja-home').addEventListener('click', () => advClose());
+  const KM = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down'};
+  addEventListener('keydown', e => { if (!ADV.on) return; if (KM[e.code]){ ADV.keys[KM[e.code]] = true; e.preventDefault(); } else if (e.code === 'Digit1' || e.code === 'KeyJ') advSkill(0); else if (e.code === 'Digit2' || e.code === 'KeyK') advSkill(1); else if (e.code === 'Digit3' || e.code === 'KeyL') advSkill(2); });
+  addEventListener('keyup', e => { if (KM[e.code]) ADV.keys[KM[e.code]] = false; });
+  addEventListener('resize', () => { if (ADV.on) advResize(); });
+  document.addEventListener('visibilitychange', () => { ADV.last = performance.now(); });
+}
 
 return JR;
 })();
