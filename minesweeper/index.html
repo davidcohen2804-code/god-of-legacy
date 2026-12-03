@@ -995,9 +995,6 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 #ja .ja-banner b{display:block;font:400 28px/1.1 var(--fd);color:#6b1d5e}
 #ja .ja-banner.go{animation:jaBan 3.2s ease both}
 @keyframes jaBan{0%{opacity:0;transform:translate(-50%,-14px)}12%{opacity:1;transform:translate(-50%,0)}82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
-#ja .ja-joy{position:absolute;left:max(84px,calc(env(safe-area-inset-left,0px) + 84px));top:calc(100% - 118px - env(safe-area-inset-bottom,0px));width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16) 55%,rgba(255,255,255,.28) 56%,rgba(255,255,255,.12) 70%);border:3px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(20,0,60,.25);opacity:.55;pointer-events:none;transition:opacity .15s}
-#ja .ja-joy.on{opacity:1}
-#ja .ja-joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3fa,#ff8fc8 55%,#c2369a);border:3px solid #fff;box-shadow:0 4px 0 #8a1a6a,0 8px 14px rgba(60,0,60,.35)}
 #ja .ja-skills{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:206px;height:196px;pointer-events:none}
 #ja .ja-sk{--cd:0deg;position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #fff;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 5px 0 var(--sh),0 10px 18px rgba(30,0,60,.35);background:radial-gradient(circle at 36% 30%,var(--c1),var(--c2) 62%,var(--c3))}
 #ja .ja-sk.s0{--c1:#ffd6ec;--c2:#ff6fb8;--c3:#c2287e;--sh:#8a1458;width:96px;height:96px;right:0;bottom:0}
@@ -1194,7 +1191,6 @@ button.face:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
    <div class="ja-chip"><img id="ja-pic" alt=""><div><b>Sakura</b><span class="ja-hp"><i></i></span></div></div>
   </div>
   <div class="ja-banner" id="ja-banner" hidden><small>Hero Adventure</small><b>Sakura Garden</b></div>
-  <div class="ja-joy" id="ja-joy" aria-hidden="true"><i id="ja-knob"></i></div>
   <div class="ja-skills">
    <button type="button" class="ja-sk s0" id="ja-sk0" aria-label="Lightning circle"><span class="ja-ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="18.6" rx="9.6" ry="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M13.4 1.8L7.6 11h4l-2.2 8.6 6.9-10.4h-4.2z" fill="#fff"/></svg></span><em>1</em></button>
    <button type="button" class="ja-sk s1" id="ja-sk1" aria-label="Plasma orb — hold to charge"><span class="ja-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="#fff"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg></span><em>2</em></button>
@@ -3987,7 +3983,7 @@ function arenaDraw(){
 const PCOLS = ['#ff5b65', '#42b9ff', '#45d69a', '#b58aff', '#ffc34d', '#ff8dca', '#ff9a3c', '#2fd6d6', '#b6e34a', '#8f9bff'];
 function shadeHex(h, k){ const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = c => Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k)); return '#' + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(b)).toString(16).slice(1); }
 
-/* ===================== Hero Adventure: walk the Sakura Garden with a joystick, monsters around, three skill buttons ===================== */
+/* ===================== Hero Adventure: Sakura flies over the Sakura Garden where you tap, monsters around, three skill buttons ===================== */
 const ADV_MON = {slime0: [4, 4, 235, 190], slime1: [243, 4, 218, 190], mush0: [465, 4, 188, 190], mush1: [657, 4, 191, 190], bomb0: [852, 4, 183, 190], bomb1: [1039, 4, 168, 190]};
 const ADV_PROP = {tree: [4, 4, 311, 313], tree2: [319, 4, 190, 216], lantern: [513, 4, 137, 216], crystal: [654, 4, 148, 199], rock: [806, 4, 182, 170], bush: [992, 4, 190, 167], fence: [1186, 4, 188, 158], pond: [1378, 4, 247, 174]};
 /* how tall each thing stands in the world (the hero is 128), and how big its footprint is */
@@ -3997,9 +3993,9 @@ const SPECIES = {
   mush: {f: ['mush0', 'mush1'], h: 92, spd: 72, hp: 180, col: 'orange', name: 'Grumpy Cap'},
   bomb: {f: ['bomb0', 'bomb1'], h: 104, spd: 64, hp: 230, col: 'gold', fuse: [.17, .1], name: 'Fuse Imp'},
 };
-const AK = .8, HERO_H = 128, WALK = 235, WORLD_R = 1420;
+const AK = .8, HERO_H = 128, WALK = 340, WORLD_R = 2100, CAM_Y = .64;
 const ADV = {on: false, raf: 0, cv: null, g: null, W: 0, H: 0, dpr: 1, z: 1, t: 0, last: 0, img: {}, ready: null, map: null,
-  hero: null, mons: [], fx: [], petals: [], storms: [], strikes: [], balls: [], trails: [], nums: [], cam: {x: 0, y: 0}, joy: {id: null, on: false, bx: 0, by: 0, dx: 0, dy: 0}, keys: {}, sk: [0, 0, 0], vig: null, intro: 0, flw: null};
+  hero: null, mons: [], fx: [], petals: [], storms: [], strikes: [], balls: [], rings: [], nums: [], cam: {x: 0, y: 0}, tap: {id: null}, mark: null, keys: {}, sk: [0, 0, 0], vig: null, intro: 0, flw: null};
 /* Sakura's three skills: 1 a pink circle of lightning, 2 a pink plasma orb (tap = small, hold = charge a big one), 3 flower trails that catch monsters and pull them in */
 const SKCD = [3.2, .35, 7];
 /* the floating hero seen from 5 directions (right-facing; mirrored for the left) — filled in when the turnaround art is ready */
@@ -4020,15 +4016,17 @@ function advMap(){
   const props = [], stones = [], patches = [], paths = [];
   for (let k = 0; k < 4; k++){
     const a0 = k * Math.PI / 2 + .35 + rnd(-.15, .15), pts = [];
-    for (let s = 300; s <= 1320; s += 40){ const wob = Math.sin(s / 170 + k * 2) * 70, a = a0 + wob / s; pts.push([Math.cos(a) * s, Math.sin(a) * s]); }
+    for (let s = 300; s <= WORLD_R - 100; s += 40){ const wob = Math.sin(s / 170 + k * 2) * 70, a = a0 + wob / s; pts.push([Math.cos(a) * s, Math.sin(a) * s]); }
     paths.push(pts);
     pts.forEach(([x, y], i) => { if (i % 1 === 0){ stones.push({x: x + rnd(-10, 10), y: y + rnd(-8, 8), rx: rnd(15, 21), ry: rnd(11, 15), tone: rnd(0, 1)}); } });
   }
   const nearPath = (x, y, d) => paths.some(pts => pts.some(([px, py]) => Math.hypot(px - x, py - y) < d));
   /* open clearings where the monster packs live (between the paths), kept free of trees */
   const camps = [];
-  for (let i = 0; i < 9; i++){ const a = (i % 4) * Math.PI / 2 + .35 + Math.PI / 4 + (i >= 4 ? rnd(-.5, .5) + (i > 7 ? Math.PI / 4 : 0) : rnd(-.15, .15)), d = i < 4 ? rnd(470, 600) : rnd(820, WORLD_R - 260);
-    camps.push({x: Math.cos(a) * d, y: Math.sin(a) * d}); }
+  for (let i = 0; i < 4; i++){ const a = i * Math.PI / 2 + .35 + Math.PI / 4 + rnd(-.15, .15), d = rnd(470, 600); camps.push({x: Math.cos(a) * d, y: Math.sin(a) * d}); }
+  const addCamps = (n, d0, d1) => { for (let k = 0, tries = 0; k < n && tries < 600; tries++){ const a = rnd(0, TAU), d = rnd(d0, d1), x = Math.cos(a) * d, y = Math.sin(a) * d;
+    if (nearPath(x, y, 190) || camps.some(c => Math.hypot(c.x - x, c.y - y) < 520)) continue; camps.push({x, y}); k++; } };
+  addCamps(6, 880, 1300); addCamps(8, 1400, WORLD_R - 260);
   const free = (x, y, r) => props.every(p => Math.hypot(p.x - x, p.y - y) > p.r + r + 26) && camps.every(c => Math.hypot(c.x - x, c.y - y) > 200 + r) && Math.hypot(x, y) > 360 + r;
   const place = (kind, n, rMin, rMax, opt = {}) => {
     for (let k = 0, tries = 0; k < n && tries < n * 60; tries++){
@@ -4048,13 +4046,24 @@ function advMap(){
   paths.forEach(pts => { const [x, y] = pts[2], [x2, y2] = pts[3], nx = -(y2 - y), ny = x2 - x, l = Math.hypot(nx, ny) || 1;
     for (const side of [-1, 1]){ const fx = x + nx / l * 120 * side, fy = y + ny / l * 120 * side; if (free(fx, fy, 46)) props.push({k: 'fence', x: fx, y: fy, r: 46, flip: side > 0, col: true}); } });
   props.push({k: 'pond', x: -560, y: -430, r: 104, flip: false, col: true}, {k: 'pond', x: 640, y: 520, r: 104, flip: true, col: true});
-  place('tree', 9, 560, WORLD_R - 120); place('tree2', 14, 460, WORLD_R - 100); place('crystal', 8, 450, WORLD_R - 150);
-  place('rock', 10, 420, WORLD_R - 100); place('bush', 26, 400, WORLD_R - 60);
+  [[-1350, 950], [1300, -1050], [-900, -1550], [1550, 820], [-1650, -500]].filter(([x, y]) => !nearPath(x, y, 230) && camps.every(c => Math.hypot(c.x - x, c.y - y) > 340)).slice(0, 3)
+    .forEach(([x, y], i) => props.push({k: 'pond', x, y, r: 104, flip: i % 2 === 0, col: true}));
+  place('tree', 20, 560, WORLD_R - 120); place('tree2', 30, 460, WORLD_R - 100); place('crystal', 16, 450, WORLD_R - 150);
+  place('rock', 22, 420, WORLD_R - 100); place('bush', 56, 400, WORLD_R - 60);
   /* sunlit and shaded patches so the meadow never looks tiled */
-  for (let i = 0; i < 46; i++){ const a = rnd(0, TAU), d = rnd(0, WORLD_R + 300); patches.push({x: Math.cos(a) * d, y: Math.sin(a) * d, r: rnd(180, 420), c: R() < .55 ? 'rgba(255,248,170,' : 'rgba(30,80,40,', a: rnd(.08, .16)}); }
+  for (let i = 0; i < 100; i++){ const a = rnd(0, TAU), d = rnd(0, WORLD_R + 300); patches.push({x: Math.cos(a) * d, y: Math.sin(a) * d, r: rnd(180, 420), c: R() < .55 ? 'rgba(255,248,170,' : 'rgba(30,80,40,', a: rnd(.08, .16)}); }
   return {props, stones, patches, paths, camps, plaza: advPlaza()};
 }
 /* the plaza: round paving with a pink magic circle, drawn once */
+/* a cherry-blossom outline: five round petals, each with the small notch at its tip */
+function sakuraPath(g, r){
+  g.beginPath();
+  for (let i = 0; i < 5; i++){ const a = -Math.PI / 2 + i * TAU / 5, c = Math.cos(a), s = Math.sin(a), P = (u, v) => [(c * u - s * v) * r, (s * u + c * v) * r];
+    const p0 = P(.1, 0), c1 = P(.3, -.44), c2 = P(.96, -.44), tl = P(1, -.13), nt = P(.85, 0), tr = P(1, .13), c3 = P(.96, .44), c4 = P(.3, .44);
+    g.moveTo(...p0); g.bezierCurveTo(...c1, ...c2, ...tl); g.lineTo(...nt); g.lineTo(...tr); g.bezierCurveTo(...c3, ...c4, ...p0); g.closePath(); }
+}
+/* a little four-point twinkle */
+function twinkle(g, x, y, r){ g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.closePath(); }
 function advPlaza(){
   const r = 290, c = document.createElement('canvas'); c.width = r * 2 + 20; c.height = Math.ceil((r * 2 + 20) * AK); const g = c.getContext('2d');
   g.translate(c.width / 2, c.height / 2); g.scale(1, AK);
@@ -4069,8 +4078,11 @@ function advPlaza(){
   /* the magic circle */
   g.strokeStyle = 'rgba(255,120,190,.85)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 196, 0, TAU); g.stroke();
   g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 160, 0, TAU); g.stroke();
-  g.beginPath(); for (let i = 0; i <= 5; i++){ const a = -Math.PI / 2 + i * 4 * Math.PI / 5; i ? g.lineTo(Math.cos(a) * 160, Math.sin(a) * 160) : g.moveTo(Math.cos(a) * 160, Math.sin(a) * 160); } g.stroke();
-  g.fillStyle = 'rgba(255,150,205,.9)'; for (let i = 0; i < 16; i++){ const a = i / 16 * TAU; star5(g, Math.cos(a) * 178, Math.sin(a) * 178, 7, a); g.fill(); }
+  sakuraPath(g, 148); g.fillStyle = 'rgba(255,186,222,.6)'; g.fill(); g.strokeStyle = 'rgba(255,110,185,.9)'; g.lineWidth = 4; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2.4; for (let i = 0; i < 5; i++){ const a = -Math.PI / 2 + i * TAU / 5; g.beginPath(); g.moveTo(Math.cos(a) * 34, Math.sin(a) * 34); g.lineTo(Math.cos(a) * 104, Math.sin(a) * 104); g.stroke(); }
+  g.fillStyle = 'rgba(255,212,110,.95)'; g.beginPath(); g.arc(0, 0, 22, 0, TAU); g.fill();
+  for (let i = 0; i < 10; i++){ const a = i / 10 * TAU + .3; g.fillStyle = '#ffcf5a'; g.beginPath(); g.arc(Math.cos(a) * 34, Math.sin(a) * 34, 4.5, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(255,150,205,.9)'; for (let i = 0; i < 16; i++){ const a = i / 16 * TAU; g.save(); g.translate(Math.cos(a) * 178, Math.sin(a) * 178); g.rotate(a); g.beginPath(); g.ellipse(0, 0, 9, 5.5, 0, 0, TAU); g.fill(); g.restore(); }
   /* petals on the stones */
   for (let i = 0; i < 40; i++){ const a = R() * TAU, d = Math.sqrt(R()) * r * .95; g.fillStyle = `rgba(255,${170 + R() * 40 | 0},${205 + R() * 30 | 0},.9)`; g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, 5, 3, R() * 3, 0, TAU); g.fill(); }
   return c;
@@ -4078,8 +4090,8 @@ function advPlaza(){
 function advMonsters(map){
   const R = mulb(hashStr('garden-monsters')), rnd = (a, b) => a + R() * (b - a), out = [];
   const kinds = ['slime', 'mush', 'bomb', 'slime', 'mush', 'slime', 'bomb', 'mush', 'slime'];
-  kinds.forEach((sp, i) => {
-    const c = map.camps[i % map.camps.length], hx = c.x, hy = c.y, n = 2 + (R() * 3 | 0);
+  map.camps.forEach((c, i) => {
+    const sp = kinds[i % kinds.length], hx = c.x, hy = c.y, n = 2 + (R() * 3 | 0);
     for (let k = 0; k < n; k++){ const x = hx + rnd(-90, 90), y = hy + rnd(-90, 90);
       if (advBlocked(map, x, y, 30)) continue;
       out.push({sp, x, y, hx, hy, tx: x, ty: y, st: 'idle', wait: rnd(.2, 2.5), dir: R() < .5 ? 1 : -1, ph: R(), alertT: -9, seen: -99, hit: -9, hp: SPECIES[sp].hp, kx: 0, ky: 0, dead: 0, born: -9, pull: 0, shown: -9, stack: 0, stackT: -9}); }
@@ -4101,8 +4113,8 @@ function advOpen(){
     if (!qs('#ja') || qs('#ja').hidden) return;
     qs('#ja-load').hidden = true;
     ADV.map = ADV.map || advMap(); ADV.mons = advMonsters(ADV.map);
-    ADV.hero = {x: 0, y: 40, ax: 0, ay: 1, dir: 1, moving: false, mag: 0, cast: -9, charge: null, hp: 1, lean: 0};
-    ADV.cam = {x: 0, y: 40}; ADV.fx = []; ADV.storms = []; ADV.strikes = []; ADV.balls = []; ADV.trails = []; ADV.nums = [];
+    ADV.hero = {x: 0, y: 40, ax: 0, ay: 1, dir: 1, moving: false, mag: 0, cast: -9, charge: null, hp: 1, tgt: null};
+    ADV.cam = {x: 0, y: 40}; ADV.fx = []; ADV.storms = []; ADV.strikes = []; ADV.balls = []; ADV.rings = []; ADV.nums = []; ADV.mark = null; ADV.tap.id = null;
     ADV.sk = [0, 0, 0]; ADV.skMax = SKCD.slice(); ADV.t = 0; ADV.last = performance.now();
     ADV.petals = []; for (let i = 0; i < 34; i++) ADV.petals.push(advPetal(true));
     qs('#ja-pic').src = portrait('sakura'); advResize(); ADV.on = true; [0, 1, 2].forEach(advSkUI);
@@ -4111,11 +4123,11 @@ function advOpen(){
     music('level');
   });
 }
-function advClose(){ ADV.on = false; cancelAnimationFrame(ADV.raf); ADV.joy.on = false; ADV.joy.id = null; if (ADV.hero) ADV.hero.charge = null; qs('#ja-sk1').classList.remove('charging', 'full'); musicOff(); showHome(true); }
+function advClose(){ ADV.on = false; cancelAnimationFrame(ADV.raf); ADV.tap.id = null; if (ADV.hero){ ADV.hero.charge = null; ADV.hero.tgt = null; } qs('#ja-sk1').classList.remove('charging', 'full'); musicOff(); showHome(true); }
 function advResize(){
   const r = qs('#ja').getBoundingClientRect(); ADV.W = r.width; ADV.H = r.height; ADV.dpr = Math.min(2, devicePixelRatio || 1);
   ADV.cv.width = Math.round(ADV.W * ADV.dpr); ADV.cv.height = Math.round(ADV.H * ADV.dpr);
-  ADV.z = Math.max(.62, Math.min(1.2, Math.min(ADV.W, ADV.H * .6) / 520));
+  ADV.z = Math.max(.4, Math.min(.85, Math.min(ADV.W, ADV.H * .6) / 820));
   const v = ADV.vig = document.createElement('canvas'); v.width = 256; v.height = 256; const g = v.getContext('2d');
   const gr = g.createRadialGradient(128, 128, 60, 128, 128, 182); gr.addColorStop(0, 'rgba(20,0,50,0)'); gr.addColorStop(1, 'rgba(20,0,50,.42)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 }
@@ -4138,22 +4150,23 @@ function advFrame(now){
 }
 function advStep(dt){
   const h = ADV.hero, t = ADV.t;
-  let ix = ADV.joy.on ? ADV.joy.dx : 0, iy = ADV.joy.on ? ADV.joy.dy : 0;
-  const K = ADV.keys; if (K.left || K.right || K.up || K.down){ ix = (K.right ? 1 : 0) - (K.left ? 1 : 0); iy = (K.down ? 1 : 0) - (K.up ? 1 : 0); const l = Math.hypot(ix, iy) || 1; ix /= l; iy /= l; }
-  const mag = Math.min(1, Math.hypot(ix, iy)), sp = WALK * mag * (h.charge ? .45 : 1);
-  h.mag += (mag - h.mag) * Math.min(1, dt * 8);
-  if (mag > .08){
-    const ux = ix / (Math.hypot(ix, iy) || 1), uy = iy / (Math.hypot(ix, iy) || 1);
-    h.ax = ux; h.ay = uy; if (Math.abs(ux) > .2) h.dir = ux > 0 ? 1 : -1;
-    const nx = h.x + ux * sp * dt, ny = h.y + uy * sp * dt;
-    if (!advBlocked(ADV.map, nx, ny, 26)){ h.x = nx; h.y = ny; } else if (!advBlocked(ADV.map, nx, h.y, 26)) h.x = nx; else if (!advBlocked(ADV.map, h.x, ny, 26)) h.y = ny;
-    h.moving = true;
+  const K = ADV.keys; let ux = 0, uy = 0, sp = 0, step = 0;
+  if (K.left || K.right || K.up || K.down){ ux = (K.right ? 1 : 0) - (K.left ? 1 : 0); uy = (K.down ? 1 : 0) - (K.up ? 1 : 0); const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; sp = WALK; step = sp * dt; h.tgt = null; if (ADV.mark && !ADV.mark.end) ADV.mark.end = t; }
+  else if (h.tgt){ const dx = h.tgt.x - h.x, dy = h.tgt.y - h.y, d = Math.hypot(dx, dy);
+    if (d < 4){ h.tgt = null; if (ADV.mark && !ADV.mark.end) ADV.mark.end = t; }
+    else { ux = dx / d; uy = dy / d; sp = Math.min(WALK, 70 + d * 3.4); step = Math.min(d, sp * dt); } }
+  if (h.charge){ sp *= .45; step *= .45; }
+  h.mag += (sp / WALK - h.mag) * Math.min(1, dt * 8);
+  if (step > 0){
+    let nx = h.x + ux * step, ny = h.y + uy * step; const rr = Math.hypot(nx, ny), lim = WORLD_R - 40;
+    if (rr > lim){ nx *= lim / rr; ny *= lim / rr; }
+    h.x = nx; h.y = ny; h.ax = ux; h.ay = uy; if (Math.abs(ux) > .2) h.dir = ux > 0 ? 1 : -1; h.moving = true;
     if (Math.random() < dt * 14) ADV.fx.push({k: 'spark', x: h.x - ux * 26 + (Math.random() - .5) * 20, y: h.y - uy * 10, vx: -ux * 30, vy: -20 - Math.random() * 30, col: 'pink', t0: t, d: .6, s: 6 + Math.random() * 5, hz: 40});
   } else h.moving = false;
   ADV.cam.x += (h.x - ADV.cam.x) * Math.min(1, dt * 6); ADV.cam.y += (h.y - ADV.cam.y) * Math.min(1, dt * 6);
   for (let k = 0; k < 3; k++) if (ADV.sk[k] > 0){ ADV.sk[k] = Math.max(0, ADV.sk[k] - dt); advSkUI(k); }
   if (h.charge){ const k = Math.min(1, (t - h.charge.t0) / 1.2); qs('#ja-sk1').style.setProperty('--ch', (k * 360).toFixed(1) + 'deg'); if (k >= 1 && !h.charge.full){ h.charge.full = true; qs('#ja-sk1').classList.add('full'); aInit(); snd('star', 2); } }
-  advStorms(dt); advBalls(dt); advTrails(dt);
+  advStorms(dt); advBalls(dt); advRings(dt);
   /* monsters */
   for (const m of ADV.mons){
     const S = SPECIES[m.sp];
@@ -4208,22 +4221,22 @@ function advHitArea(x, y, r, dmg, push, once){
 
 /* ---------- skill 1: a pink circle where lightning rains down ---------- */
 function advStorm(){
-  const h = ADV.hero, t = ADV.t, cx = h.x + h.ax * 150, cy = h.y + h.ay * 150;
-  ADV.storms.push({x: cx, y: cy, r: 150, t0: t, d: 1.6, next: t + .2, n: 0, max: 16});
+  const h = ADV.hero, t = ADV.t, cx = h.x + h.ax * 210, cy = h.y + h.ay * 210;
+  ADV.storms.push({x: cx, y: cy, r: 190, t0: t, d: 1.5, next: t + .12, n: 0, max: 26, seed: (Math.random() * 1e6) | 0});
   h.cast = t; aInit(); snd('special');
 }
 function advStorms(dt){
   const t = ADV.t;
   for (let i = ADV.storms.length - 1; i >= 0; i--){ const s = ADV.storms[i];
-    while (t >= s.next && s.n < s.max){ s.n++; s.next += .085;
-      const a = Math.random() * TAU, rr = s.r * Math.sqrt(Math.random()) * (Math.random() < .25 ? 1.25 : .95), x = s.x + Math.cos(a) * rr, y = s.y + Math.sin(a) * rr;
-      ADV.strikes.push({x, y, t0: t, seed: Math.random() * 1e4});
-      advHitArea(x, y, 70, 30 + Math.random() * 16, 90);
-      for (let q = 0; q < 5; q++){ const b = Math.random() * TAU, v = 50 + Math.random() * 110; ADV.fx.push({k: 'spark', x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v * .5 - 50, col: q % 2 ? 'pink' : 'w', t0: t, d: .35 + Math.random() * .25, s: 8 + Math.random() * 8, hz: 4}); }
-      if (s.n % 3 === 1){ aInit(); snd('atk_bolt'); }
-    }
+    while (t >= s.next && s.n < s.max){ s.n++; s.next += .035 + Math.random() * .05;
+      const a = Math.random() * TAU, rr = s.r * Math.sqrt(Math.random()) * (Math.random() < .25 ? 1.22 : .95);
+      ADV.strikes.push({x: s.x + Math.cos(a) * rr, y: s.y + Math.sin(a) * rr, t0: t, life: .19 + Math.random() * .09, seed: (Math.random() * 1e6) | 0, sx: (Math.random() - .5) * 110, hit: false, st: s, snd: s.n % 3 === 1}); }
     if (t > s.t0 + s.d + .4) ADV.storms.splice(i, 1); }
-  for (let i = ADV.strikes.length - 1; i >= 0; i--) if (t - ADV.strikes[i].t0 > .3) ADV.strikes.splice(i, 1);
+  for (let i = ADV.strikes.length - 1; i >= 0; i--){ const k = ADV.strikes[i];
+    if (!k.hit && t - k.t0 > .04){ k.hit = true; advHitArea(k.x, k.y, 80, 30 + Math.random() * 16, 90);
+      for (let q = 0; q < 6; q++){ const b = Math.random() * TAU, v = 60 + Math.random() * 120; ADV.fx.push({k: 'spark', x: k.x, y: k.y, vx: Math.cos(b) * v, vy: Math.sin(b) * v * .5 - 60, col: q % 2 ? 'pink' : 'w', t0: t, d: .28 + Math.random() * .25, s: 8 + Math.random() * 8, hz: 4}); }
+      if (k.snd){ aInit(); snd('atk_bolt'); } }
+    if (t - k.t0 > k.life) ADV.strikes.splice(i, 1); }
 }
 
 /* ---------- skill 2: the pink plasma orb — tap for a small one, hold to charge a big one ---------- */
@@ -4236,7 +4249,7 @@ function advChargeEnd(){
   const t = ADV.t, held = t - h.charge.t0, k = Math.min(1, held / 1.2); h.charge = null;
   const b = qs('#ja-sk1'); b.classList.remove('charging', 'full'); b.style.setProperty('--ch', '0deg');
   const w = advWand(), big = held > .22, rng = advRange(h.ax, h.ay);
-  ADV.balls.push({x: w.x, y: w.y, vx: h.ax * (big ? 380 : 560), vy: h.ay * (big ? 380 : 560), r: big ? 18 + 24 * k : 10, dmg: big ? 50 + 120 * k : 26, big, k: big ? k : 0, dist: 0, max: rng, t0: t, hz: w.hz});
+  ADV.balls.push({x: w.x, y: w.y, vx: h.ax * (big ? 480 : 700), vy: h.ay * (big ? 480 : 700), r: big ? 24 + 30 * k : 13, dmg: big ? 50 + 120 * k : 26, big, k: big ? k : 0, dist: 0, max: rng, t0: t, hz: w.hz});
   ADV.sk[1] = ADV.skMax[1] = big ? 1.1 : SKCD[1]; advSkUI(1); h.cast = t;
   aInit(); snd(big ? 'atk_bolt' : 'atk_magic');
 }
@@ -4249,7 +4262,7 @@ function advBalls(dt){
     for (const m of ADV.mons){ if (m.dead) continue; if (Math.hypot(m.x - b.x, (m.y - b.y) * 1.15) < b.r + 30){ first = m; end = true; break; } }
     if (!end) continue;
     ADV.balls.splice(i, 1);
-    const R = b.big ? 80 + 70 * b.k : 34, fx = b.x - b.vx * .04, fy = b.y - b.vy * .04;
+    const R = b.big ? 100 + 90 * b.k : 40, fx = b.x - b.vx * .04, fy = b.y - b.vy * .04;
     if (first) advDamage(first, b.dmg, fx, fy, b.big ? 230 : 150);
     if (b.big) advHitArea(b.x, b.y, R, 35 + 70 * b.k, 200, new Set(first ? [first] : []));
     ADV.fx.push({k: 'boom', x: b.x, y: b.y, r: R, t0: t, d: b.big ? .6 : .35, hz: b.hz, big: b.big});
@@ -4259,9 +4272,9 @@ function advBalls(dt){
 }
 /* how far a shot can go before it leaves the screen */
 function advRange(ax, ay){
-  const z = ADV.z, ex = ADV.W / 2 / z, ey = ay > 0 ? ADV.H * .44 / (z * AK) : ADV.H * .56 / (z * AK);
+  const z = ADV.z, ex = ADV.W / 2 / z, ey = ay > 0 ? ADV.H * (1 - CAM_Y) / (z * AK) : ADV.H * CAM_Y / (z * AK);
   const d = Math.min(Math.abs(ax) > .01 ? ex / Math.abs(ax) : 1e9, Math.abs(ay) > .01 ? ey / Math.abs(ay) : 1e9) * .82;
-  return Math.max(200, Math.min(560, d));
+  return Math.max(240, Math.min(900, d));
 }
 /* where the wand is, for the orb (world x/y on the ground, plus a height) */
 function advWand(){
@@ -4273,26 +4286,26 @@ function advFloat(){ return 10 + Math.sin(ADV.t * 2.1) * 6; }
 
 /* ---------- skill 3: flower trails run out across the meadow, hit monsters and pull them to Sakura ---------- */
 function advBloom(){
-  const h = ADV.hero, t = ADV.t, a0 = Math.atan2(h.ay, h.ax);
-  for (let i = 0; i < 6; i++){ const a = a0 + i * TAU / 6 + (Math.random() - .5) * .3;
-    ADV.trails.push({x0: h.x, y0: h.y, a, len: 0, max: 470 + Math.random() * 90, ph: Math.random() * 6, pts: [], mid: [], t0: t, hit: new Set()}); }
+  const h = ADV.hero, t = ADV.t;
+  ADV.rings.push({x: h.x, y: h.y, t0: t, R: 0, last: 0, max: 1000, dur: 1.35, pts: [], hit: new Set()});
   h.cast = t; aInit(); snd('special');
 }
-function advTrails(dt){
+function advRings(dt){
   const t = ADV.t;
-  for (let i = ADV.trails.length - 1; i >= 0; i--){ const tr = ADV.trails[i];
-    if (tr.len < tr.max){
-      const L0 = tr.len; tr.len = Math.min(tr.max, tr.len + 820 * dt);
-      for (let s = Math.ceil(L0 / 22) * 22; s <= tr.len; s += 22){ if (s < 40) continue;
-        const ca = Math.cos(tr.a), sa = Math.sin(tr.a), w = Math.sin(s / 75 + tr.ph) * 30, x = tr.x0 + ca * s - sa * w, y = tr.y0 + sa * s + ca * w;
-        if (Math.hypot(x, y) > WORLD_R - 20) { tr.max = s; break; }
-        tr.mid.push({x, y});
-        const nb = 2 + (Math.random() < .5 ? 1 : 0);
-        for (let q = 0; q < nb; q++){ const off = (Math.random() - .5) * 64; tr.pts.push({x: x - sa * off, y: y + ca * off, t0: t + q * .03, f: Math.random() < .16 ? 4 : (Math.random() * 4) | 0, rot: Math.random() * 6, s: .75 + Math.random() * .6}); }
-        for (const m of ADV.mons){ if (m.dead || tr.hit.has(m)) continue; if (Math.hypot(m.x - x, (m.y - y) * 1.15) < 62){ tr.hit.add(m); advDamage(m, 20, x, y, 30); if (!m.dead){ m.pull = t; m.kx = m.ky = 0; aInit(); snd('pop', 9); } } }
-      }
-    }
-    if (t - tr.t0 > 4) ADV.trails.splice(i, 1);
+  for (let i = ADV.rings.length - 1; i >= 0; i--){ const rg = ADV.rings[i], u = Math.min(1, (t - rg.t0) / rg.dur);
+    rg.R = rg.max * (1 - Math.pow(1 - u, 2.2));
+    for (let rr = Math.floor(rg.last / 48) * 48 + 48; rr <= rg.R; rr += 48){
+      const n = Math.max(8, Math.floor(TAU * rr / 52));
+      for (let q = 0; q < n; q++){ const a = (q + Math.random() * .8) / n * TAU, o = rr + (Math.random() - .5) * 34, x = rg.x + Math.cos(a) * o, y = rg.y + Math.sin(a) * o;
+        if (Math.hypot(x, y) > WORLD_R + 30) continue;
+        rg.pts.push({x, y, t0: t + Math.random() * .07, f: Math.random() < .15 ? 4 : (Math.random() * 4) | 0, rot: Math.random() * 6, s: .7 + Math.random() * .6}); }
+      rg.last = rr; }
+    let caught = 0;
+    for (const m of ADV.mons){ if (m.dead || rg.hit.has(m)) continue; if (Math.hypot(m.x - rg.x, m.y - rg.y) <= rg.R + 24){ rg.hit.add(m); advDamage(m, 22, rg.x, rg.y, 30); if (!m.dead){ m.pull = t; m.kx = m.ky = 0; caught++; } } }
+    if (caught){ aInit(); snd('pop', 9); }
+    if (u < 1) for (let q = 0; q < 4; q++){ const a = Math.random() * TAU; ADV.fx.push({k: 'petal', x: rg.x + Math.cos(a) * rg.R, y: rg.y + Math.sin(a) * rg.R, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, t0: t, d: .8, rot: Math.random() * 6}); }
+    if (rg.pts.length > 300 && Math.random() < .1) rg.pts = rg.pts.filter(p => t - p.t0 < 1.7);
+    if (t - rg.t0 > rg.dur + 1.8) ADV.rings.splice(i, 1);
   }
 }
 function advSkill(k){
@@ -4307,7 +4320,7 @@ function advSkUI(k){ const b = qs('#ja-sk' + k); if (!b) return; const f = ADV.s
 function advDraw(){
   const g = ADV.g, W = ADV.W, H = ADV.H, z = ADV.z, t = ADV.t, dpr = ADV.dpr, cam = ADV.cam, M = ADV.map, IM = ADV.img;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cx = W / 2, cy = H * .56, SX = x => cx + (x - cam.x) * z, SY = y => cy + (y - cam.y) * z * AK;
+  const cx = W / 2, cy = H * CAM_Y, SX = x => cx + (x - cam.x) * z, SY = y => cy + (y - cam.y) * z * AK;
   const x0 = cam.x - cx / z, x1 = cam.x + (W - cx) / z, y0 = cam.y - cy / (z * AK), y1 = cam.y + (H - cy) / (z * AK);
   g.fillStyle = '#5fae47'; g.fillRect(0, 0, W, H);
   if (IM.ground){ const T = 560, tw = T * z, th = T * z * AK;
@@ -4323,7 +4336,8 @@ function advDraw(){
     g.save(); g.translate(SX(0), SY(0)); g.scale(1, AK); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 + .15 * Math.sin(t * 1.4);
     g.strokeStyle = '#ff8fd0'; g.lineWidth = 6 * z; g.shadowColor = '#ff5fb0'; g.shadowBlur = 18; g.beginPath(); g.arc(0, 0, 196 * z, t * .3, t * .3 + TAU * .7); g.stroke(); g.restore(); }
   /* skill decals on the ground: flower trails, the lightning circle */
-  advDrawTrails(g, SX, SY, z, t);
+  advDrawRings(g, SX, SY, z, t);
+  advDrawMark(g, SX, SY, z, t);
   for (const s of ADV.storms) advDrawStormGround(g, s, SX, SY, z, t);
   const items = [];
   for (const p of M.props){ const S = PROPS[p.k], hw = S.h * 1.2; if (p.x + hw < x0 || p.x - hw > x1 || p.y - 40 > y1 || p.y + S.h * 1.6 < y0) continue; items.push({y: p.y + (S.flat ? -200 : 0), p}); }
@@ -4334,11 +4348,16 @@ function advDraw(){
     if (it.p && PROPS[it.p.k].flat) continue;
     let r = it.p ? PROPS[it.p.k].r * 1.15 : it.m ? SPECIES[it.m.sp].h * .36 : 30 * (1 - .12 * Math.sin(t * 2.1));
     g.fillStyle = it.hero ? 'rgba(60,0,60,.26)' : 'rgba(20,40,20,.28)'; g.beginPath(); g.ellipse(X, Y, r * z, r * z * .38, 0, 0, TAU); g.fill(); }
-  for (const it of items){
-    if (it.p) advProp(g, it.p, SX, SY, z, t);
+  /* she can fly behind trees and lanterns: if something drawn after her covers her, show her faintly through it */
+  let heroAt = -1, hidden = false; const HX = SX(ADV.hero.x), HY = SY(ADV.hero.y), hw = 26 * z, hh = (HERO_H + advFloat()) * z;
+  for (let i = 0; i < items.length; i++){ const it = items[i];
+    if (it.p){ advProp(g, it.p, SX, SY, z, t);
+      if (heroAt >= 0 && !hidden){ const S = PROPS[it.p.k], R = ADV_PROP[it.p.k], ph = S.h * z, pw = ph * R[2] / R[3], PX = SX(it.p.x), PY = SY(it.p.y);
+        if (!S.flat && PX + pw * .4 > HX - hw && PX - pw * .4 < HX + hw && PY > HY - hh * .2 && PY - ph * .95 < HY - hh * .35) hidden = true; } }
     else if (it.m) advMon(g, it.m, SX, SY, z, t);
-    else advHero(g, SX, SY, z, t);
+    else { advHero(g, SX, SY, z, t); heroAt = i; }
   }
+  if (hidden){ g.save(); g.globalAlpha = .5; advHero(g, SX, SY, z, t, true); g.restore(); }
   /* pull vines from caught monsters to Sakura */
   for (const m of ADV.mons){ if (!m.pull || m.dead) continue; const k = Math.min(1, (t - m.pull) / .2), X0 = SX(m.x), Y0 = SY(m.y) - SPECIES[m.sp].h * z * .4, X1 = SX(ADV.hero.x), Y1 = SY(ADV.hero.y) - (advFloat() + HERO_H * .45) * z;
     const MX = (X0 + X1) / 2, MY = Math.min(Y0, Y1) - 36 * z;
@@ -4350,7 +4369,7 @@ function advDraw(){
   for (const s of ADV.strikes) advDrawStrike(g, s, SX, SY, z, t);
   for (const s of ADV.storms) advDrawStormSky(g, s, SX, SY, z, t);
   for (const b of ADV.balls) advDrawOrb(g, SX(b.x), SY(b.y) - b.hz * z, b.r * z, t, 1);
-  if (ADV.hero.charge){ const k = Math.min(1, (t - ADV.hero.charge.t0) / 1.2), w = advWand(); advDrawOrb(g, SX(w.x), SY(w.y) - w.hz * z, (8 + 24 * k) * z, t, .6 + .4 * k); }
+  if (ADV.hero.charge){ const k = Math.min(1, (t - ADV.hero.charge.t0) / 1.2), w = advWand(); advDrawOrb(g, SX(w.x), SY(w.y) - w.hz * z, (10 + 30 * k) * z, t, .6 + .4 * k); }
   /* sparks, blasts, defeat puffs */
   for (const f of ADV.fx){ const k = (t - f.t0) / f.d; if (k < 0 || k > 1) continue;
     if (f.k === 'spark'){ const dt = t - f.t0, X = SX(f.x + f.vx * dt), Y = SY(f.y) - (f.hz || 0) * z + (f.vy * dt + 70 * dt * dt) * z, r = f.s * z * (1 - k * .5);
@@ -4360,6 +4379,8 @@ function advDraw(){
       g.globalAlpha = Math.pow(1 - k, 1.5); g.fillStyle = gr; g.beginPath(); g.arc(X, Y, r * 1.3, 0, TAU); g.fill();
       g.translate(SX(f.x), SY(f.y)); g.scale(1, AK); g.globalAlpha = (1 - k) * .9; g.strokeStyle = '#ff5fb8'; g.lineWidth = (f.big ? 7 : 4) * z * (1 - k * .6); g.beginPath(); g.arc(0, 0, r * 1.15, 0, TAU); g.stroke();
       g.strokeStyle = '#ffffff'; g.lineWidth = 2 * z * (1 - k); g.beginPath(); g.arc(0, 0, r * 1.15, 0, TAU); g.stroke(); g.restore(); }
+    else if (f.k === 'petal'){ const dt = t - f.t0, X = SX(f.x + f.vx * dt), Y = SY(f.y + f.vy * dt) - (14 + 40 * Math.sin(k * Math.PI)) * z;
+      g.save(); g.globalAlpha = 1 - k; g.translate(X, Y); g.rotate(f.rot + dt * 5); g.fillStyle = '#ffb3d9'; g.beginPath(); g.ellipse(0, 0, 6, 3.4, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-1.5, -.8, 2.4, 1.2, 0, 0, TAU); g.fill(); g.restore(); }
     else if (f.k === 'poof'){ const S = SPECIES[f.sp], R = ADV_MON[S.f[0]], h = S.h * z, w = h * R[2] / R[3], X = SX(f.x), Y = SY(f.y) - k * 18 * z;
       g.save(); g.globalAlpha = 1 - k; g.translate(X, Y); if (f.dir < 0) g.scale(-1, 1); g.drawImage(ADV.img.mon, R[0], R[1], R[2], R[3], -w / 2, -h, w, h); g.globalCompositeOperation = 'lighter'; g.drawImage(ADV.img.mon, R[0], R[1], R[2], R[3], -w / 2, -h, w, h); g.restore(); }
   }
@@ -4367,16 +4388,20 @@ function advDraw(){
   g.save(); for (const p of ADV.petals){ g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = 'rgba(255,186,216,.9)'; g.beginPath(); g.ellipse(0, 0, p.r * 1.4, p.r * .75, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,230,240,.7)'; g.beginPath(); g.ellipse(-p.r * .3, -p.r * .15, p.r * .5, p.r * .25, 0, 0, TAU); g.fill(); g.setTransform(dpr, 0, 0, dpr, 0, 0); } g.restore();
   if (ADV.vig) g.drawImage(ADV.vig, 0, 0, W, H);
 }
-function advDrawTrails(g, SX, SY, z, t){
+function advDrawRings(g, SX, SY, z, t){
   if (!ADV.flw) return;
-  for (const tr of ADV.trails){ const life = t - tr.t0, fade = life > 3.3 ? Math.max(0, 1 - (life - 3.3) / .7) : 1; if (!tr.mid.length) continue;
-    const line = () => { g.beginPath(); g.moveTo(SX(tr.x0), SY(tr.y0)); tr.mid.forEach(p => g.lineTo(SX(p.x), SY(p.y))); };
-    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-    g.globalAlpha = .32 * fade; g.strokeStyle = '#ffc4e4'; g.lineWidth = 70 * z; line(); g.stroke();
-    g.globalAlpha = .45 * fade; g.strokeStyle = '#ffe3f2'; g.lineWidth = 34 * z; line(); g.stroke();
-    g.globalAlpha = .85 * fade; g.strokeStyle = '#3f9a3a'; g.lineWidth = 4 * z; line(); g.stroke(); g.strokeStyle = '#9be27a'; g.lineWidth = 1.6 * z; g.stroke();
-    for (const p of tr.pts){ const k = Math.min(1, Math.max(0, (t - p.t0) / .22)), s = 30 * z * p.s * (.25 + .75 * k), X = SX(p.x), Y = SY(p.y);
-      g.globalAlpha = fade; g.save(); g.translate(X, Y); g.rotate(p.rot); g.scale(1, AK * 1.1); g.drawImage(ADV.flw[p.f], -s / 2, -s / 2, s, s); g.restore(); }
+  for (const rg of ADV.rings){ const X = SX(rg.x), Y = SY(rg.y), rx = Math.max(1, rg.R * z), fade = Math.max(0, 1 - Math.max(0, t - rg.t0 - rg.dur) / .5);
+    if (fade > 0){ g.save(); g.translate(X, Y); g.scale(1, AK);
+      const gr = g.createRadialGradient(0, 0, rx * .25, 0, 0, rx); gr.addColorStop(0, 'rgba(255,190,225,0)'); gr.addColorStop(.85, `rgba(255,170,215,${.15 * fade})`); gr.addColorStop(1, `rgba(255,140,200,${.28 * fade})`);
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill();
+      g.globalAlpha = fade; g.strokeStyle = 'rgba(255,178,220,.5)'; g.lineWidth = 48 * z; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 3 * z + 1; g.stroke();
+      g.strokeStyle = '#3f9a3a'; g.lineWidth = 2.4 * z + .6; g.beginPath(); g.arc(0, 0, Math.max(1, rx - 16 * z), 0, TAU); g.stroke();
+      g.restore(); }
+    g.save();
+    for (const p of rg.pts){ const age = t - p.t0; if (age < 0 || age > 1.6) continue; const X2 = SX(p.x), Y2 = SY(p.y); if (X2 < -30 || X2 > ADV.W + 30 || Y2 < -30 || Y2 > ADV.H + 30) continue;
+      const k = Math.min(1, age / .2), s = Math.max(11, 30 * z) * p.s * (.3 + .7 * k);
+      g.globalAlpha = age > 1.1 ? 1 - (age - 1.1) / .5 : 1; g.setTransform(ADV.dpr, 0, 0, ADV.dpr, 0, 0); g.translate(X2, Y2); g.rotate(p.rot); g.scale(1, AK * 1.1); g.drawImage(ADV.flw[p.f], -s / 2, -s / 2, s, s); }
     g.restore(); }
 }
 function advDrawStormGround(g, s, SX, SY, z, t){
@@ -4388,33 +4413,45 @@ function advDrawStormGround(g, s, SX, SY, z, t){
   g.lineWidth = 6 * z; g.strokeStyle = '#ff4fa8'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
   g.lineWidth = 2.2 * z; g.strokeStyle = '#fff'; g.beginPath(); g.arc(0, 0, r - 5 * z, 0, TAU); g.stroke();
   g.save(); g.rotate(t * 1.4); g.setLineDash([12 * z, 9 * z]); g.lineWidth = 2.4 * z; g.strokeStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(0, 0, r * .74, 0, TAU); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#fff'; for (let q = 0; q < 6; q++){ const an = q / 6 * TAU; star5(g, Math.cos(an) * r * .74, Math.sin(an) * r * .74, 7 * z, an); g.fill(); } g.restore();
-  g.save(); g.rotate(-t * .9); g.strokeStyle = 'rgba(255,95,184,.8)'; g.lineWidth = 2 * z; g.beginPath(); for (let q = 0; q <= 5; q++){ const an = q * 2 * TAU / 5 - Math.PI / 2; const x = Math.cos(an) * r * .5, y = Math.sin(an) * r * .5; q ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore();
+  g.fillStyle = '#fff'; for (let q = 0; q < 6; q++){ const an = q / 6 * TAU; twinkle(g, Math.cos(an) * r * .74, Math.sin(an) * r * .74, 7 * z); g.fill(); } g.restore();
+  g.save(); g.rotate(-t * .6); sakuraPath(g, r * .5); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill(); g.strokeStyle = 'rgba(255,95,184,.85)'; g.lineWidth = 2.2 * z; g.stroke(); g.restore();
+  { const R = mulb((s.seed + Math.floor(t / .05)) | 0); g.strokeStyle = '#ffffff'; g.lineWidth = 1.8 * z; g.shadowColor = '#ff2fa0'; g.shadowBlur = 8;
+    for (let q = 0; q < 4; q++){ const a0 = R() * TAU, sp = .25 + R() * .3; g.beginPath(); for (let u = 0; u <= 6; u++){ const a = a0 + sp * u / 6, rr = r + (R() - .5) * 14 * z; u ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); }
+    g.shadowBlur = 0; }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 * a * (.8 + .2 * Math.sin(t * 20)); g.drawImage(GLW.pink, -r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
   g.restore();
 }
 function advDrawStormSky(g, s, SX, SY, z, t){
   const life = t - s.t0, a = Math.min(1, life / .25) * Math.max(0, Math.min(1, (s.t0 + s.d + .2 - t) / .4)); if (a <= 0) return;
-  const X = SX(s.x), Y = SY(s.y) - 300 * z;
+  let flash = 0; for (const k of ADV.strikes) if (k.st === s) flash = Math.max(flash, 1 - (t - k.t0) / .09);
+  const X = SX(s.x), Y = SY(s.y) - 340 * z;
   g.save(); g.globalCompositeOperation = 'lighter';
-  for (let q = 0; q < 6; q++){ const an = q / 6 * TAU + t * .8, rr = s.r * z * .55, r = 70 * z; g.globalAlpha = .28 * a; g.drawImage(GLW.pink, X + Math.cos(an) * rr - r, Y + Math.sin(an) * rr * .3 - r, r * 2, r * 2); }
-  g.globalAlpha = .35 * a; const r = s.r * z * .9; g.drawImage(GLW.w, X - r, Y - r * .45, r * 2, r * .9); g.restore();
+  for (let q = 0; q < 6; q++){ const an = q / 6 * TAU + t * .8, rr = s.r * z * .55, r = 70 * z; g.globalAlpha = (.22 + .25 * flash) * a; g.drawImage(GLW.pink, X + Math.cos(an) * rr - r, Y + Math.sin(an) * rr * .3 - r, r * 2, r * 2); }
+  g.globalAlpha = (.25 + .35 * flash) * a; const r = s.r * z * .9; g.drawImage(GLW.w, X - r, Y - r * .45, r * 2, r * .9); g.restore();
 }
 function advDrawStrike(g, s, SX, SY, z, t){
-  const k = (t - s.t0) / .3; if (k < 0 || k > 1) return;
-  const X = SX(s.x), Y = SY(s.y), top = Y - 300 * z, al = k < .3 ? 1 : 1 - (k - .3) / .7;
-  const R = mulb(s.seed | 0), pts = [[X + (R() - .5) * 40 * z, top]];
-  for (let q = 1; q < 8; q++) pts.push([X + (R() - .5) * 34 * z * (1 - q / 8), top + (Y - top) * q / 8]); pts.push([X, Y]);
-  const path = () => { g.beginPath(); pts.forEach(([x, y], q) => q ? g.lineTo(x, y) : g.moveTo(x, y)); };
-  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-  /* splash on the ground */
-  const sr = 40 * z * (.7 + .6 * k); const gs = g.createRadialGradient(X, Y, 0, X, Y, sr); gs.addColorStop(0, 'rgba(255,240,250,.95)'); gs.addColorStop(.45, 'rgba(255,110,200,.7)'); gs.addColorStop(1, 'rgba(255,80,180,0)');
-  g.globalAlpha = al; g.save(); g.translate(X, Y); g.scale(1, .45); g.translate(-X, -Y); g.fillStyle = gs; g.beginPath(); g.arc(X, Y, sr, 0, TAU); g.fill(); g.restore();
-  g.shadowColor = '#ff2fa0'; g.shadowBlur = 14; g.strokeStyle = '#ff4fb0'; g.lineWidth = 8 * z; g.globalAlpha = al * .9; path(); g.stroke();
-  g.shadowBlur = 0; g.strokeStyle = '#ffc4e6'; g.lineWidth = 3.6 * z; path(); g.stroke();
-  g.strokeStyle = '#ffffff'; g.lineWidth = 1.6 * z; g.globalAlpha = al; path(); g.stroke();
-  g.strokeStyle = '#ff8fd0'; g.lineWidth = 1.6 * z; for (let q = 2; q < 7; q += 2){ const [x, y] = pts[q]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * 60 * z, y + 30 * z * R()); g.stroke(); }
-  g.globalCompositeOperation = 'lighter'; const r = 26 * z * (.6 + k); g.globalAlpha = al * .8; g.drawImage(GLW.w, X - r, Y - r * .6, r * 2, r * 1.2);
+  const age = t - s.t0; if (age < 0 || age > s.life) return;
+  const X = SX(s.x), Y = SY(s.y), top = Y - 340 * z, TX = X + s.sx * z;
+  const lead = Math.min(1, age / .04);                                   /* it races down from the sky… */
+  const R = mulb((s.seed + Math.floor(age / .03) * 7919) | 0);            /* …and re-forks every 30 ms */
+  const al = age < .04 ? 1 : (1 - (age - .04) / (s.life - .04)) * (.5 + .5 * R());
+  const N = 10, pts = [[TX, top]];
+  for (let q = 1; q < N; q++){ const u = q / N; pts.push([TX + (X - TX) * u + (R() - .5) * 46 * z * Math.sin(u * Math.PI), top + (Y - top) * u]); }
+  pts.push([X, Y]);
+  const cut = top + (Y - top) * lead, vis = [];
+  for (let q = 0; q < pts.length; q++){ const [x, y] = pts[q]; if (y <= cut){ vis.push([x, y]); continue; } const [px, py] = pts[q - 1], u = (cut - py) / (y - py); vis.push([px + (x - px) * u, cut]); break; }
+  const br = [];
+  for (let b = 0; b < 2; b++){ const q0 = 2 + ((R() * 5) | 0); if (q0 >= vis.length) continue; let [x, y] = vis[q0]; const dir = R() < .5 ? -1 : 1, seg = [[x, y]];
+    for (let q = 0; q < 3; q++){ x += dir * (12 + R() * 22) * z; y += (16 + R() * 20) * z; seg.push([x, y]); } br.push(seg); }
+  const line = ps => { g.beginPath(); ps.forEach(([x, y], q) => q ? g.lineTo(x, y) : g.moveTo(x, y)); };
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = al;
+  if (lead >= 1){ const k = age / s.life, sr = 44 * z * (.6 + .8 * k); const gs = g.createRadialGradient(X, Y, 0, X, Y, sr); gs.addColorStop(0, 'rgba(255,240,250,.95)'); gs.addColorStop(.45, 'rgba(255,110,200,.65)'); gs.addColorStop(1, 'rgba(255,80,180,0)');
+    g.save(); g.translate(X, Y); g.scale(1, .45); g.translate(-X, -Y); g.fillStyle = gs; g.beginPath(); g.arc(X, Y, sr, 0, TAU); g.fill(); g.restore(); }
+  g.shadowColor = '#ff2fa0'; g.shadowBlur = 12; g.strokeStyle = '#ff4fb0'; g.lineWidth = 7 * z; line(vis); g.stroke();
+  g.lineWidth = 3.4 * z; br.forEach(b => { line(b); g.stroke(); });
+  g.shadowBlur = 0; g.strokeStyle = '#ffc4e6'; g.lineWidth = 3.2 * z; line(vis); g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1.5 * z; line(vis); g.stroke(); g.lineWidth = 1.1 * z; br.forEach(b => { line(b); g.stroke(); });
+  if (lead >= 1){ g.globalCompositeOperation = 'lighter'; const r = 24 * z; g.drawImage(GLW.w, X - r, Y - r * .6, r * 2, r * 1.2); }
   g.restore();
 }
 function advDrawOrb(g, X, Y, r, t, a){
@@ -4433,7 +4470,7 @@ function advDrawOrb(g, X, Y, r, t, a){
 }
 function advDrawNums(g, SX, SY, z, t){
   for (const n of ADV.nums){ const k = (t - n.t0) / 1.1; if (k < 0 || k > 1) continue;
-    const X = SX(n.x), Y = SY(n.y) - n.h * z - 10 * z - n.row * 28 * z - k * 30 * z, s = (n.crit ? 40 : 31) * z * (k < .12 ? .6 + k / .12 * .5 : 1.1 - Math.min(.1, k));
+    const X = SX(n.x), Y = SY(n.y) - n.h * z - 10 * z - n.row * 28 * Math.max(z, .78) - k * 30 * Math.max(z, .78), s = (n.crit ? 40 : 31) * Math.max(z, .78) * (k < .12 ? .6 + k / .12 * .5 : 1.1 - Math.min(.1, k));
     g.save(); g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; g.font = `${Math.round(s)}px 'Lilita One', Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     g.lineWidth = Math.max(3, s * .22); g.strokeStyle = n.crit ? '#4a0030' : '#3a1600'; g.strokeText(String(n.v), X, Y);
     const gr = g.createLinearGradient(0, Y - s / 2, 0, Y + s / 2); if (n.crit){ gr.addColorStop(0, '#fff0f8'); gr.addColorStop(1, '#ff3f8e'); } else { gr.addColorStop(0, '#fff6c8'); gr.addColorStop(1, '#ff9a1a'); }
@@ -4459,22 +4496,22 @@ function advMon(g, m, SX, SY, z, t){
   if (S.fuse){ const fx = -w / 2 + S.fuse[0] * w, fy = -h + S.fuse[1] * h, r = h * (.2 + .04 * Math.sin(t * 19 + m.x) + .03 * Math.sin(t * 31)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7 * born; g.drawImage(GLW.gold, fx - r, fy - r, r * 2, r * 2); }
   g.restore();
   /* health bar after a hit */
-  if (t - m.shown < 3 && m.hp < S.hp){ const bw = 54 * z, bh = 7 * z, bx = X - bw / 2, by = Y - h - 12 * z, v = Math.max(0, m.hp / S.hp);
+  if (t - m.shown < 3 && m.hp < S.hp){ const zb = Math.max(z, .7), bw = 54 * zb, bh = 7 * zb, bx = X - bw / 2, by = Y - h - 12 * zb, v = Math.max(0, m.hp / S.hp);
     g.save(); g.globalAlpha = Math.min(1, (3 - (t - m.shown)) / .4); g.fillStyle = '#1a0840'; rrA(g, bx - 2, by - 2, bw + 4, bh + 4, 5); g.fill(); g.fillStyle = '#3a2470'; rrA(g, bx, by, bw, bh, 3.5); g.fill();
     const gr = g.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, '#ff9a8a'); gr.addColorStop(1, '#e0283c'); g.fillStyle = gr; if (v > 0){ rrA(g, bx, by, Math.max(bh, bw * v), bh, 3.5); g.fill(); } g.restore(); }
   const ak = (t - m.alertT) / 1.1; if (ak >= 0 && ak < 1 && t - m.shown > 3){ const y = Y - h - 16 * z - Math.sin(Math.min(1, ak * 4) * Math.PI / 2) * 8 * z;
-    g.save(); g.globalAlpha = ak > .8 ? (1 - ak) / .2 : 1; g.font = `${Math.round(30 * z)}px 'Lilita One', Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#3a0a2a'; g.strokeText('!', X, y); g.fillStyle = '#ffd23f'; g.fillText('!', X, y); g.restore(); }
+    g.save(); g.globalAlpha = ak > .8 ? (1 - ak) / .2 : 1; g.font = `${Math.round(30 * Math.max(z, .75))}px 'Lilita One', Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#3a0a2a'; g.strokeText('!', X, y); g.fillStyle = '#ffd23f'; g.fillText('!', X, y); g.restore(); }
 }
 /* Sakura floats: a gentle hover, leaning into the way she flies; she shows her face going down, her back going up */
 function advView(ax, ay){
   const s = Math.round(Math.atan2(ay, ax) / (Math.PI / 4));
   return [[0, 'side', false], [1, 'front34', false], [2, 'front', false], [3, 'front34', true], [4, 'side', true], [-4, 'side', true], [-3, 'back34', true], [-2, 'back', false], [-1, 'back34', false]].find(v => v[0] === s).slice(1);
 }
-function advHero(g, SX, SY, z, t){
+function advHero(g, SX, SY, z, t, ghost){
   const h = ADV.hero, X = SX(h.x), Yg = SY(h.y), Y = Yg - advFloat() * z;
   const [view, flip] = advView(h.ax, h.ay);
   const lean = h.ax * h.mag * .15 + Math.sin(t * 1.7) * .018;
-  g.save(); g.translate(X, Yg); g.scale(1, AK * .5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3 + .1 * Math.sin(t * 2.1); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 58 * z); gr.addColorStop(0, 'rgba(255,140,200,.8)'); gr.addColorStop(1, 'rgba(255,140,200,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 58 * z, 0, TAU); g.fill(); g.restore();
+  if (!ghost){ g.save(); g.translate(X, Yg); g.scale(1, AK * .5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3 + .1 * Math.sin(t * 2.1); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 58 * z); gr.addColorStop(0, 'rgba(255,140,200,.8)'); gr.addColorStop(1, 'rgba(255,140,200,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 58 * z, 0, TAU); g.fill(); g.restore(); }
   const im = ADV.img.sak, R = ADV_SAK[view];
   if (im){ const hh = HERO_H * z * R[3] / ADV_SAK.front[3], w = hh * R[2] / R[3];
     g.save(); g.translate(X, Y - hh * .5); g.rotate(lean); if (flip) g.scale(-1, 1); g.drawImage(im, R[0], R[1], R[2], R[3], -w / 2, -hh * .5, w, hh);
@@ -4483,24 +4520,31 @@ function advHero(g, SX, SY, z, t){
   else drawPose(g, 'sakura', t - h.cast < .45 ? 'attack' : 'idle', X, Y, HERO_H * z, {flip: h.dir < 0, rot: lean});
 }
 
-/* ---------- controls: a floating joystick (left side), keys on a computer, three skill buttons ---------- */
+function advDrawMark(g, SX, SY, z, t){
+  const m = ADV.mark; if (!m) return; const out = m.end ? (t - m.end) / .3 : 0; if (out >= 1){ ADV.mark = null; return; }
+  const X = SX(m.x), Y = SY(m.y), a = 1 - out, k = Math.min(1, (t - m.t0) / .35), p = .5 + .5 * Math.sin(t * 6);
+  g.save(); g.translate(X, Y); g.scale(1, AK * .72); g.lineWidth = 3;
+  if (k < 1){ g.globalAlpha = (1 - k) * a; g.strokeStyle = '#fff'; g.beginPath(); g.arc(0, 0, 10 + 28 * k, 0, TAU); g.stroke(); }
+  g.globalAlpha = .9 * a; g.strokeStyle = '#ff5fb8'; g.lineWidth = 3.5; g.beginPath(); g.arc(0, 0, 13 + 2 * p, 0, TAU); g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = 'rgba(255,140,205,.5)'; g.beginPath(); g.arc(0, 0, 6.5, 0, TAU); g.fill();
+  g.restore();
+}
+/* ---------- controls: tap (or hold and drag) on the map to fly there, keys on a computer, three skill buttons ---------- */
+function advTapTo(e, first){
+  const r = qs('#ja').getBoundingClientRect(), z = ADV.z;
+  let x = ADV.cam.x + (e.clientX - r.left - ADV.W / 2) / z, y = ADV.cam.y + (e.clientY - r.top - ADV.H * CAM_Y) / (z * AK);
+  const rr = Math.hypot(x, y), lim = WORLD_R - 40; if (rr > lim){ x *= lim / rr; y *= lim / rr; }
+  ADV.hero.tgt = {x, y};
+  if (first || !ADV.mark || ADV.mark.end) ADV.mark = {x, y, t0: ADV.t, end: 0}; else { ADV.mark.x = x; ADV.mark.y = y; }
+}
 function advInit(){
-  const el = qs('#ja'), base = qs('#ja-joy'), knob = qs('#ja-knob'), J = ADV.joy, RJ = 54;
-  const rest = () => { base.style.left = ''; base.style.top = ''; base.classList.remove('on'); knob.style.transform = ''; };
+  const el = qs('#ja'), T = ADV.tap;
   el.addEventListener('pointerdown', e => {
-    if (!ADV.on || J.id !== null || e.target.closest('button')) return;
-    const r = el.getBoundingClientRect(); if (e.clientX - r.left > r.width * .62) return;
-    J.id = e.pointerId; J.on = true; J.bx = e.clientX - r.left; J.by = e.clientY - r.top; J.dx = J.dy = 0;
-    base.style.left = J.bx + 'px'; base.style.top = J.by + 'px'; base.classList.add('on');
-    try { el.setPointerCapture(e.pointerId); } catch (er) {}
-    e.preventDefault();
+    if (!ADV.on || T.id !== null || e.target.closest('button') || e.target.closest('.ja-top')) return;
+    T.id = e.pointerId; advTapTo(e, true); try { el.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault();
   });
-  el.addEventListener('pointermove', e => {
-    if (e.pointerId !== J.id) return; const r = el.getBoundingClientRect();
-    let dx = e.clientX - r.left - J.bx, dy = e.clientY - r.top - J.by; const l = Math.hypot(dx, dy); if (l > RJ){ dx = dx / l * RJ; dy = dy / l * RJ; }
-    J.dx = dx / RJ; J.dy = dy / RJ; knob.style.transform = `translate(${dx}px,${dy}px)`; e.preventDefault();
-  });
-  const up = e => { if (e.pointerId !== J.id) return; J.id = null; J.on = false; J.dx = J.dy = 0; rest(); };
+  el.addEventListener('pointermove', e => { if (e.pointerId !== T.id || !ADV.on) return; advTapTo(e, false); e.preventDefault(); });
+  const up = e => { if (e.pointerId === T.id) T.id = null; };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   for (const k of [0, 2]){ const b = qs('#ja-sk' + k); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); advSkill(k); }); }
   const orb = qs('#ja-sk1');
